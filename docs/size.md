@@ -49,6 +49,7 @@ Minimum heap measured on the device; the simulator does not test it.
 | 0.37.0 for the StopWatch (`docs/stopwatch.md`) | 2834016 | 5242880 (ota_0 / ota_1) | 54.1% | in Check-up: to report | to report |
 | 0.38.0, the whole round glass (`docs/stopwatch.md`) | 2836464 | 5242880 (ota_0 / ota_1) | 54.1% | in Check-up: to report | to report |
 | 0.39.0, games for two devices (`docs/two-player-games.md`) | 2901456 | 5242880 (ota_0 / ota_1) | 55.3% | with the radio on, in the log: to report | to report |
+| 0.40.0, speed (`docs/speed.md`) | 2906320 | 5242880 (ota_0 / ota_1) | 55.4% | in Check-up: to report | to report |
 
 Since Phase 2 the firmware writes the minimum heap in the serial log 15 s after startup (`HAL-OTA: running ...`).
 When Wi-Fi Scan closes it writes the free internal heap, the largest block and the minimum (`HAL-WIFI-SCAN: stopped ...`): these

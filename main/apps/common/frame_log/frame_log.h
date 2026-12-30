@@ -17,6 +17,8 @@ struct Game {
     std::string name;
     int framesPerSecond = 0;
     int slowestMs       = 0;
+    // Of a picture, to the panel.
+    int sendingUs = 0;
 };
 
 inline constexpr std::size_t MaximumGames = 5;
@@ -29,7 +31,8 @@ inline std::vector<Game>& games()
 }
 
 // Too short a game tells nothing.
-inline void add(const char* name, std::uint32_t frames, std::uint32_t milliseconds, std::uint32_t slowest)
+inline void add(const char* name, std::uint32_t frames, std::uint32_t milliseconds, std::uint32_t slowest,
+                int sendingUs)
 {
     if (milliseconds < 3000) {
         return;
@@ -37,7 +40,8 @@ inline void add(const char* name, std::uint32_t frames, std::uint32_t millisecon
     auto& list = games();
     list.erase(std::remove_if(list.begin(), list.end(), [name](const Game& game) { return game.name == name; }),
                list.end());
-    list.insert(list.begin(), {name, static_cast<int>(frames * 1000U / milliseconds), static_cast<int>(slowest)});
+    list.insert(list.begin(),
+                {name, static_cast<int>(frames * 1000U / milliseconds), static_cast<int>(slowest), sendingUs});
     if (list.size() > MaximumGames) {
         list.pop_back();
     }

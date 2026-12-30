@@ -7,6 +7,7 @@
 
 #include "round_screen.h"
 #include "service_question.h"
+#include "sending_cost.h"
 #include "touch_keys.h"
 #include "wake_guard.h"
 
@@ -456,6 +457,10 @@ public:
     // 240x240, and round_screen::CanvasMargin more pixels on each side, that are seen as far as the glass is round.
     lgfx::LGFX_Sprite& gfxCanvas();
     void presentGfx();
+    const SendingCost& sendingCost() const
+    {
+        return _sending_cost;
+    }
     void setGfxPresentSuppressed(bool suppressed);
     void showBootSplash();
     // These are no-ops in normal builds; enable CHAIN_CAPTAIN_DISPLAY_FPS_DEBUG to profile display output.
@@ -799,6 +804,7 @@ private:
     std::uint32_t _busy_at                     = 0;
     bool _display_asleep                       = false;
     bool _picture_waiting                      = false;
+    SendingCost _sending_cost;
     // The panel shows its first picture a moment after it wakes.
     bool _light_waiting             = false;
     std::uint32_t _display_slept_at = 0;

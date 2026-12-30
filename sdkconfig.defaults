@@ -10,6 +10,8 @@ CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 CONFIG_SPIRAM=y
 CONFIG_SPIRAM_MODE_OCT=y
 CONFIG_SPIRAM_SPEED_80M=y
+# The program is copied to the PSRAM at startup: it is read much faster there than from the flash.
+CONFIG_SPIRAM_XIP_FROM_PSRAM=y
 # The canvas is in PSRAM.
 CONFIG_ESP32S3_DATA_CACHE_64KB=y
 CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y

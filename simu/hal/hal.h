@@ -7,6 +7,7 @@
 
 #include "round_screen.h"
 #include "service_question.h"
+#include "sending_cost.h"
 #include "touch_keys.h"
 #include "wake_guard.h"
 
@@ -463,6 +464,10 @@ public:
     // 240x240, and round_screen::CanvasMargin more pixels on each side, that are seen as far as the glass is round.
     lgfx::LGFX_Sprite& gfxCanvas();
     void presentGfx();
+    const SendingCost& sendingCost() const
+    {
+        return _sending_cost;
+    }
     void setGfxPresentSuppressed(bool suppressed);
     // These are no-ops in normal builds; enable CHAIN_CAPTAIN_DISPLAY_FPS_DEBUG to profile display output.
     void recordDisplayFrame()
@@ -810,6 +815,7 @@ private:
     std::uint32_t _busy_at                     = 0;
     bool _display_asleep                       = false;
     bool _picture_waiting                      = false;
+    SendingCost _sending_cost;
     DeviceSettings _device_settings;
     std::uint32_t _clock_changes = 0;
     ImuData _imu_data;

@@ -98,6 +98,7 @@ void MotionGameApp::onOpen()
     _frames         = 0;
     _frame_time     = 0;
     _worst_frame    = 0;
+    _sending_start  = GetHAL().sendingCost();
     _game           = createGame();
     show(State::Title, GetHAL().millis());
 }
@@ -162,7 +163,7 @@ void MotionGameApp::onClose()
     mclog::tagInfo(_info.name, "on close");
     GetHAL().useImmediateTouch(false);
     if (_frame_time > 0) {
-        frame_log::add(_info.name, _frames, _frame_time, _worst_frame);
+        frame_log::add(_info.name, _frames, _frame_time, _worst_frame, GetHAL().sendingCost().since(_sending_start));
         mclog::tagInfo(_info.name, "{} frames, {} fps, slowest {} ms", _frames, framesPerSecond(), _worst_frame);
         GetHAL().logMemory(_info.name);
     }

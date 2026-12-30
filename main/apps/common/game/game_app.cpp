@@ -81,13 +81,14 @@ void GameApp::onOpen()
     if (!saved.empty()) {
         _record = std::atoi(saved.c_str());
     }
-    _key_manager = {};
-    _new_record  = false;
-    _frames      = 0;
-    _frame_time  = 0;
-    _worst_frame = 0;
-    _last_frame  = 0;
-    _game        = createGame();
+    _key_manager   = {};
+    _new_record    = false;
+    _frames        = 0;
+    _frame_time    = 0;
+    _worst_frame   = 0;
+    _sending_start = GetHAL().sendingCost();
+    _last_frame    = 0;
+    _game          = createGame();
     _game->start();
     _resumed = _info.savedKey[0] != '\0' && _game->load(GetHAL().loadAppText(_info.savedKey));
     _state   = State::Ready;
@@ -163,7 +164,7 @@ void GameApp::onClose()
     mclog::tagInfo(_info.name, "on close");
     GetHAL().useImmediateTouch(false);
     if (_frame_time > 0) {
-        frame_log::add(_info.name, _frames, _frame_time, _worst_frame);
+        frame_log::add(_info.name, _frames, _frame_time, _worst_frame, GetHAL().sendingCost().since(_sending_start));
         mclog::tagInfo(_info.name, "{} frames, {} fps, slowest {} ms", _frames, _frames * 1000U / _frame_time,
                        _worst_frame);
     }

@@ -64,3 +64,8 @@ radio worse. `tools/simu_duo.sh` drives both without a display.
 ## Debugger
 
 See [debugger/README.md](debugger/README.md).
+
+## Cost of the pictures
+
+With `CHAIN_CAPTAIN_SIMU_FRAMES=1` the log tells each second how many pictures were made and how long it took, on average, to draw one
+and to send it to the display. They are times of the computer: good to compare two versions, not to know the fps of the device.

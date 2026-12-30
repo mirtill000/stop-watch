@@ -117,13 +117,14 @@ void DuoGameApp::onOpen()
         close();
         return;
     }
-    _key_manager = {};
-    _frames      = 0;
-    _frame_time  = 0;
-    _worst_frame = 0;
-    _radio       = false;
-    _session     = {};
-    _game        = createGame();
+    _key_manager   = {};
+    _frames        = 0;
+    _frame_time    = 0;
+    _worst_frame   = 0;
+    _sending_start = GetHAL().sendingCost();
+    _radio         = false;
+    _session       = {};
+    _game          = createGame();
     show(State::Title, GetHAL().millis());
 }
 
@@ -179,7 +180,7 @@ void DuoGameApp::onClose()
 {
     mclog::tagInfo(_info.name, "on close");
     if (_frame_time > 0) {
-        frame_log::add(_info.name, _frames, _frame_time, _worst_frame);
+        frame_log::add(_info.name, _frames, _frame_time, _worst_frame, GetHAL().sendingCost().since(_sending_start));
         GetHAL().logMemory(_info.name);
     }
     if (_game != nullptr) {

@@ -33,7 +33,8 @@ visible. Since 0.38.0 there is no square:
 - M5GFX does not have margins: `patches/M5GFX-margin.patch`, applied by `fetch_repos.py`. Code that writes in the buffer by itself
   must use `gfx::CanvasPixels` (`common/gfx/canvas_pixels.h`), never `y * canvas.width()`.
 - `main/hal/round_screen.cpp`, without hardware, tested in `tests/round_screen_test.cpp`, enlarges the 340x340 pixels to the 466 of the
-  panel. `hal_display.cpp` does it in strips, on two cores, while the one before is being sent.
+  panel. `hal_display.cpp` does it in strips, on two cores, while the one before is being sent. Since 0.40.0 only what changed is
+  enlarged and sent: `docs/speed.md`.
 - The canvas is in PSRAM, with a data cache of 64 KB.
 
 Some games changed with it, because the field is larger: Meteor Field, Ski Slalom, Gyro Pong, Snake (a round board of 16-pixel cells),
@@ -98,7 +99,7 @@ Only the picture of row 1 is known, from the photos. In this order, because each
 | 8 | The clock is right after turning off and on | `ldoSetPowerHold()` |
 | 9 | An alarm turns the device on from off | limits in `docs/alarm.md` |
 | 10 | Charging is shown with the cable | `ChargeStatusPin` in `hal_power.cpp` |
-| 11 | fps of a motion game, in Settings, Check-up | `stripTask` and `StripBuffers` in `hal_display.cpp`; the picture is 3.8 times larger than on the Captain |
+| 11 | fps of a motion game and time of the display, in Settings, Check-up | `docs/speed.md` |
 | 12 | Free memory in Check-up after BLE Scan and Wi-Fi Scan | `docs/size.md` |
 | 13 | A night in standby: Settings, Battery, last standby | `hal_rest.cpp` |
 | 14 | With a Unit IR: copy and send a signal | `hal_ir.cpp` |

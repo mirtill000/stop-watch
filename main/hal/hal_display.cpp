@@ -17,6 +17,7 @@
 #include <esp_err.h>
 #include <esp_heap_caps.h>
 #include <esp_log.h>
+#include <esp_timer.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 #include <freertos/task.h>
@@ -25,11 +26,13 @@
 #include <sdkconfig.h>
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cassert>
 #include <memory>
 #include <new>
 
-#if !CONFIG_COMPILER_OPTIMIZATION_SIZE || !CONFIG_PM_ENABLE || !CONFIG_ESP32S3_DATA_CACHE_64KB
+#if !CONFIG_COMPILER_OPTIMIZATION_SIZE || !CONFIG_PM_ENABLE || !CONFIG_ESP32S3_DATA_CACHE_64KB || \
+    !CONFIG_SPIRAM_XIP_FROM_PSRAM
 #error \
     "sdkconfig.defaults has changed: delete sdkconfig.capitano (PlatformIO) or sdkconfig (idf.py), then build again. Your data on the device is not involved."
 #endif
@@ -155,11 +158,12 @@ private:
 StopWatchDisplay LcdDisplay;
 lgfx::LGFX_Sprite LcdCanvas{&LcdDisplay};
 void* LcdFrameBuffer = nullptr;
-// Two are filled while the two before them are sent.
+// Two for each core.
 constexpr int StripBuffers = 4;
 std::array<std::uint16_t*, StripBuffers> LcdStrips{};
 // One for each core.
 std::array<std::unique_ptr<round_screen::Renderer>, 2> LcdRenderers;
+round_screen::Shown LcdShown;
 bool panel_powered = true;
 
 esp_err_t setDisplayDriveStrength()
@@ -175,21 +179,49 @@ esp_err_t setDisplayDriveStrength()
     return ESP_OK;
 }
 
-// Half of the enlargement is done by the other core. It sleeps the rest of the time.
-struct StripJob {
-    int index             = 0;
-    std::uint16_t* pixels = nullptr;
-    round_screen::Strip strip;
-};
-StripJob strip_job;
+// What the two cores do together for each picture.
+std::atomic<int> next_strip{0};
 TaskHandle_t strip_task       = nullptr;
 SemaphoreHandle_t strip_ready = nullptr;
+SemaphoreHandle_t bus_free    = nullptr;
 
+// It waits for the part before this one, so that its memory is free again.
+void sendStrip(const round_screen::Strip& strip, const std::uint16_t* pixels)
+{
+    if (bus_free != nullptr) {
+        xSemaphoreTake(bus_free, portMAX_DELAY);
+    }
+    LcdDisplay.pushImageDMA(strip.x, strip.y, strip.width, strip.height,
+                            reinterpret_cast<const lgfx::swap565_t*>(pixels));
+    if (bus_free != nullptr) {
+        xSemaphoreGive(bus_free);
+    }
+}
+
+// Each core takes the next part as soon as it is free, and fills one of its buffers while the other one is sent.
+void sendStrips(std::size_t core)
+{
+    std::size_t place = 0;
+    while (true) {
+        const int index = next_strip.fetch_add(1);
+        if (index >= round_screen::StripCount) {
+            return;
+        }
+        auto* const pixels = LcdStrips[core * 2 + place];
+        const auto strip   = LcdRenderers[core]->fill(index, pixels);
+        if (strip.width > 0) {
+            sendStrip(strip, pixels);
+            place ^= 1U;
+        }
+    }
+}
+
+// It sleeps when there is no picture to send.
 void stripTask(void*)
 {
     while (true) {
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-        strip_job.strip = LcdRenderers[1]->fill(strip_job.index, strip_job.pixels);
+        sendStrips(1);
         xSemaphoreGive(strip_ready);
     }
 }
@@ -197,10 +229,11 @@ void stripTask(void*)
 // Without memory for it, this core does everything.
 void startStripTask()
 {
-    constexpr std::uint32_t StackBytes = 3072;
-    LcdRenderers[1].reset(new (std::nothrow) round_screen::Renderer(true));
+    constexpr std::uint32_t StackBytes = 4096;
+    LcdRenderers[1].reset(new (std::nothrow) round_screen::Renderer(true, &LcdShown));
     strip_ready = xSemaphoreCreateBinary();
-    if (LcdRenderers[1] == nullptr || strip_ready == nullptr ||
+    bus_free    = xSemaphoreCreateMutex();
+    if (LcdRenderers[1] == nullptr || strip_ready == nullptr || bus_free == nullptr ||
         xTaskCreatePinnedToCore(&stripTask, "strips", StackBytes, nullptr, uxTaskPriorityGet(nullptr) + 1, &strip_task,
                                 1 - xPortGetCoreID()) != pdPASS) {
         strip_task = nullptr;
@@ -219,7 +252,7 @@ bool createCanvas()
             static_cast<std::uint16_t*>(heap_caps_aligned_alloc(4, StripBytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA));
         ready = ready && strip != nullptr;
     }
-    LcdRenderers[0].reset(new (std::nothrow) round_screen::Renderer(true));
+    LcdRenderers[0].reset(new (std::nothrow) round_screen::Renderer(true, &LcdShown));
     if (!ready || LcdRenderers[0] == nullptr) {
         ESP_LOGE(Tag, "no memory for the display: %zu bytes of PSRAM, %zu internal", FrameBufferBytes,
                  StripBytes * StripBuffers);
@@ -234,41 +267,21 @@ bool createCanvas()
     return true;
 }
 
-// It waits for the part before this one, so that its memory is free again.
-void sendStrip(const round_screen::Strip& strip, const std::uint16_t* pixels)
-{
-    LcdDisplay.pushImageDMA(strip.x, strip.y, strip.width, strip.height,
-                            reinterpret_cast<const lgfx::swap565_t*>(pixels));
-}
-
 void sendCanvas()
 {
     const auto* buffer = static_cast<const std::uint16_t*>(LcdCanvas.getBuffer());
     const int rotation = GetHAL().getDisplayRotation();
     const bool shared  = strip_task != nullptr;
     LcdRenderers[0]->begin(buffer, rotation);
+    next_strip = 0;
+    LcdDisplay.startWrite();
     if (shared) {
         LcdRenderers[1]->begin(buffer, rotation);
+        xTaskNotifyGive(strip_task);
     }
-    LcdDisplay.startWrite();
-    for (int index = 0; index < round_screen::StripCount; index += 2) {
-        auto* const first  = LcdStrips[static_cast<std::size_t>(index % StripBuffers)];
-        auto* const second = LcdStrips[static_cast<std::size_t>(index % StripBuffers + 1)];
-        const bool both    = index + 1 < round_screen::StripCount;
-        if (both && shared) {
-            strip_job.index  = index + 1;
-            strip_job.pixels = second;
-            xTaskNotifyGive(strip_task);
-        }
-        sendStrip(LcdRenderers[0]->fill(index, first), first);
-        if (both) {
-            if (shared) {
-                xSemaphoreTake(strip_ready, portMAX_DELAY);
-                sendStrip(strip_job.strip, second);
-            } else {
-                sendStrip(LcdRenderers[0]->fill(index + 1, second), second);
-            }
-        }
+    sendStrips(0);
+    if (shared) {
+        xSemaphoreTake(strip_ready, portMAX_DELAY);
     }
     LcdDisplay.waitDMA();
     LcdDisplay.endWrite();
@@ -341,6 +354,7 @@ bool displaySetPower(bool on)
         return false;
     }
     LcdDisplay.restart();
+    LcdShown.forget();
     panel_powered = true;
     return true;
 }
@@ -393,8 +407,11 @@ void Hal::presentGfx()
         _picture_waiting = true;
         return;
     }
-    _busy_at = millis();
+    _busy_at                   = millis();
+    const std::int64_t started = esp_timer_get_time();
     sendCanvas();
+    ++_sending_cost.pictures;
+    _sending_cost.microseconds += static_cast<std::uint64_t>(esp_timer_get_time() - started);
 #if CHAIN_CAPTAIN_DISPLAY_FPS_DEBUG
     GetHAL().recordDisplayFrame();
 #endif

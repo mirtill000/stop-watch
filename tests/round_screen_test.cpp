@@ -6,6 +6,7 @@
 #include "check.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <hal/round_screen.h>
 #include <random>
@@ -30,7 +31,8 @@ bool inside(int x, int y)
 Pixels send(Renderer& renderer, const Pixels& canvas, int rotation, bool backwards = false)
 {
     Pixels panel(static_cast<std::size_t>(PanelSize) * PanelSize, 0);
-    Pixels pixels(StripPixels);
+    // As the buffers of the display: two pixels at once.
+    alignas(4) static std::array<std::uint16_t, StripPixels> pixels;
     renderer.begin(canvas.data(), rotation);
     for (int count = 0; count < StripCount; ++count) {
         std::fill(pixels.begin(), pixels.end(), Marker);
@@ -151,6 +153,58 @@ void testSwapped()
     CHECK(send(second, swap(canvas), 1) == swap(send(first, canvas, 1)));
 }
 
+// Only what changed is sent, and the panel is always as if everything were.
+void testShown()
+{
+    std::mt19937 random(11);
+    const auto below = [&](int limit) { return static_cast<int>(random() % static_cast<unsigned>(limit)); };
+    for (int rotation = 0; rotation < 4; ++rotation) {
+        Shown shown;
+        Renderer whole(false);
+        std::array<Renderer, 2> partial{Renderer(false, &shown), Renderer(false, &shown)};
+        Pixels canvas(BufferPixels, Blue);
+        Pixels panel(static_cast<std::size_t>(PanelSize) * PanelSize, 0);
+        alignas(4) static std::array<std::uint16_t, StripPixels> pixels;
+        for (int picture = 0; picture < 60; ++picture) {
+            // Nothing, a pixel, or a rectangle, that may be a color that is already there.
+            const int width  = picture % 5 == 0 ? 0 : (picture % 5 == 1 ? 1 : 1 + below(BufferSize));
+            const int height = picture % 5 == 1 ? 1 : 1 + below(BufferSize);
+            const int left   = below(BufferSize);
+            const int top    = below(BufferSize);
+            const auto color = static_cast<std::uint16_t>(picture % 7 == 3 ? Blue : random());
+            bool changed     = false;
+            for (int y = top; y < std::min(BufferSize, top + height); ++y) {
+                for (int x = left; x < std::min(BufferSize, left + width); ++x) {
+                    changed                    = changed || canvas[y * BufferSize + x] != color;
+                    canvas[y * BufferSize + x] = color;
+                }
+            }
+            if (picture == 40) {
+                shown.forget();
+                std::fill(panel.begin(), panel.end(), std::uint16_t{0});
+            }
+            int sent = 0;
+            for (auto& renderer : partial) {
+                renderer.begin(canvas.data(), rotation);
+            }
+            for (int index = 0; index < StripCount; ++index) {
+                const auto strip = partial[random() % 2].fill(index, pixels.data());
+                CHECK(strip.x % 2 == 0 && strip.width % 2 == 0 && (strip.width == 0 || strip.width >= 8));
+                CHECK(strip.x >= 0 && strip.x + strip.width <= PanelSize);
+                sent += strip.width * strip.height;
+                for (int row = 0; row < strip.height && strip.width > 0; ++row) {
+                    std::copy_n(pixels.begin() + row * strip.width, strip.width,
+                                panel.begin() + (strip.y + row) * PanelSize + strip.x);
+                }
+            }
+            CHECK(panel == send(whole, canvas, rotation));
+            CHECK(changed || picture == 0 || picture == 40 || sent == 0);
+            // A pixel costs a small part, also when it is on two strips.
+            CHECK(picture % 5 != 1 || picture == 40 || sent <= 3 * StripRows * 32);
+        }
+    }
+}
+
 }  // namespace
 
 int main()
@@ -158,6 +212,7 @@ int main()
     testWhole();
     testPlaces();
     testSwapped();
+    testShown();
     testTouchPlaces();
     return finish();
 }

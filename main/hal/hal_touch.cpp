@@ -9,6 +9,7 @@
 
 #include <M5IOE1.h>
 #include <array>
+#include <atomic>
 #include <driver/gpio.h>
 #include <esp_log.h>
 #include <freertos/FreeRTOS.h>
@@ -30,6 +31,8 @@ constexpr std::uint32_t StartMs       = 50;
 constexpr std::uint32_t PollMs        = 10;
 // Without a finger, and without the signal of the chip.
 constexpr std::uint32_t SlowPollMs = 30;
+// The same, when the signal is known to work. Each reading takes two milliseconds, and the pictures wait.
+constexpr std::uint32_t RarePollMs = 200;
 // A finger does not go away because of a lost message.
 constexpr std::uint32_t LostMs = 80;
 
@@ -45,6 +48,14 @@ std::uint32_t good_at          = 0;
 bool touched                   = false;
 int last_x                     = 0;
 int last_y                     = 0;
+// The signal of the chip is short: between two pictures it would be missed.
+std::atomic<bool> signalled{false};
+bool signal_works = false;
+
+void onSignal(void*)
+{
+    signalled = true;
+}
 
 bool attach(std::uint8_t address)
 {
@@ -181,8 +192,13 @@ esp_err_t touchInit()
     config.pin_bit_mask  = 1ULL << InterruptPin;
     config.mode          = GPIO_MODE_INPUT;
     config.pull_up_en    = GPIO_PULLUP_ENABLE;
+    config.intr_type     = GPIO_INTR_NEGEDGE;
     if (const auto result = gpio_config(&config); result != ESP_OK) {
         return result;
+    }
+    // Without it the chip is only asked more often.
+    if (const auto result = gpio_install_isr_service(0); result == ESP_OK || result == ESP_ERR_INVALID_STATE) {
+        gpio_isr_handler_add(InterruptPin, &onSignal, nullptr);
     }
     for (int count = 0; count < 3; ++count) {
         ioeSetOutput(ResetPin, false);
@@ -239,10 +255,18 @@ bool touchRead(int& x, int& y, std::uint32_t now)
         advance(now);
         return false;
     }
-    if (now - read_at >= PollMs && (touched || gpio_get_level(InterruptPin) == 0 || now - read_at >= SlowPollMs)) {
-        read_at = now;
+    const std::uint32_t since = now - read_at;
+    if (since >= PollMs && (touched || signalled || gpio_get_level(InterruptPin) == 0 ||
+                            since >= (signal_works ? RarePollMs : SlowPollMs))) {
+        read_at              = now;
+        const bool by_signal = signalled.exchange(false);
+        const bool before    = touched;
         if (chip == Chip::Cst820 ? readCst820() : readCst9217()) {
             good_at = now;
+            if (touched && !before) {
+                // A finger that came without it: ask often again.
+                signal_works = by_signal;
+            }
         } else if (now - good_at >= LostMs) {
             // A chip that rests does not answer: there is no finger.
             touched = false;

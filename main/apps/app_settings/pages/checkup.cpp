@@ -7,6 +7,7 @@
 
 #include <apps/common/frame_log/frame_log.h>
 #include <apps/common/power_save/power_save.h>
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <hal/hal.h>
@@ -67,6 +68,8 @@ std::vector<CheckupPart> checkup()
     for (const auto& game : frame_log::games()) {
         games.lines.push_back(game.name + ": " + std::to_string(game.framesPerSecond) + ", slowest " +
                               std::to_string(game.slowestMs) + " ms");
+        games.lines.push_back("Display " + std::to_string((game.sendingUs + 500) / 1000) + " of " +
+                              std::to_string(1000 / std::max(1, game.framesPerSecond)) + " ms");
     }
     if (games.lines.empty()) {
         games.lines.emplace_back("Play a game first");

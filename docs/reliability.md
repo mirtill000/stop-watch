@@ -38,7 +38,7 @@ Settings, Device check, Check-up (since 0.37.0). Everything is measured when the
 |---|---|
 | Last start | why it started, and since when |
 | Last crash | reason, open app, version and time; kept after turning off. It does not tell the line of code |
-| Frames per second | average and slowest picture of the last 5 games played since the start, at least 3 seconds each |
+| Frames per second | average and slowest picture of the last 5 games played since the start, at least 3 seconds each; under it the time of a picture that goes to enlarge it and send it to the panel |
 | Memory | internal: free, lowest since the start, largest block; then PSRAM |
 | Storage | settings and files, in percent |
 | Battery, Last standby, Clock | level and voltage, last long standby, last time from the network |

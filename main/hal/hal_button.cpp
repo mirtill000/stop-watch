@@ -15,7 +15,8 @@
 namespace {
 
 constexpr std::uint32_t DebounceMs = 10;
-constexpr std::uint32_t PwrPollMs  = 10;
+// Each reading takes half a millisecond.
+constexpr std::uint32_t PwrPollMs = 25;
 // The yellow and the blue one. OK is on the touch screen.
 constexpr gpio_num_t PreviousPin = GPIO_NUM_2;
 constexpr gpio_num_t NextPin     = GPIO_NUM_1;
@@ -67,7 +68,8 @@ void Button::update(std::uint32_t now, bool down, bool heldBack)
         _raw_pressed     = pressed;
         _last_raw_change = now;
     }
-    if (_pressed == _raw_pressed || now - _last_raw_change < DebounceMs) {
+    // A press counts at once, or it would wait for the next picture. Only what follows may be a bounce.
+    if (_pressed == _raw_pressed || now - (_raw_pressed ? _last_change : _last_raw_change) < DebounceMs) {
         return;
     }
 

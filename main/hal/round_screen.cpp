@@ -12,25 +12,64 @@ namespace {
 // The three parts of a color, with room between them to multiply all of them at once.
 constexpr std::uint32_t WideMask = 0x07E0F81F;
 
-std::uint32_t widen(std::uint32_t color)
+// Half of a unit in each of them, when they are multiplied by 32.
+constexpr std::uint32_t WideHalf = 16U | 16U << 11U | 16U << 21U;
+
+std::uint32_t swapBytes(std::uint32_t color)
 {
+    return (color << 8 | color >> 8) & 0xFFFFU;
+}
+
+template <bool Swapped>
+inline std::uint32_t spread(std::uint32_t color)
+{
+    if (Swapped) {
+        color = swapBytes(color);
+    }
     return (color | color << 16) & WideMask;
 }
 
-std::uint16_t narrow(std::uint32_t wide)
+// Between two different colors. The weight goes from 0 to 32.
+template <bool Swapped>
+inline __attribute__((always_inline)) std::uint16_t blend(std::uint32_t from, std::uint32_t to, std::uint32_t weight)
 {
-    return static_cast<std::uint16_t>(wide | wide >> 16);
+    const std::uint32_t wide =
+        ((spread<Swapped>(from) * (32 - weight) + spread<Swapped>(to) * weight + WideHalf) >> 5) & WideMask;
+    const std::uint32_t color = (wide | wide >> 16) & 0xFFFFU;
+    return static_cast<std::uint16_t>(Swapped ? swapBytes(color) : color);
 }
 
-std::uint16_t swapBytes(std::uint16_t color)
+// Two pixels at once. ESP-IDF makes a call of each memcpy, even of four bytes.
+using Pair = std::uint32_t __attribute__((may_alias));
+
+inline std::uint32_t readPair(const std::uint16_t* pixels)
 {
-    return static_cast<std::uint16_t>(color << 8 | color >> 8);
+    return *reinterpret_cast<const Pair*>(pixels);
 }
 
-// The weight goes from 0 to 32.
-std::uint32_t blend(std::uint32_t from, std::uint32_t to, std::uint32_t weight)
+inline void writePair(std::uint16_t* pixels, std::uint32_t pair)
 {
-    return ((from * (32 - weight) + to * weight) >> 5) & WideMask;
+    *reinterpret_cast<Pair*>(pixels) = pair;
+}
+
+bool isEven(const std::uint16_t* pixels)
+{
+    return reinterpret_cast<std::uintptr_t>(pixels) % 4 == 0;
+}
+
+void fillColor(std::uint16_t* pixels, int count, std::uint16_t color)
+{
+    if (count > 0 && !isEven(pixels)) {
+        *pixels++ = color;
+        --count;
+    }
+    const std::uint32_t pair = static_cast<std::uint32_t>(color) << 16 | color;
+    for (; count >= 2; count -= 2, pixels += 2) {
+        writePair(pixels, pair);
+    }
+    if (count > 0) {
+        *pixels = color;
+    }
 }
 
 }  // namespace
@@ -68,7 +107,7 @@ Point fromCanvas(Point canvas)
     return {place(canvas.x), place(canvas.y)};
 }
 
-Renderer::Renderer(bool swapped) : _swapped(swapped)
+Renderer::Renderer(bool swapped, Shown* shown) : _swapped(swapped), _shown(shown)
 {
     // From the middle of a pixel to the middle of another one, in 1/64 of a pixel. The middle of the canvas stays
     // there.
@@ -78,6 +117,11 @@ Renderer::Renderer(bool swapped) : _swapped(swapped)
         _places[static_cast<std::size_t>(index)] = {static_cast<std::uint16_t>(place / 64),
                                                     static_cast<std::uint16_t>(place % 64 / 2)};
     }
+    for (int index = PanelSize; index-- > 0;) {
+        const auto from = _places[static_cast<std::size_t>(index)].index;
+        std::fill_n(_starts.begin(), from + 1, static_cast<std::uint16_t>(index));
+    }
+    std::fill(_starts.begin() + _places.back().index + 1, _starts.end(), std::uint16_t{PanelSize});
     for (int row = 0; row < PanelSize; ++row) {
         const int y = 2 * row + 1 - PanelSize;
         int x       = 0;
@@ -93,7 +137,6 @@ void Renderer::begin(const std::uint16_t* buffer, int rotation)
     _buffer      = buffer;
     _rotation    = rotation & 3;
     _block_start = -1;
-    _wide_rows.fill(-1);
 }
 
 // A row as it is seen on the panel.
@@ -131,30 +174,135 @@ const std::uint16_t* Renderer::canvasRow(int row)
     return _block.data() + (row - start) * BufferSize;
 }
 
-const Renderer::WideLine& Renderer::wideRow(int row)
+void Renderer::skipShown(int index, Strip& strip)
 {
-    const auto kept = static_cast<std::size_t>(row & 1);
-    auto& wide      = _wide[kept];
-    if (_wide_rows[kept] == row) {
-        return wide;
-    }
-    _wide_rows[kept]     = row;
-    const auto* source   = canvasRow(row);
-    const auto read      = [&](int index) { return widen(_swapped ? swapBytes(source[index]) : source[index]); };
-    int known            = -1;
-    std::uint32_t first  = 0;
-    std::uint32_t second = 0;
-    for (std::size_t index = 0; index < wide.size(); ++index) {
-        const auto place = _places[index];
-        if (place.index != known) {
-            // The next one is already there, but at the start.
-            first  = known >= 0 && place.index == known + 1 ? second : read(place.index);
-            known  = place.index;
-            second = known + 1 < BufferSize ? read(known + 1) : first;
+    constexpr int SmallestStrip = 8;
+    constexpr int Block         = Shown::BlockPixels;
+    const auto place            = [this](int panel) { return _places[static_cast<std::size_t>(panel)].index; };
+    const int first_block       = place(strip.x) / Block;
+    const int last_block        = std::min<int>(place(strip.x + strip.width - 1) + 1, BufferSize - 1) / Block;
+    const int last_row          = std::min<int>(place(strip.y + strip.height - 1) + 1, BufferSize - 1);
+    Shown::Row sums             = {};
+    constexpr std::uint32_t Mix = 0x9E3779B1U;
+    for (int row = place(strip.y); row <= last_row; ++row) {
+        const auto* source = canvasRow(row) + first_block * Block;
+        for (int block = first_block; block <= last_block; ++block) {
+            // Each step can be undone, so that one change is always noticed, and two of them never cancel by habit.
+            std::uint32_t sum = sums[static_cast<std::size_t>(block)];
+            for (const auto* const end = source + Block; source != end; source += 2) {
+                sum = (sum ^ readPair(source)) * Mix;
+                sum ^= sum >> 15;
+            }
+            sums[static_cast<std::size_t>(block)] = sum;
         }
-        wide[index] = first == second ? first : blend(first, second, place.weight);
     }
-    return wide;
+    auto& shown = _shown->row(index);
+    int first   = Shown::Blocks;
+    int last    = -1;
+    for (int block = first_block; block <= last_block; ++block) {
+        const auto at = static_cast<std::size_t>(block);
+        // Zero means unknown.
+        const std::uint32_t sum = sums[at] | 1U;
+        if (shown[at] != sum) {
+            shown[at] = sum;
+            first     = std::min(first, block);
+            last      = block;
+        }
+    }
+    if (last < 0) {
+        strip.width = 0;
+        return;
+    }
+    // A pixel comes from the one at its place and from the next one.
+    const int start = strip.x;
+    const int end   = strip.x + strip.width;
+    const int left  = first == 0 ? 0 : _starts[static_cast<std::size_t>(first * Block - 1)];
+    const int right = _starts[static_cast<std::size_t>((last + 1) * Block)];
+    strip.x         = std::max(strip.x, left & ~1);
+    strip.width     = std::min(end, (right + 1) & ~1) - strip.x;
+    // The bus sends a few bytes in another way, that is not for two cores.
+    if (strip.width < SmallestStrip) {
+        strip.x     = std::clamp(strip.x, start, end - SmallestStrip);
+        strip.width = SmallestStrip;
+    }
+}
+
+template <bool Swapped>
+void Renderer::widen(int row, int first, int last, WideLine& wide)
+{
+    const auto* source = canvasRow(row);
+    int x              = first;
+    int from           = _places[static_cast<std::size_t>(first)].index;
+    while (x < last) {
+        const std::uint16_t color = source[from];
+        int end                   = from;
+        while (end + 1 < BufferSize && source[end + 1] == color) {
+            ++end;
+        }
+        // Between two equal pixels there is nothing to mix.
+        const int same = std::min<int>(_starts[static_cast<std::size_t>(end)], last);
+        if (same > x) {
+            fillColor(wide.data() + x, same - x, color);
+            x = same;
+        }
+        if (end + 1 >= BufferSize) {
+            fillColor(wide.data() + x, last - x, color);
+            return;
+        }
+        const std::uint16_t next = source[end + 1];
+        for (; x < last && _places[static_cast<std::size_t>(x)].index == end; ++x) {
+            wide[static_cast<std::size_t>(x)] =
+                blend<Swapped>(color, next, _places[static_cast<std::size_t>(x)].weight);
+        }
+        from = end + 1;
+    }
+}
+
+template <bool Swapped>
+void Renderer::fillRows(const Strip& strip, std::uint16_t* pixels)
+{
+    const int left  = strip.x;
+    const int right = strip.x + strip.width;
+    std::array<int, 2> rows{-1, -1};
+    const auto wideRow = [&](int row) {
+        const auto kept = static_cast<std::size_t>(row & 1);
+        if (rows[kept] != row) {
+            rows[kept] = row;
+            widen<Swapped>(row, left, right, _wide[kept]);
+        }
+        return _wide[kept].data();
+    };
+    for (int row = strip.y; row < strip.y + strip.height; ++row, pixels += strip.width) {
+        const auto place  = _places[static_cast<std::size_t>(row)];
+        const auto* upper = wideRow(place.index);
+        const auto* lower = place.weight == 0 ? upper : wideRow(place.index + 1);
+        const int inside  = _inside[static_cast<std::size_t>(row)];
+        const int begin   = std::clamp(inside, left, right);
+        const int end     = std::clamp(PanelSize - inside, begin, right);
+        auto* const line  = pixels - left;
+        std::fill(line + left, line + begin, std::uint16_t{0});
+        std::fill(line + end, line + right, std::uint16_t{0});
+        int x            = begin;
+        const auto mixed = [&](int at) {
+            line[at] = upper[at] == lower[at] ? upper[at] : blend<Swapped>(upper[at], lower[at], place.weight);
+        };
+        if (x % 2 != 0 && x < end) {
+            mixed(x++);
+        }
+        // The left end of a strip is even, as the memory of the pixels.
+        for (; x + 1 < end; x += 2) {
+            const std::uint32_t pair = readPair(upper + x);
+            if (pair == readPair(lower + x)) {
+                writePair(line + x, pair);
+            } else {
+                mixed(x);
+                mixed(x + 1);
+            }
+        }
+        if (x < end) {
+            mixed(x);
+        }
+    }
 }
 
 Strip Renderer::fill(int index, std::uint16_t* pixels)
@@ -167,20 +315,11 @@ Strip Renderer::fill(int index, std::uint16_t* pixels)
     const int edge = std::min(_inside[static_cast<std::size_t>(longest)], _inside[static_cast<std::size_t>(strip.y)]);
     strip.x        = edge & ~1;
     strip.width    = PanelSize - 2 * strip.x;
-    for (int row = strip.y; row < strip.y + strip.height; ++row) {
-        const auto place  = _places[static_cast<std::size_t>(row)];
-        const auto* upper = wideRow(place.index).data();
-        const auto* lower = place.weight == 0 ? upper : wideRow(place.index + 1).data();
-        const int inside  = _inside[static_cast<std::size_t>(row)];
-        auto* const line  = pixels + (row - strip.y) * strip.width - strip.x;
-        std::fill(line + strip.x, line + inside, std::uint16_t{0});
-        std::fill(line + PanelSize - inside, line + PanelSize - strip.x, std::uint16_t{0});
-        for (int x = inside; x < PanelSize - inside; ++x) {
-            const std::uint32_t first  = upper[x];
-            const std::uint32_t second = lower[x];
-            const std::uint16_t color  = narrow(first == second ? first : blend(first, second, place.weight));
-            line[x]                    = _swapped ? swapBytes(color) : color;
-        }
+    if (_shown != nullptr) {
+        skipShown(index, strip);
+    }
+    if (strip.width > 0) {
+        _swapped ? fillRows<true>(strip, pixels) : fillRows<false>(strip, pixels);
     }
     return strip;
 }

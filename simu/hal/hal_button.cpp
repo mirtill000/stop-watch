@@ -29,7 +29,8 @@ void Button::update(std::uint32_t now, bool down, bool heldBack)
         _raw_pressed     = pressed;
         _last_raw_change = now;
     }
-    if (_pressed == _raw_pressed || now - _last_raw_change < DebounceMs) {
+    // A press counts at once, or it would wait for the next picture. Only what follows may be a bounce.
+    if (_pressed == _raw_pressed || now - (_raw_pressed ? _last_change : _last_raw_change) < DebounceMs) {
         return;
     }
 

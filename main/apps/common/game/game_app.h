@@ -9,6 +9,7 @@
 
 #include <assets/gfx_image.h>
 #include <cstdint>
+#include <hal/hal.h>
 #include <memory>
 #include <mooncake.h>
 #include <optional>
@@ -81,6 +82,7 @@ private:
     std::uint32_t _frames      = 0;
     std::uint32_t _frame_time  = 0;
     std::uint32_t _worst_frame = 0;
+    SendingCost _sending_start;
 };
 
 }  // namespace game

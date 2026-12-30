@@ -17,6 +17,7 @@
 #include <apps/common/audio/audio.h>
 #include <apps/common/splash/splash.h>
 #include <cassert>
+#include <chrono>
 #include <cstdlib>
 #include <memory>
 #include <mooncake_log.h>
@@ -30,7 +31,59 @@ constexpr std::string_view Tag = "HAL";
 std::unique_ptr<Hal> hal_instance;
 M5GFX display;
 std::unique_ptr<lgfx::LGFX_Sprite> gfx_canvas;
-round_screen::Renderer renderer(false);
+// As on the device, only what changed goes to the display.
+round_screen::Shown shown;
+round_screen::Renderer renderer(false, &shown);
+
+// CHAIN_CAPTAIN_SIMU_FRAMES=1: every second the work of a picture, in microseconds of this computer. Only the
+// proportions tell something about the device.
+class FrameCost {
+public:
+    void loopBegins()
+    {
+        _drawing_since = now();
+    }
+    void drawn()
+    {
+        _sending_since = now();
+        _draw += _sending_since - _drawing_since;
+    }
+    void sent()
+    {
+        const std::int64_t end = now();
+        _send += end - _sending_since;
+        _drawing_since = end;
+        ++_frames;
+        if (end - _told_at > 1000000) {
+            mclog::tagInfo("FRAMES", "{} pictures, drawing {} us, sending {} us", _frames, _draw / _frames,
+                           _send / _frames);
+            _told_at = end;
+            _draw = _send = 0;
+            _frames       = 0;
+        }
+    }
+    static bool wanted()
+    {
+        static const bool value = std::getenv("CHAIN_CAPTAIN_SIMU_FRAMES") != nullptr;
+        return value;
+    }
+
+private:
+    static std::int64_t now()
+    {
+        return std::chrono::duration_cast<std::chrono::microseconds>(
+                   std::chrono::steady_clock::now().time_since_epoch())
+            .count();
+    }
+
+    std::int64_t _drawing_since = 0;
+    std::int64_t _sending_since = 0;
+    std::int64_t _told_at       = 0;
+    std::int64_t _draw          = 0;
+    std::int64_t _send          = 0;
+    int _frames                 = 0;
+};
+FrameCost frame_cost;
 
 bool isLeapYear(std::uint16_t year)
 {
@@ -211,6 +264,7 @@ void Hal::feedTheDog()
 #endif
     const bool idle = now - _busy_at >= IdleAfterMs && audio::quiet() && !_ir_power_enabled;
     delay(idle ? IdleCycleMs : 1);
+    frame_cost.loopBegins();
 }
 
 void Hal::applyDebuggerUpdates()
@@ -315,16 +369,28 @@ void Hal::presentGfx()
         return;
     }
     _busy_at = millis();
+    if (FrameCost::wanted()) {
+        frame_cost.drawn();
+    }
+    const auto started = std::chrono::steady_clock::now();
     // The same parts that go to the panel of the device.
-    static std::array<std::uint16_t, round_screen::StripPixels> pixels;
+    alignas(4) static std::array<std::uint16_t, round_screen::StripPixels> pixels;
     renderer.begin(static_cast<const std::uint16_t*>(gfx_canvas->getBuffer()), _display_rotation);
     display.startWrite();
     for (int index = 0; index < round_screen::StripCount; ++index) {
         const auto strip = renderer.fill(index, pixels.data());
-        display.pushImage(strip.x, strip.y, strip.width, strip.height,
-                          reinterpret_cast<const lgfx::rgb565_t*>(pixels.data()));
+        if (strip.width > 0) {
+            display.pushImage(strip.x, strip.y, strip.width, strip.height,
+                              reinterpret_cast<const lgfx::rgb565_t*>(pixels.data()));
+        }
     }
     display.endWrite();
+    ++_sending_cost.pictures;
+    _sending_cost.microseconds += static_cast<std::uint64_t>(
+        std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count());
+    if (FrameCost::wanted()) {
+        frame_cost.sent();
+    }
 
 #if CHAIN_CAPTAIN_DISPLAY_FPS_DEBUG
     GetHAL().recordDisplayFrame();
