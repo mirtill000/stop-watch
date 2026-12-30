@@ -13,7 +13,7 @@
 // Grains of sand on a grid. No dependency on the display or on the hardware.
 namespace sand_art {
 
-inline constexpr int GridSize   = 120;
+inline constexpr int GridSize   = 170;
 inline constexpr int ColorCount = 8;
 // Each color has some shades, so that the grains can be told apart.
 inline constexpr int ShadeCount = 4;
@@ -26,6 +26,13 @@ enum Event : std::uint8_t {
     Blocked = 1 << 0,
     Emptied = 1 << 1,
 };
+
+// The cells of a row that are inside the round glass.
+struct Chord {
+    int first = 0;
+    int last  = 0;
+};
+Chord chordAt(int row);
 
 class Rules {
 public:
@@ -81,7 +88,7 @@ public:
     }
 
 private:
-    // A border around the grid is never free: no other check is needed at the sides.
+    // What is out of the glass is never free: no other check is needed at the sides.
     static constexpr int Stride      = GridSize + 2;
     static constexpr int QuietPasses = 12;
 

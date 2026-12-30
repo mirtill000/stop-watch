@@ -7,6 +7,7 @@
 
 #include <array>
 #include <cstddef>
+#include <hal/round_screen.h>
 
 // Turns points of the world into points of the screen. No dependency on the display.
 namespace flight {
@@ -40,6 +41,8 @@ struct Polygon {
 class Camera {
 public:
     static constexpr float ScreenSize = 240.0F;
+    // Pixels around the screen that are seen too.
+    static constexpr float Margin = round_screen::CanvasMargin;
 
     // x to the east, y to the north, z up. Degrees, heading and bank positive to the right.
     void place(const Point& position, float heading, float pitch, float bank);

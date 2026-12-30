@@ -7,6 +7,7 @@
 
 #include <M5GFX.h>
 #include <algorithm>
+#include <apps/common/gfx/canvas_pixels.h>
 #include <cmath>
 
 namespace {
@@ -35,21 +36,26 @@ Pixel blend(const Pixel& under, const Pixel& over, float part)
 template <typename Pixel>
 void drawPixels(lgfx::LGFX_Sprite& canvas, const WaterLine& line, std::uint32_t water_color, std::uint32_t edge_color)
 {
-    const int width   = canvas.width();
-    const int height  = canvas.height();
-    auto* const rows  = static_cast<Pixel*>(canvas.getBuffer());
-    const Pixel water = pixelOf<Pixel>(water_color);
-    const Pixel edge  = pixelOf<Pixel>(edge_color);
-    const float left  = -static_cast<float>(width) / 2.0F;
-    const float low   = line.lowest - 2.0F * Around;
-    const float high  = line.highest + 2.0F * Around;
-    for (int row = 0; row < height; ++row) {
-        const float down  = static_cast<float>(row) - static_cast<float>(height) / 2.0F;
-        auto* const pixel = rows + static_cast<std::ptrdiff_t>(row) * width;
+    const gfx::CanvasPixels<Pixel> pixels(canvas);
+    // The canvas is as large as the glass.
+    const float middle  = static_cast<float>(canvas.height()) / 2.0F;
+    const float largest = middle - static_cast<float>(pixels.first);
+    const Pixel water   = pixelOf<Pixel>(water_color);
+    const Pixel edge    = pixelOf<Pixel>(edge_color);
+    const float low     = line.lowest - 2.0F * Around;
+    const float high    = line.highest + 2.0F * Around;
+    for (int row = pixels.first; row <= pixels.last_y; ++row) {
+        const float down = static_cast<float>(row) - middle;
+        // The corners are not seen.
+        const auto beside = std::sqrt(std::max(0.0F, largest * largest - down * down));
+        const int start   = std::max(pixels.first, static_cast<int>(middle - beside) - 1);
+        const int end     = std::min(pixels.last_x, static_cast<int>(middle + beside) + 1);
+        const float left  = static_cast<float>(start) - middle;
+        auto* const pixel = pixels.row(row) + start;
         // Of the first pixel. The next ones follow along the row.
         const float x = left * line.cosine + down * line.sine;
         const float y = left * line.sine - down * line.cosine;
-        for (int column = 0; column < width; ++column) {
+        for (int column = 0; column <= end - start; ++column) {
             const float place_y = y + static_cast<float>(column) * line.sine;
             if (place_y >= high) {
                 continue;

@@ -15,6 +15,7 @@
 #else
 #include <mooncake_log.h>
 #endif
+#include <apps/common/gfx/canvas_pixels.h>
 
 namespace {
 
@@ -48,23 +49,22 @@ constexpr int EdgeReach   = 18;  // breathing room left at each border
 template <typename DestinationPixel>
 void blitCatFrame(lgfx::LGFX_Sprite& canvas, const gfx_image_dsc_t& image, int base_x, int base_y)
 {
-    const auto* source           = reinterpret_cast<const lgfx::swap565_t*>(image.data);
-    auto* destination            = reinterpret_cast<DestinationPixel*>(canvas.getBuffer());
-    const int source_width       = image.width;
-    const int source_height      = image.height;
-    const int source_stride      = image.stride / sizeof(lgfx::swap565_t);
-    const int canvas_width       = static_cast<int>(canvas.width());
-    const int canvas_height      = static_cast<int>(canvas.height());
-    const int destination_stride = canvas_width;
+    const auto* source = reinterpret_cast<const lgfx::swap565_t*>(image.data);
+    const gfx::CanvasPixels<DestinationPixel> pixels(canvas);
+    const int source_width  = image.width;
+    const int source_height = image.height;
+    const int source_stride = image.stride / sizeof(lgfx::swap565_t);
+    const int canvas_width  = pixels.last_x + 1;
+    const int canvas_height = pixels.last_y + 1;
 
     for (int source_y = 0; source_y < source_height; ++source_y) {
         const int destination_y = base_y + source_y * PixelScale;
-        if (destination_y + PixelScale <= 0 || destination_y >= canvas_height) {
+        if (destination_y + PixelScale <= pixels.first || destination_y >= canvas_height) {
             continue;
         }
         for (int source_x = 0; source_x < source_width; ++source_x) {
             const int destination_x = base_x + source_x * PixelScale;
-            if (destination_x + PixelScale <= 0 || destination_x >= canvas_width) {
+            if (destination_x + PixelScale <= pixels.first || destination_x >= canvas_width) {
                 continue;
             }
 
@@ -75,12 +75,12 @@ void blitCatFrame(lgfx::LGFX_Sprite& canvas, const gfx_image_dsc_t& image, int b
 
             DestinationPixel destination_pixel;
             destination_pixel    = source_pixel;
-            const int clipped_x0 = std::max(destination_x, 0);
-            const int clipped_y0 = std::max(destination_y, 0);
+            const int clipped_x0 = std::max(destination_x, pixels.first);
+            const int clipped_y0 = std::max(destination_y, pixels.first);
             const int clipped_x1 = std::min(destination_x + PixelScale, canvas_width);
             const int clipped_y1 = std::min(destination_y + PixelScale, canvas_height);
             for (int y = clipped_y0; y < clipped_y1; ++y) {
-                auto* row = destination + y * destination_stride;
+                auto* row = pixels.row(y);
                 for (int x = clipped_x0; x < clipped_x1; ++x) {
                     row[x] = destination_pixel;
                 }

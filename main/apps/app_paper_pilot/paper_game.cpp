@@ -8,6 +8,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -159,17 +160,17 @@ void PaperGame::drawHills(lgfx::LGFX_Sprite& canvas) const
     canvas.fillScreen(Sky);
     canvas.fillSmoothCircle(186, 62, 22, Sun);
     const int low = rounded(_view_y * 0.8F);
-    for (int x = 0; x < ScreenSize; ++x) {
+    for (int x = glass::First; x <= glass::Last; ++x) {
         const float far_x  = static_cast<float>(x) + _view_x * 0.7F;
         const float near_x = static_cast<float>(x) + _view_x * 1.6F;
         const int far_y    = 158 + low + rounded(13.0F * std::sin(far_x / 47.0F) + 7.0F * std::sin(far_x / 19.0F));
         const int near_y =
             184 + low + rounded(11.0F * std::sin(near_x / 39.0F + 2.0F) + 5.0F * std::sin(near_x / 15.0F));
-        if (far_y < ScreenSize) {
-            canvas.drawFastVLine(x, far_y, std::max(0, std::min(near_y, ScreenSize) - far_y), FarHill);
+        if (far_y <= glass::Last) {
+            canvas.drawFastVLine(x, far_y, std::max(0, std::min(near_y, glass::Last + 1) - far_y), FarHill);
         }
-        if (near_y < ScreenSize) {
-            canvas.drawFastVLine(x, near_y, ScreenSize - near_y, NearHill);
+        if (near_y <= glass::Last) {
+            canvas.drawFastVLine(x, near_y, glass::Last + 1 - near_y, NearHill);
         }
     }
 }
@@ -179,22 +180,22 @@ void PaperGame::drawCurrents(lgfx::LGFX_Sprite& canvas) const
     for (const auto& current : _rules.currents()) {
         const int left  = screenX(current.x);
         const int right = screenX(current.x + current.width);
-        if (current.width <= 0.0F || right < 0 || left > ScreenSize) {
+        if (current.width <= 0.0F || right < glass::First || left > glass::Last) {
             continue;
         }
         const bool up           = current.strength > 0.0F;
-        const int top           = up ? std::max(-20, screenY(HighestThermal)) : -20;
+        const int top           = up ? std::max(glass::First - 20, screenY(HighestThermal)) : glass::First - 20;
         const std::uint32_t air = up ? UpAir : DownAir;
-        canvas.fillSmoothRoundRect(left, top, right - left, ScreenSize - top + 20, 18, air);
+        canvas.fillSmoothRoundRect(left, top, right - left, glass::Last - top + 20, 18, air);
         // Arrows that move with the air, more of them where it is stronger.
         const int columns = up ? 3 : 2;
         for (int column = 0; column < columns; ++column) {
             const int x = left + (right - left) * (2 * column + 1) / (2 * columns);
-            for (int row = 0; row < 5; ++row) {
+            for (int row = 0; row < 7; ++row) {
                 const float moved =
-                    std::fmod(_time * (up ? 46.0F : 34.0F) + static_cast<float>(row * 60 + column * 23), 300.0F);
-                const int y = up ? ScreenSize + 20 - rounded(moved) : -30 + rounded(moved);
-                if (y < top + 14 || y > ScreenSize + 10) {
+                    std::fmod(_time * (up ? 46.0F : 34.0F) + static_cast<float>(row * 60 + column * 23), 420.0F);
+                const int y = up ? glass::Last + 20 - rounded(moved) : glass::First - 30 + rounded(moved);
+                if (y < top + 14 || y > glass::Last + 10) {
                     continue;
                 }
                 const int wing            = up ? 6 : -6;
@@ -209,8 +210,8 @@ void PaperGame::drawCurrents(lgfx::LGFX_Sprite& canvas) const
 void PaperGame::drawGround(lgfx::LGFX_Sprite& canvas) const
 {
     // Trees behind the edge, always the same.
-    const int first = static_cast<int>(std::floor(_view_x / 14.0F)) - 1;
-    for (int index = first; index < first + 7; ++index) {
+    const int first = static_cast<int>(std::floor((_view_x + glass::First / PixelsMetre) / 14.0F)) - 1;
+    for (int index = first; index < first + 9; ++index) {
         const auto seed = static_cast<std::uint32_t>(index) * 2654435761U;
         if ((seed >> 28U) < 6U) {
             continue;
@@ -222,17 +223,18 @@ void PaperGame::drawGround(lgfx::LGFX_Sprite& canvas) const
         canvas.drawWideLine(x, y + 2, x, y - height, 2.0F, Trunk);
         canvas.fillSmoothCircle(x, y - height - 4, 9 + static_cast<int>(seed >> 16U & 3U), Leaves);
     }
-    for (int x = 0; x < ScreenSize; ++x) {
+    for (int x = glass::First; x <= glass::Last; ++x) {
         const int top = screenY(_rules.ground(_view_x + static_cast<float>(x) / PixelsMetre));
-        if (top < ScreenSize) {
+        if (top <= glass::Last) {
             canvas.drawFastVLine(x, top, 4, Edge);
-            canvas.drawFastVLine(x, top + 4, ScreenSize - top, Grass);
+            canvas.drawFastVLine(x, top + 4, glass::Last + 1 - top, Grass);
         }
     }
     // A post every 100 metres.
-    const int post = (static_cast<int>(std::max(0.0F, _view_x)) / PostEvery + 1) * PostEvery;
-    const int x    = screenX(static_cast<float>(post));
-    if (x < ScreenSize + 30) {
+    const int post =
+        (static_cast<int>(std::max(0.0F, _view_x + glass::First / PixelsMetre)) / PostEvery + 1) * PostEvery;
+    const int x = screenX(static_cast<float>(post));
+    if (x < glass::Last + 30) {
         const int y = screenY(_rules.ground(static_cast<float>(post)));
         canvas.drawWideLine(x, y + 3, x, y - 20, 1.8F, Theme.text);
         canvas.fillSmoothRoundRect(x - 21, y - 38, 42, 20, 7, Theme.surface);

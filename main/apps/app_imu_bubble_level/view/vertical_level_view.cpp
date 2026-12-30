@@ -18,11 +18,11 @@ namespace {
 constexpr int ScreenSize   = view::LevelScreenSize;
 constexpr int ScreenCenter = ScreenSize / 2;
 
-constexpr int TickWidth  = 30;
+constexpr int TickWidth  = 42;
 constexpr int TickHeight = 2;
 constexpr int TickY      = 119;
-constexpr int LeftTickX  = 13;
-constexpr int RightTickX = 196;
+constexpr int LeftTickX  = -36;
+constexpr int RightTickX = 234;
 
 constexpr int AngleSourceWidth  = 180;
 constexpr int AngleSourceHeight = 60;
@@ -283,8 +283,8 @@ void VerticalLevelView::setDataLabelsVisible(bool visible)
 
 void VerticalLevelView::startEnterTransition()
 {
-    _transition_y.teleport(static_cast<float>(ScreenSize));
-    _rendered_transition_y = static_cast<float>(ScreenSize);
+    _transition_y.teleport(LevelTransitionTravel);
+    _rendered_transition_y = LevelTransitionTravel;
     _transition_y          = 0.0F;
     _transition_animating  = true;
     applyOrientation(GetHAL().millis(), true);

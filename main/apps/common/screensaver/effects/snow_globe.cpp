@@ -12,9 +12,9 @@ namespace snow_globe {
 
 namespace {
 
-constexpr float FallSpeed  = 24.0F;
+constexpr float FallSpeed  = 38.0F;
 constexpr float Drag       = 2.6F;
-constexpr float WhirlSpeed = 150.0F;
+constexpr float WhirlSpeed = 250.0F;
 constexpr float WhirlCalm  = 0.42F;
 // Beyond the weight, in g, and beyond a calm turn, in degrees per second.
 constexpr float ShakeForce    = 0.25F;
@@ -44,7 +44,7 @@ SnowGlobe::SnowGlobe(std::uint32_t seed) : _random(seed)
 
 float SnowGlobe::ground(float x) const
 {
-    return 60.0F - 7.0F * _settled + 4.0F * std::sin(x * 0.045F + 0.6F) + 0.0009F * x * x;
+    return 98.0F - 11.0F * _settled + 6.0F * std::sin(x * 0.027F + 0.6F) + 0.0005F * x * x;
 }
 
 void SnowGlobe::step(float seconds, const Motion& motion)
@@ -77,7 +77,7 @@ void SnowGlobe::fall(Flake& flake, float seconds, const Vector& down)
     if (flake.resting) {
         flake.rest += seconds;
         if (_whirl < LiftWhirl && flake.rest < LongestRest * flake.size &&
-            lands({flake.place.x, flake.place.y + 3.0F})) {
+            lands({flake.place.x, flake.place.y + 5.0F})) {
             flake.place.y = std::max(flake.place.y, ground(flake.place.x));
             return;
         }
@@ -94,10 +94,10 @@ void SnowGlobe::fall(Flake& flake, float seconds, const Vector& down)
     // Around the center, with some disorder that is different for each flake. Back from the glass too.
     const float phase = flake.size * 40.0F;
     const float disorder =
-        1.1F * std::sin(flake.place.y * 0.05F + _time * 2.3F + phase) - 0.7F * flake.place.x / Radius;
-    const float other   = 1.1F * std::cos(flake.place.x * 0.06F - _time * 1.9F + phase) - 0.7F * flake.place.y / Radius;
-    const float pace    = WhirlSpeed * _whirl;
-    const float sway    = 5.0F * std::sin(_time * 1.4F + phase);
+        1.1F * std::sin(flake.place.y * 0.03F + _time * 2.3F + phase) - 0.7F * flake.place.x / Radius;
+    const float other = 1.1F * std::cos(flake.place.x * 0.035F - _time * 1.9F + phase) - 0.7F * flake.place.y / Radius;
+    const float pace  = WhirlSpeed * _whirl;
+    const float sway  = 8.0F * std::sin(_time * 1.4F + phase);
     const Vector wanted = {
         pace * (-flake.place.y / Radius + disorder) + down.x * FallSpeed * flake.size + sway * down.y,
         pace * (flake.place.x / Radius + other - 0.2F) + down.y * FallSpeed * flake.size - sway * down.x,

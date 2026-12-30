@@ -6,6 +6,7 @@
 #include "drawing.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas_pixels.h>
 #include <array>
 #include <cmath>
 #include <hal/hal.h>
@@ -19,11 +20,12 @@ Point around(float degrees, float radius, int x, int y)
             y - static_cast<int>(std::lround(std::cos(degrees * Radians) * radius))};
 }
 
-std::unique_ptr<lgfx::LGFX_Sprite> createSprite(int width, int height)
+std::unique_ptr<lgfx::LGFX_Sprite> createSprite(int width, int height, int margin)
 {
     auto sprite = std::make_unique<lgfx::LGFX_Sprite>(&GetHAL().gfxCanvas());
     sprite->setColorDepth(GetHAL().gfxCanvas().getColorDepth());
     sprite->setPsram(true);
+    sprite->setMargin(static_cast<std::uint16_t>(margin));
     if (sprite->createSprite(width, height) == nullptr) {
         return nullptr;
     }
@@ -32,8 +34,9 @@ std::unique_ptr<lgfx::LGFX_Sprite> createSprite(int width, int height)
 
 rotated_picture::Picture pictureOf(lgfx::LGFX_Sprite& sprite)
 {
-    return {static_cast<std::uint16_t*>(sprite.getBuffer()), sprite.width(), sprite.height(),
-            (sprite.getColorDepth() & lgfx::color_depth_t::nonswapped) == 0};
+    const gfx::CanvasPixels<std::uint16_t> pixels(sprite);
+    return {pixels.row(0), sprite.width(), sprite.height(),
+            (sprite.getColorDepth() & lgfx::color_depth_t::nonswapped) == 0, -pixels.first};
 }
 
 void write(lgfx::LGFX_Sprite& canvas, const char* text, int x, int y, const lgfx::IFont& font, std::uint32_t color,

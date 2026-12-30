@@ -131,7 +131,7 @@ void SwitchItem::draw(lgfx::LGFX_Sprite& canvas, const ItemVisualState& state) c
             canvas.drawString(_label_lines[0].c_str(), label_x, text_y);
             canvas.drawString(_label_lines[1].c_str(), label_x, text_y + line_height + LineGap);
         }
-        canvas.setClipRect(0, 0, canvas.width(), canvas.height());
+        canvas.clearClipRect();
     }
 
     const float state_mix     = std::clamp(_last_state_mix, 0.0F, 1.0F);

@@ -14,8 +14,8 @@ constexpr float Pi          = 3.14159265F;
 constexpr std::uint8_t Wall = 255;
 // Cells in each step, falling freely.
 constexpr float FallSpeed   = 2.0F;
-constexpr int SpoutRadius   = 3;
-constexpr int GrainsPerStep = 4;
+constexpr int SpoutRadius   = 4;
+constexpr int GrainsPerStep = 6;
 constexpr int BlockedSteps  = 40;
 constexpr int ShakingSteps  = 24;
 // A grain goes down, or slides to a side that is not further than this from down, in turns of 45 degrees.
@@ -29,14 +29,22 @@ constexpr std::array<int, 8> StepY = {0, 1, 1, 1, 0, -1, -1, -1};
 
 namespace sand_art {
 
+Chord chordAt(int row)
+{
+    constexpr float Half = GridSize / 2.0F;
+    const float down     = static_cast<float>(row) + 0.5F - Half;
+    const float across   = std::sqrt(std::max(0.0F, Half * Half - down * down));
+    const int first      = std::clamp(static_cast<int>(std::floor(Half - across)), 0, GridSize / 2 - 1);
+    return {first, GridSize - 1 - first};
+}
+
 void Rules::start(std::uint32_t seed)
 {
     _random = seed != 0 ? seed : 1;
-    _cells.fill(0);
-    for (int index = 0; index < Stride; ++index) {
-        for (const int cell : {index, (Stride - 1) * Stride + index, index * Stride, index * Stride + Stride - 1}) {
-            _cells[static_cast<std::size_t>(cell)] = Wall;
-        }
+    _cells.fill(Wall);
+    for (int y = 0; y < GridSize; ++y) {
+        const Chord chord = chordAt(y);
+        std::fill_n(_cells.data() + (y + 1) * Stride + chord.first + 1, chord.last - chord.first + 1, std::uint8_t{0});
     }
     _direction = 2.0F;
     _strength  = 0.0F;
@@ -103,15 +111,13 @@ void Rules::shake()
 // Opposite to gravity. Leaning a little already moves it along the side.
 void Rules::moveSpout()
 {
-    const float up       = _direction + 4.0F;
-    const float side     = std::round(up / 2.0F) * 2.0F;
-    const float along    = std::sin((up - side) * Pi / 2.0F);
-    const int direction  = static_cast<int>(side) % 8;
+    // At small angles it goes along the edge twice as fast as the device leans.
     constexpr float Half = GridSize / 2.0F;
-    const auto x         = static_cast<float>(StepX[static_cast<std::size_t>(direction)]);
-    const auto y         = static_cast<float>(StepY[static_cast<std::size_t>(direction)]);
-    const float goal_x   = Half + (x - y * along) * Half;
-    const float goal_y   = Half + (y + x * along) * Half;
+    constexpr float Away = Half - SpoutRadius - 1.0F;
+    const float lean     = std::remainder(_direction - 2.0F, 2.0F) * Pi / 4.0F;
+    const float up       = _direction * Pi / 4.0F + Pi + 0.25F * std::sin(lean * 4.0F);
+    const float goal_x   = Half + std::cos(up) * Away;
+    const float goal_y   = Half + std::sin(up) * Away;
     _spout_x += (goal_x - _spout_x) * 0.15F;
     _spout_y += (goal_y - _spout_y) * 0.15F;
 }
@@ -143,7 +149,7 @@ void Rules::throwSome()
     for (int y = 1; y <= GridSize; ++y) {
         for (int x = 1; x <= GridSize; ++x) {
             auto& cell = _cells[static_cast<std::size_t>(y * Stride + x)];
-            if (cell != 0 && (_shaking == 1 || random() % 8U == 0U)) {
+            if (cell != 0 && cell != Wall && (_shaking == 1 || random() % 8U == 0U)) {
                 cell = 0;
                 --_grains;
             }
@@ -183,7 +189,7 @@ bool Rules::fall()
     for (int outer = 0; outer < GridSize; ++outer, line += outer_step) {
         std::uint8_t* cell = _cells.data() + line;
         for (int inner = 0; inner < GridSize; ++inner, cell += inner_step) {
-            if (*cell == 0) {
+            if (*cell == 0 || *cell == Wall) {
                 continue;
             }
             const bool first = cell[steps[0]] == 0;

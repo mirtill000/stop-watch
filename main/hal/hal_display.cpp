@@ -18,6 +18,7 @@
 #include <esp_heap_caps.h>
 #include <esp_log.h>
 #include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
 #include <freertos/task.h>
 #include <lgfx/v1/panel/Panel_AMOLED.hpp>
 #include <lvgl.h>
@@ -28,7 +29,7 @@
 #include <memory>
 #include <new>
 
-#if !CONFIG_COMPILER_OPTIMIZATION_SIZE || !CONFIG_PM_ENABLE
+#if !CONFIG_COMPILER_OPTIMIZATION_SIZE || !CONFIG_PM_ENABLE || !CONFIG_ESP32S3_DATA_CACHE_64KB
 #error \
     "sdkconfig.defaults has changed: delete sdkconfig.capitano (PlatformIO) or sdkconfig (idf.py), then build again. Your data on the device is not involved."
 #endif
@@ -46,7 +47,7 @@ constexpr std::uint8_t LcdResetPin     = M5IOE1_PIN_5;
 constexpr std::uint8_t LcdPowerPin     = M5IOE1_PIN_8;
 constexpr int LcdWriteFrequencyHz      = 80 * 1000 * 1000;
 constexpr int CanvasSize               = round_screen::CanvasSize;
-constexpr std::size_t FrameBufferBytes = CanvasSize * CanvasSize * sizeof(std::uint16_t);
+constexpr std::size_t FrameBufferBytes = round_screen::BufferPixels * sizeof(std::uint16_t);
 constexpr std::size_t StripBytes       = round_screen::StripPixels * sizeof(std::uint16_t);
 // From sleep to a steady picture, and between two changes.
 constexpr std::uint32_t PanelSleepMs   = 120;
@@ -154,11 +155,11 @@ private:
 StopWatchDisplay LcdDisplay;
 lgfx::LGFX_Sprite LcdCanvas{&LcdDisplay};
 void* LcdFrameBuffer = nullptr;
-// One is filled while the other one is sent.
-std::array<std::uint16_t*, 2> LcdStrips{};
-std::unique_ptr<round_screen::Renderer> LcdRenderer;
-// Beside the canvas, made when they are asked for.
-std::array<std::unique_ptr<lgfx::LGFX_Sprite>, 2> LcdSides;
+// Two are filled while the two before them are sent.
+constexpr int StripBuffers = 4;
+std::array<std::uint16_t*, StripBuffers> LcdStrips{};
+// One for each core.
+std::array<std::unique_ptr<round_screen::Renderer>, 2> LcdRenderers;
 bool panel_powered = true;
 
 esp_err_t setDisplayDriveStrength()
@@ -174,44 +175,100 @@ esp_err_t setDisplayDriveStrength()
     return ESP_OK;
 }
 
-// The canvas of the apps, and the parts of the panel that are sent by DMA. All in internal memory, that is faster.
+// Half of the enlargement is done by the other core. It sleeps the rest of the time.
+struct StripJob {
+    int index             = 0;
+    std::uint16_t* pixels = nullptr;
+    round_screen::Strip strip;
+};
+StripJob strip_job;
+TaskHandle_t strip_task       = nullptr;
+SemaphoreHandle_t strip_ready = nullptr;
+
+void stripTask(void*)
+{
+    while (true) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        strip_job.strip = LcdRenderers[1]->fill(strip_job.index, strip_job.pixels);
+        xSemaphoreGive(strip_ready);
+    }
+}
+
+// Without memory for it, this core does everything.
+void startStripTask()
+{
+    constexpr std::uint32_t StackBytes = 3072;
+    LcdRenderers[1].reset(new (std::nothrow) round_screen::Renderer(true));
+    strip_ready = xSemaphoreCreateBinary();
+    if (LcdRenderers[1] == nullptr || strip_ready == nullptr ||
+        xTaskCreatePinnedToCore(&stripTask, "strips", StackBytes, nullptr, uxTaskPriorityGet(nullptr) + 1, &strip_task,
+                                1 - xPortGetCoreID()) != pdPASS) {
+        strip_task = nullptr;
+        ESP_LOGW(Tag, "only one core for the display");
+    }
+}
+
+// The canvas of the apps is in PSRAM: it would leave no internal memory to Wi-Fi and Bluetooth. The parts of the panel
+// are sent by DMA from the internal one.
 bool createCanvas()
 {
-    LcdFrameBuffer = heap_caps_aligned_alloc(CONFIG_LV_DRAW_BUF_ALIGN, FrameBufferBytes, MALLOC_CAP_INTERNAL);
+    LcdFrameBuffer = heap_caps_aligned_alloc(CONFIG_LV_DRAW_BUF_ALIGN, FrameBufferBytes, MALLOC_CAP_SPIRAM);
+    bool ready     = LcdFrameBuffer != nullptr;
     for (auto& strip : LcdStrips) {
         strip =
             static_cast<std::uint16_t*>(heap_caps_aligned_alloc(4, StripBytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA));
+        ready = ready && strip != nullptr;
     }
-    LcdRenderer.reset(new (std::nothrow) round_screen::Renderer(true));
-    if (LcdFrameBuffer == nullptr || LcdStrips[0] == nullptr || LcdStrips[1] == nullptr || LcdRenderer == nullptr) {
-        ESP_LOGE(Tag, "the display needs %zu contiguous internal bytes; largest block=%zu", FrameBufferBytes,
-                 heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA));
+    LcdRenderers[0].reset(new (std::nothrow) round_screen::Renderer(true));
+    if (!ready || LcdRenderers[0] == nullptr) {
+        ESP_LOGE(Tag, "no memory for the display: %zu bytes of PSRAM, %zu internal", FrameBufferBytes,
+                 StripBytes * StripBuffers);
+        LcdRenderers[0].reset();
         return false;
     }
+    startStripTask();
     LcdCanvas.setColorDepth(lgfx::color_depth_t::rgb565_2Byte);
+    LcdCanvas.setMargin(round_screen::CanvasMargin);
     LcdCanvas.setBuffer(LcdFrameBuffer, CanvasSize, CanvasSize);
     LcdCanvas.fillScreen(TFT_BLACK);
     return true;
 }
 
-void sendCanvas(bool wide)
+// It waits for the part before this one, so that its memory is free again.
+void sendStrip(const round_screen::Strip& strip, const std::uint16_t* pixels)
 {
-    round_screen::Strip strip;
-    std::size_t turn   = 0;
-    const auto* canvas = static_cast<const std::uint16_t*>(LcdCanvas.getBuffer());
-    if (wide) {
-        LcdRenderer->beginWide(canvas, static_cast<const std::uint16_t*>(LcdSides[0]->getBuffer()),
-                               static_cast<const std::uint16_t*>(LcdSides[1]->getBuffer()),
-                               GetHAL().getDisplayRotation());
-    } else {
-        LcdRenderer->begin(canvas, GetHAL().getDisplayRotation());
+    LcdDisplay.pushImageDMA(strip.x, strip.y, strip.width, strip.height,
+                            reinterpret_cast<const lgfx::swap565_t*>(pixels));
+}
+
+void sendCanvas()
+{
+    const auto* buffer = static_cast<const std::uint16_t*>(LcdCanvas.getBuffer());
+    const int rotation = GetHAL().getDisplayRotation();
+    const bool shared  = strip_task != nullptr;
+    LcdRenderers[0]->begin(buffer, rotation);
+    if (shared) {
+        LcdRenderers[1]->begin(buffer, rotation);
     }
     LcdDisplay.startWrite();
-    while (LcdRenderer->next(LcdStrips[turn], strip)) {
-        // It waits for the part before this one, so that the other memory is free again.
-        LcdDisplay.pushImageDMA(strip.x, strip.y, strip.width, strip.height,
-                                reinterpret_cast<const lgfx::swap565_t*>(LcdStrips[turn]));
-        turn = 1 - turn;
+    for (int index = 0; index < round_screen::StripCount; index += 2) {
+        auto* const first  = LcdStrips[static_cast<std::size_t>(index % StripBuffers)];
+        auto* const second = LcdStrips[static_cast<std::size_t>(index % StripBuffers + 1)];
+        const bool both    = index + 1 < round_screen::StripCount;
+        if (both && shared) {
+            strip_job.index  = index + 1;
+            strip_job.pixels = second;
+            xTaskNotifyGive(strip_task);
+        }
+        sendStrip(LcdRenderers[0]->fill(index, first), first);
+        if (both) {
+            if (shared) {
+                xSemaphoreTake(strip_ready, portMAX_DELAY);
+                sendStrip(strip_job.strip, second);
+            } else {
+                sendStrip(LcdRenderers[0]->fill(index + 1, second), second);
+            }
+        }
     }
     LcdDisplay.waitDMA();
     LcdDisplay.endWrite();
@@ -224,7 +281,7 @@ namespace hal::internal {
 // The panel has no light behind it: it is dark without current. The pin expander may have kept it on through a restart.
 esp_err_t displayBlankBacklight()
 {
-    if (LcdRenderer == nullptr) {
+    if (LcdRenderers[0] == nullptr) {
         gpio_reset_pin(LcdChipSelectPin);
         gpio_set_direction(LcdChipSelectPin, GPIO_MODE_OUTPUT);
         gpio_set_level(LcdChipSelectPin, 1);
@@ -276,7 +333,6 @@ bool displaySetPower(bool on)
         // Low, or the pins would give current to a panel that has none.
         gpio_set_level(LcdChipSelectPin, 0);
         panel_powered = false;
-        LcdRenderer->forget();
         // As in the low consumption example of M5Stack, the pins are then left alone.
         return ioeSetOutput(LcdPowerPin, false) && ioeRelease(LcdPowerPin) && ioeRelease(LcdResetPin);
     }
@@ -327,34 +383,7 @@ lgfx::LGFX_Sprite& Hal::gfxCanvas()
     return LcdCanvas;
 }
 
-lgfx::LGFX_Sprite* Hal::gfxSideCanvas(int side)
-{
-    auto& sprite = LcdSides[static_cast<std::size_t>(side)];
-    if (sprite == nullptr) {
-        auto created = std::make_unique<lgfx::LGFX_Sprite>(&LcdDisplay);
-        created->setColorDepth(LcdCanvas.getColorDepth());
-        created->setPsram(true);
-        if (created->createSprite(round_screen::SideWidth, CanvasSize) == nullptr) {
-            return nullptr;
-        }
-        sprite = std::move(created);
-    }
-    return sprite.get();
-}
-
 void Hal::presentGfx()
-{
-    _wide_picture = false;
-    presentAgain();
-}
-
-void Hal::presentWideGfx()
-{
-    _wide_picture = true;
-    presentAgain();
-}
-
-void Hal::presentAgain()
 {
     if (!_display_initialized || _display_renderer != DisplayRenderer::Gfx || _gfx_present_suppressed) {
         return;
@@ -365,7 +394,7 @@ void Hal::presentAgain()
         return;
     }
     _busy_at = millis();
-    sendCanvas(_wide_picture);
+    sendCanvas();
 #if CHAIN_CAPTAIN_DISPLAY_FPS_DEBUG
     GetHAL().recordDisplayFrame();
 #endif
@@ -390,7 +419,7 @@ bool Hal::setBackLightBrightness(int brightness)
 
 bool Hal::applyBackLight()
 {
-    if (LcdRenderer == nullptr || !panel_powered) {
+    if (LcdRenderers[0] == nullptr || !panel_powered) {
         return false;
     }
     const int level = _backlight_brightness * 255 / 100;
@@ -436,7 +465,7 @@ void Hal::setDisplayAsleep(bool asleep)
     _light_waiting = true;
     if (_picture_waiting) {
         _picture_waiting = false;
-        presentAgain();
+        presentGfx();
     }
 }
 

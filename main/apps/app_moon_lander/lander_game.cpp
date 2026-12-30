@@ -8,6 +8,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -110,8 +111,8 @@ void LanderGame::start()
 float LanderGame::viewGoal() const
 {
     // A little ahead.
-    return std::clamp(_rules.x() + _rules.speedX() * 1.2F - static_cast<float>(Middle), 0.0F,
-                      WorldWidth - static_cast<float>(ScreenSize));
+    return std::clamp(_rules.x() + _rules.speedX() * 1.2F - static_cast<float>(Middle),
+                      static_cast<float>(-glass::First), WorldWidth - static_cast<float>(glass::Last + 1));
 }
 
 void LanderGame::step(const motion_game::Controls& controls)
@@ -181,21 +182,21 @@ std::string LanderGame::summary() const
 void LanderGame::drawMoon(lgfx::LGFX_Sprite& canvas) const
 {
     canvas.fillScreen(Sky);
-    for (int star = 0; star < 34; ++star) {
+    for (int star = 0; star < 60; ++star) {
         const std::uint32_t kind = scatter(star);
-        const int x              = static_cast<int>(kind % 330U) - rounded(_view * 0.35F);
-        const int y              = 34 + static_cast<int>((kind >> 10U) % 150U);
+        const int x              = glass::First + static_cast<int>(kind % 410U) - rounded(_view * 0.35F);
+        const int y              = glass::First + static_cast<int>((kind >> 10U) % 235U);
         canvas.fillSmoothCircle(x, y, star % 7 == 0 ? 2 : 1, star % 7 == 0 ? BrightStar : Star);
     }
     // The Earth.
-    const int earth = 196 - rounded(_view * 0.2F);
+    const int earth = 220 - rounded(_view * 0.2F);
     canvas.fillSmoothCircle(earth, 98, 19, Window);
     canvas.fillSmoothCircle(earth - 7, 92, 8, Land);
     canvas.fillSmoothCircle(earth + 8, 106, 6, Land);
 
-    for (int x = 0; x < ScreenSize; ++x) {
+    for (int x = glass::First; x <= glass::Last; ++x) {
         const int top = rounded(_rules.ground(static_cast<float>(x) + _view));
-        canvas.drawFastVLine(x, top, ScreenSize - top, Ground);
+        canvas.drawFastVLine(x, top, glass::Last + 1 - top, Ground);
     }
     // Craters where there is room.
     for (int crater = 0; crater < 16; ++crater) {
@@ -206,14 +207,14 @@ void LanderGame::drawMoon(lgfx::LGFX_Sprite& canvas) const
         const float highest =
             std::max({_rules.ground(place), _rules.ground(place - 9.0F), _rules.ground(place + 9.0F)});
         const int y = rounded(highest) + radius + 9 + static_cast<int>((kind >> 12U) % 24U);
-        if (x > -10 && x < ScreenSize + 10) {
+        if (x > glass::First - 10 && x < glass::Last + 10) {
             canvas.fillEllipse(x, y, radius * 3 / 2, radius, Crater);
         }
     }
-    const auto first = static_cast<std::size_t>(_view / Rules::PointStep);
+    const auto first = static_cast<std::size_t>((_view + glass::First) / Rules::PointStep);
     for (std::size_t index = first; index + 1 < Rules::PointCount; ++index) {
         const float from = static_cast<float>(index) * Rules::PointStep - _view;
-        if (from > static_cast<float>(ScreenSize)) {
+        if (from > static_cast<float>(glass::Last)) {
             break;
         }
         canvas.drawWideLine(rounded(from), rounded(_rules.groundPoint(index)) + 1, rounded(from + Rules::PointStep),
@@ -231,13 +232,13 @@ void LanderGame::drawPads(lgfx::LGFX_Sprite& canvas) const
         const int x               = rounded(pad.x - _view);
         const int width           = rounded(pad.width);
         const int y               = rounded(pad.y);
-        if (x + width / 2 < 0 || x + width / 2 > ScreenSize) {
+        if (x + width / 2 < glass::First + 20 || x + width / 2 > glass::Last - 20) {
             // Out of the screen, on this side.
-            const bool before = x < 0;
+            const bool before = x < Middle;
             int& row          = before ? left : right;
-            const int height  = 46 + row++ * 26;
+            const int height  = 60 + row++ * 26;
             const int side    = before ? 1 : -1;
-            const int edge    = before ? 6 : ScreenSize - 6;
+            const int edge    = before ? -26 : ScreenSize + 26;
             canvas.fillTriangle(edge, height, edge + side * 9, height - 8, edge + side * 9, height + 8, color);
             write(canvas, text.c_str(), edge + side * 23, height, SmallFont, color, Sky);
             continue;

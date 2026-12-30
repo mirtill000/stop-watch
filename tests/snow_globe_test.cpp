@@ -77,7 +77,7 @@ void testSnow()
     Motion side;
     side.down = {1.0F, 0.0F};
     run(globe, 15.0F, side);
-    CHECK(meanX(globe) > 50.0F);
+    CHECK(meanX(globe) > 85.0F);
     // Upside down it is at the top.
     side.down = {0.0F, -1.0F};
     run(globe, 15.0F, side);

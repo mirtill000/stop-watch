@@ -106,6 +106,7 @@ bool update()
         behind = std::make_unique<lgfx::LGFX_Sprite>();
         behind->setPsram(true);
         behind->setColorDepth(canvas.getColorDepth());
+        behind->setMargin(canvas.margin());
         if (behind->createSprite(canvas.width(), canvas.height()) == nullptr) {
             behind.reset();
         } else {

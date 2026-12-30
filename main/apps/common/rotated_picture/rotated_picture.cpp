@@ -45,18 +45,22 @@ void draw(const Picture& source, const Picture& target, float x, float y, float 
     const float cosine      = std::cos(degrees * Radians);
     const float half_width  = static_cast<float>(source.width) / 2.0F;
     const float half_height = static_cast<float>(source.height) / 2.0F;
-    const float reach_x     = std::abs(cosine) * half_width + std::abs(sine) * half_height;
-    const float reach_y     = std::abs(sine) * half_width + std::abs(cosine) * half_height;
-    const int left          = std::max(0, static_cast<int>(std::floor(x - reach_x)));
-    const int right         = std::min(target.width - 1, static_cast<int>(std::ceil(x + reach_x)));
-    const int top           = std::max(0, static_cast<int>(std::floor(y - reach_y)));
-    const int bottom        = std::min(target.height - 1, static_cast<int>(std::ceil(y + reach_y)));
+    const auto margin       = static_cast<float>(source.margin);
+    const float reach_x     = std::abs(cosine) * (half_width + margin) + std::abs(sine) * (half_height + margin);
+    const float reach_y     = std::abs(sine) * (half_width + margin) + std::abs(cosine) * (half_height + margin);
+    const int left          = std::max(-target.margin, static_cast<int>(std::floor(x - reach_x)));
+    const int right         = std::min(target.width + target.margin - 1, static_cast<int>(std::ceil(x + reach_x)));
+    const int top           = std::max(-target.margin, static_cast<int>(std::floor(y - reach_y)));
+    const int bottom        = std::min(target.height + target.margin - 1, static_cast<int>(std::ceil(y + reach_y)));
 
     // Movement in the source for each pixel to the right.
-    const auto step_x = static_cast<std::int32_t>(std::lround(cosine * One));
-    const auto step_y = static_cast<std::int32_t>(std::lround(-sine * One));
-    const auto last_x = static_cast<std::int32_t>(source.width - 1) << FractionBits;
-    const auto last_y = static_cast<std::int32_t>(source.height - 1) << FractionBits;
+    const auto step_x                  = static_cast<std::int32_t>(std::lround(cosine * One));
+    const auto step_y                  = static_cast<std::int32_t>(std::lround(-sine * One));
+    const auto last_x                  = static_cast<std::int32_t>(source.width + source.margin - 1) << FractionBits;
+    const auto last_y                  = static_cast<std::int32_t>(source.height + source.margin - 1) << FractionBits;
+    const std::int32_t first           = -(static_cast<std::int32_t>(source.margin) << FractionBits);
+    const std::ptrdiff_t source_stride = source.width + 2 * source.margin;
+    const std::ptrdiff_t target_stride = target.width + 2 * target.margin;
     // Half a pixel of border is drawn too.
     constexpr std::int32_t Border = 1 << (FractionBits - 1);
 
@@ -67,19 +71,19 @@ void draw(const Picture& source, const Picture& target, float x, float y, float 
             static_cast<std::int32_t>(std::lround((from_x * cosine + from_y * sine + half_width - 0.5F) * One));
         auto place_y =
             static_cast<std::int32_t>(std::lround((from_y * cosine - from_x * sine + half_height - 0.5F) * One));
-        std::uint16_t* pixel = target.pixels + static_cast<std::ptrdiff_t>(row) * target.width + left;
+        std::uint16_t* pixel = target.pixels + row * target_stride + left;
         for (int column = left; column <= right; ++column, ++pixel, place_x += step_x, place_y += step_y) {
-            if (place_x < -Border || place_y < -Border || place_x > last_x + Border || place_y > last_y + Border) {
+            if (place_x < first - Border || place_y < first - Border || place_x > last_x + Border ||
+                place_y > last_y + Border) {
                 continue;
             }
-            const std::int32_t inside_x = std::clamp<std::int32_t>(place_x, 0, last_x - 1);
-            const std::int32_t inside_y = std::clamp<std::int32_t>(place_y, 0, last_y - 1);
+            const std::int32_t inside_x = std::clamp<std::int32_t>(place_x, first, last_x - 1);
+            const std::int32_t inside_y = std::clamp<std::int32_t>(place_y, first, last_y - 1);
             const auto part_x           = static_cast<std::uint32_t>(inside_x >> (FractionBits - 5)) & 31U;
             const auto part_y           = static_cast<std::uint32_t>(inside_y >> (FractionBits - 5)) & 31U;
-            const std::uint16_t* near   = source.pixels +
-                                        static_cast<std::ptrdiff_t>(inside_y >> FractionBits) * source.width +
-                                        (inside_x >> FractionBits);
-            const std::uint16_t* below = near + source.width;
+            const std::uint16_t* near =
+                source.pixels + (inside_y >> FractionBits) * source_stride + (inside_x >> FractionBits);
+            const std::uint16_t* below = near + source_stride;
             std::uint16_t result       = *near;
             // Most of a picture is made of plain areas.
             if (near[1] != result || below[0] != result || below[1] != result) {

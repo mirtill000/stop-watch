@@ -5,6 +5,8 @@
  */
 #include "fill_polygon.h"
 
+#include "canvas_pixels.h"
+
 #include <M5GFX.h>
 #include <algorithm>
 #include <array>
@@ -31,26 +33,24 @@ void fillPixels(lgfx::LGFX_Sprite& canvas, const Polygon& polygon, std::uint32_t
         top    = std::min(top, polygon[index].y);
         bottom = std::max(bottom, polygon[index].y);
     }
-    const int width  = canvas.width();
-    const int height = canvas.height();
-    std::array<std::uint8_t, 320> cover;
-    const int first = std::max(0, static_cast<int>(std::floor(left)));
-    const int last  = std::min(width - 1, static_cast<int>(right));
-    if (first > last || width > static_cast<int>(cover.size())) {
+    const CanvasPixels<Pixel> pixels(canvas);
+    std::array<std::uint8_t, 360> cover;
+    const int first = std::max(pixels.first, static_cast<int>(std::floor(left)));
+    const int last  = std::min(pixels.last_x, static_cast<int>(std::floor(right)));
+    if (first > last || last - pixels.first >= static_cast<int>(cover.size())) {
         return;
     }
-    const int red    = static_cast<int>((color >> 16) & 0xFFU);
-    const int green  = static_cast<int>((color >> 8) & 0xFFU);
-    const int blue   = static_cast<int>(color & 0xFFU);
-    auto* const rows = static_cast<Pixel*>(canvas.getBuffer());
-    const int end    = std::min(height - 1, static_cast<int>(bottom));
-    for (int y = std::max(0, static_cast<int>(std::floor(top))); y <= end; ++y) {
-        if (!gfx::coverRow(polygon, y, cover.data(), last + 1)) {
+    const int red   = static_cast<int>((color >> 16) & 0xFFU);
+    const int green = static_cast<int>((color >> 8) & 0xFFU);
+    const int blue  = static_cast<int>(color & 0xFFU);
+    const int end   = std::min(pixels.last_y, static_cast<int>(std::floor(bottom)));
+    for (int y = std::max(pixels.first, static_cast<int>(std::floor(top))); y <= end; ++y) {
+        if (!gfx::coverRow(polygon, y, cover.data(), last - pixels.first + 1, pixels.first)) {
             continue;
         }
-        auto* const row = rows + static_cast<std::ptrdiff_t>(y) * width;
+        auto* const row = pixels.row(y);
         for (int x = first; x <= last; ++x) {
-            const int part = cover[static_cast<std::size_t>(x)];
+            const int part = cover[static_cast<std::size_t>(x - pixels.first)];
             if (part == 0) {
                 continue;
             }

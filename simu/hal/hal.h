@@ -442,14 +442,9 @@ public:
     {
         return _display_renderer;
     }
+    // 240x240, and round_screen::CanvasMargin more pixels on each side, that are seen as far as the glass is round.
     lgfx::LGFX_Sprite& gfxCanvas();
     void presentGfx();
-    // What is seen beside the canvas, at the left (0) and at the right (1), as tall as it. Nothing without memory.
-    // presentGfx() fills it with the colors of the edge instead.
-    lgfx::LGFX_Sprite* gfxSideCanvas(int side);
-    void presentWideGfx();
-    // The last picture again, as it was.
-    void presentAgain();
     void setGfxPresentSuppressed(bool suppressed);
     // These are no-ops in normal builds; enable CHAIN_CAPTAIN_DISPLAY_FPS_DEBUG to profile display output.
     void recordDisplayFrame()
@@ -771,7 +766,6 @@ private:
     std::unique_ptr<debugger::DebuggerReceiver> _debugger_receiver;
     bool _buttons_held_back = false;
     bool _any_button_down   = false;
-    bool _wide_picture      = false;
     WakeGuard _wake_guard;
     TouchKeys _touch_keys;
     static constexpr const char* IrUnitKey = "ir_unit";

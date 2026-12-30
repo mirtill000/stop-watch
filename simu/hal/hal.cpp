@@ -134,6 +134,7 @@ void Hal::init()
 
     gfx_canvas = std::make_unique<lgfx::LGFX_Sprite>(&display);
     gfx_canvas->setColorDepth(lgfx::color_depth_t::rgb565_nonswapped);
+    gfx_canvas->setMargin(round_screen::CanvasMargin);
     if (gfx_canvas->createSprite(round_screen::CanvasSize, round_screen::CanvasSize) == nullptr) {
         mclog::tagError(Tag, "failed to allocate the shared display surface");
         std::abort();
@@ -304,31 +305,7 @@ lgfx::LGFX_Sprite& Hal::gfxCanvas()
     return *gfx_canvas;
 }
 
-lgfx::LGFX_Sprite* Hal::gfxSideCanvas(int side)
-{
-    static std::array<std::unique_ptr<lgfx::LGFX_Sprite>, 2> sides;
-    auto& sprite = sides[static_cast<std::size_t>(side)];
-    if (sprite == nullptr) {
-        sprite = std::make_unique<lgfx::LGFX_Sprite>(&display);
-        sprite->setColorDepth(gfx_canvas->getColorDepth());
-        sprite->createSprite(round_screen::SideWidth, round_screen::CanvasSize);
-    }
-    return sprite.get();
-}
-
 void Hal::presentGfx()
-{
-    _wide_picture = false;
-    presentAgain();
-}
-
-void Hal::presentWideGfx()
-{
-    _wide_picture = true;
-    presentAgain();
-}
-
-void Hal::presentAgain()
 {
     if (!_display_initialized || _display_renderer != DisplayRenderer::Gfx || _gfx_present_suppressed) {
         return;
@@ -340,16 +317,10 @@ void Hal::presentAgain()
     _busy_at = millis();
     // The same parts that go to the panel of the device.
     static std::array<std::uint16_t, round_screen::StripPixels> pixels;
-    round_screen::Strip strip;
-    const auto* canvas = static_cast<const std::uint16_t*>(gfx_canvas->getBuffer());
-    if (_wide_picture) {
-        renderer.beginWide(canvas, static_cast<const std::uint16_t*>(gfxSideCanvas(0)->getBuffer()),
-                           static_cast<const std::uint16_t*>(gfxSideCanvas(1)->getBuffer()), _display_rotation);
-    } else {
-        renderer.begin(canvas, _display_rotation);
-    }
+    renderer.begin(static_cast<const std::uint16_t*>(gfx_canvas->getBuffer()), _display_rotation);
     display.startWrite();
-    while (renderer.next(pixels.data(), strip)) {
+    for (int index = 0; index < round_screen::StripCount; ++index) {
+        const auto strip = renderer.fill(index, pixels.data());
         display.pushImage(strip.x, strip.y, strip.width, strip.height,
                           reinterpret_cast<const lgfx::rgb565_t*>(pixels.data()));
     }
@@ -372,7 +343,7 @@ void Hal::setDisplayAsleep(bool asleep)
     }
     if (!asleep && _picture_waiting) {
         _picture_waiting = false;
-        presentAgain();
+        presentGfx();
     }
 }
 

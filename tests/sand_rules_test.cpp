@@ -18,8 +18,8 @@ int count(const Rules& rules)
 {
     int grains = 0;
     for (int y = 0; y < GridSize; ++y) {
-        grains += static_cast<int>(
-            std::count_if(rules.row(y), rules.row(y) + GridSize, [](std::uint8_t cell) { return cell != 0; }));
+        grains += static_cast<int>(std::count_if(rules.row(y) + chordAt(y).first, rules.row(y) + chordAt(y).last + 1,
+                                                 [](std::uint8_t cell) { return cell != 0; }));
     }
     return grains;
 }
@@ -34,7 +34,7 @@ Middle middle(const Rules& rules)
     Middle place;
     int grains = 0;
     for (int y = 0; y < GridSize; ++y) {
-        for (int x = 0; x < GridSize; ++x) {
+        for (int x = chordAt(y).first; x <= chordAt(y).last; ++x) {
             if (rules.row(y)[x] != 0) {
                 place.x += static_cast<float>(x);
                 place.y += static_cast<float>(y);
@@ -77,11 +77,11 @@ void falls()
             // None is lost, and all are down.
             CHECK(rules->grains() == grains);
             const auto place = middle(*rules);
-            const float down = (place.x - 59.5F) * std::cos(angle) + (place.y - 59.5F) * std::sin(angle);
-            const float side = (place.x - 59.5F) * std::sin(angle) - (place.y - 59.5F) * std::cos(angle);
+            const float down = (place.x - 84.5F) * std::cos(angle) + (place.y - 84.5F) * std::sin(angle);
+            const float side = (place.x - 84.5F) * std::sin(angle) - (place.y - 84.5F) * std::cos(angle);
             // Leaning less than about 36 degrees the sand holds on a flat side; in a corner it cannot.
             CHECK(down > (turn % 2 == 0 ? 36.0F : 22.0F));
-            CHECK(turn % 4 != 2 || std::abs(side) < 40.0F);
+            CHECK(turn % 4 != 2 || std::abs(side) < 60.0F);
         }
     }
 }
@@ -93,17 +93,15 @@ void aims()
     rules.start(5);
     rules.setGravity(0.0F, 0.9F);
     run(rules, 120);
-    CHECK_NEAR(rules.spoutX(), 60.0, 0.5);
-    CHECK_NEAR(rules.spoutY(), 0.0, 0.5);
+    CHECK_NEAR(rules.spoutX(), 85.0, 0.5);
+    CHECK_NEAR(rules.spoutY(), 5.0, 0.5);
     rules.setGravity(0.3F, 0.85F);
     run(rules, 120);
-    CHECK(rules.spoutX() < 35.0F && rules.spoutX() > 5.0F);
-    CHECK_NEAR(rules.spoutY(), 0.0, 0.5);
+    CHECK(rules.spoutX() < 45.0F && rules.spoutX() > 15.0F && rules.spoutY() < 30.0F);
     for (int angle = 0; angle < 360; ++angle) {
         rules.setGravity(std::cos(static_cast<float>(angle) / 57.3F), std::sin(static_cast<float>(angle) / 57.3F));
         run(rules, 2);
-        CHECK(rules.spoutX() >= -0.01F && rules.spoutX() <= 120.01F && rules.spoutY() >= -0.01F &&
-              rules.spoutY() <= 120.01F);
+        CHECK(std::hypot(rules.spoutX() - 85.0F, rules.spoutY() - 85.0F) < 81.0F);
     }
 }
 
@@ -128,7 +126,7 @@ void fillsAndEmpties()
     }
     std::printf("full after %.0f s, %d grains\n", static_cast<double>(steps) / 60.0, rules->grains());
     CHECK(!rules->pouring());
-    CHECK(rules->grains() > 9000 && rules->grains() <= GridSize * GridSize);
+    CHECK(rules->grains() > 14000 && rules->grains() <= 22700);
     CHECK(steps > 1500 && steps < 9000);
     rules->shake();
     CHECK(!rules->still());

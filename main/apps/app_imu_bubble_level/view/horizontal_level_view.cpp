@@ -5,6 +5,7 @@
  */
 #include "horizontal_level_view.h"
 
+#include <apps/common/gfx/glass.h>
 #include <algorithm>
 #include <assets/assets.h>
 #include <cmath>
@@ -17,10 +18,10 @@ namespace {
 constexpr int ScreenSize               = view::LevelScreenSize;
 constexpr std::uint32_t RenderInterval = 16;
 
-constexpr int BubbleDefaultSize    = 68;
-constexpr int BubbleMaximumSize    = 102;
-constexpr int FixedCrossLength     = 182;
-constexpr int BubbleCrossLength    = 24;
+constexpr int BubbleDefaultSize    = 92;
+constexpr int BubbleMaximumSize    = 140;
+constexpr int FixedCrossLength     = 290;
+constexpr int BubbleCrossLength    = 32;
 constexpr int CrossThickness       = 2;
 constexpr float GyroMaximumDps     = 180.0F;
 constexpr float PositionDuration   = 0.1F;
@@ -37,11 +38,11 @@ constexpr float StableGyroExitDps          = 5.0F;
 constexpr std::uint32_t StableHoldDuration = 350;
 
 constexpr int AccelXLabelX                    = 128;
-constexpr int AccelXLabelY                    = 33;
-constexpr int AccelYLabelX                    = 33;
+constexpr int AccelXLabelY                    = -10;
+constexpr int AccelYLabelX                    = -14;
 constexpr int AccelYLabelY                    = 128;
 constexpr int AccelZLabelX                    = 128;
-constexpr int AccelZLabelY                    = 191;
+constexpr int AccelZLabelY                    = 234;
 constexpr std::uint32_t BackgroundColor       = 0xFFA879;
 constexpr std::uint32_t BubbleColor           = 0xFDFCE7;
 constexpr std::uint32_t CrossColor            = 0xDE8250;
@@ -223,7 +224,7 @@ void HorizontalLevelView::startVerticalExitTransition(const LevelSurfaceTransiti
     _surface_transition = transition;
     _transition_offset.teleport(transition.offset);
     _rendered_transition_offset = transition.offset;
-    _transition_offset          = static_cast<float>(ScreenSize);
+    _transition_offset          = LevelTransitionTravel;
     _transition_visible         = true;
     _transition_animating       = true;
     applyModeTransition(GetHAL().millis(), true);
@@ -294,7 +295,8 @@ void HorizontalLevelView::draw(lgfx::LGFX_Sprite& canvas)
     if (_rendered_mask_opacity == 255U) {
         canvas.fillScreen(_background_color.toHex());
     } else if (_rendered_mask_opacity != 0U) {
-        canvas.fillRectAlpha(0, 0, ScreenSize, ScreenSize, _rendered_mask_opacity, _background_color.toHex());
+        canvas.fillRectAlpha(glass::First, glass::First, glass::Size, glass::Size, _rendered_mask_opacity,
+                             _background_color.toHex());
     }
 }
 

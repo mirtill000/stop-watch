@@ -1,0 +1,292 @@
+--- a/src/lgfx/v1/LGFXBase.cpp
++++ b/src/lgfx/v1/LGFXBase.cpp
+@@ -80,14 +80,15 @@
+ 
+   void LGFXBase::setClipRect(int32_t x, int32_t y, int32_t w, int32_t h)
+   {
+-    if (x < 0) { w += x; x = 0; }
+-    if (w > width() - x)  w = width()  - x;
++    const int32_t m = _panel->margin();
++    if (x < -m) { w += x + m; x = -m; }
++    if (w > width() + m - x)  w = width() + m - x;
+     if (w < 1) { x = 0; w = 0; }
+     _clip_l = x;
+     _clip_r = x + w - 1;
+ 
+-    if (y < 0) { h += y; y = 0; }
+-    if (h > height() - y) h = height() - y;
++    if (y < -m) { h += y + m; y = -m; }
++    if (h > height() + m - y) h = height() + m - y;
+     if (h < 1) { y = 0; h = 0; }
+     _clip_t = y;
+     _clip_b = y + h - 1;
+@@ -116,10 +117,11 @@
+ 
+   void LGFXBase::clearClipRect(void)
+   {
+-    _clip_l = 0;
+-    _clip_r = width() - 1;
+-    _clip_t = 0;
+-    _clip_b = height() - 1;
++    const int32_t m = _panel->margin();
++    _clip_l = -m;
++    _clip_r = width() + m - 1;
++    _clip_t = -m;
++    _clip_b = height() + m - 1;
+   }
+ 
+   void LGFXBase::setScrollRect(int32_t x, int32_t y, int32_t w, int32_t h)
+@@ -855,14 +857,15 @@
+   // Constrains coordinates top-left{xlo,ylo}:bottom-right{xhi,yhi} to gfx writable area
+   bool LGFXBase::clampArea(int32_t *xlo, int32_t *ylo, int32_t *xhi, int32_t *yhi)
+   {
+-    if ((*xlo >= width()) || (*ylo >= height())) return false;  // lowest coords are outside (higher) of viewport
+-    if ((*xhi <  0)            || (*yhi <  0)) return false;  // highest coords are outside (lower) of viewport
++    const int32_t m = _panel->margin();
++    if ((*xlo >= width() + m) || (*ylo >= height() + m)) return false;  // lowest coords are outside (higher) of viewport
++    if ((*xhi <  -m)            || (*yhi <  -m)) return false;  // highest coords are outside (lower) of viewport
+     // Adjust to lowest bounds
+-    if (*xlo < 0) *xlo = 0;
+-    if (*ylo < 0) *ylo = 0;
++    if (*xlo < -m) *xlo = -m;
++    if (*ylo < -m) *ylo = -m;
+     // Adjust to highest bounds
+-    if (*xhi > width())  *xhi = width()  - 1;
+-    if (*yhi > height()) *yhi = height() - 1;
++    if (*xhi > width() + m)  *xhi = width() + m - 1;
++    if (*yhi > height() + m) *yhi = height() + m - 1;
+     return true; // Coords are adjusted and area is fully writable
+   }
+ 
+@@ -1002,7 +1005,7 @@
+ 
+     constexpr float PixelAlphaGain = 255.0f;
+ 
+-    setClipRect( x0, y0, x1, y1 );
++    setClipRect( x0, y0, x1 - x0 + 1, y1 - y0 + 1 );
+     startWrite();
+ 
+     // Establish x start and y start
+@@ -1835,14 +1838,15 @@
+ 
+   void LGFXBase::read_rect(int32_t x, int32_t y, int32_t w, int32_t h, void* dst, pixelcopy_t* param)
+   {
++    const int32_t m = _panel->margin();
+     _adjust_abs(x, w);
+-    if (x < 0) { w += x; x = 0; }
+-    if (w > width() - x)  w = width()  - x;
++    if (x < -m) { w += x + m; x = -m; }
++    if (w > width() + m - x)  w = width() + m - x;
+     if (w < 1) return;
+ 
+     _adjust_abs(y, h);
+-    if (y < 0) { h += y; y = 0; }
+-    if (h > height() - y) h = height() - y;
++    if (y < -m) { h += y + m; y = -m; }
++    if (h > height() + m - y) h = height() + m - y;
+     if (h < 1) return;
+ 
+     _panel->readRect(x, y, w, h, dst, param);
+--- a/src/lgfx/v1/LGFXBase.hpp
++++ b/src/lgfx/v1/LGFXBase.hpp
+@@ -304,8 +304,8 @@
+     LGFX_INLINE_T void fillSmoothCircle(int32_t x, int32_t y, int32_t r, const T& color) { setColor(color); fillSmoothCircle(x, y, r); }
+                   void fillSmoothCircle(int32_t x, int32_t y, int32_t r) { fillSmoothRoundRect(x-r, y-r, r*2+1, r*2+1, r); }
+ 
+-    LGFX_INLINE_T void fillScreen  ( const T& color) { setColor(color); fillRect(0, 0, width(), height()); }
+-    LGFX_INLINE   void fillScreen  ( void )          {                  fillRect(0, 0, width(), height()); }
++    LGFX_INLINE_T void fillScreen  ( const T& color) { setColor(color); fillScreen(); }
++    LGFX_INLINE   void fillScreen  ( void )          { const int32_t m = _panel->margin(); fillRect(-m, -m, width() + 2 * m, height() + 2 * m); }
+ 
+     LGFX_INLINE_T void clear       ( const T& color) { setBaseColor(color); clearDisplay(); }
+     LGFX_INLINE   void clear       ( void )          { clearDisplay(); }
+--- a/src/lgfx/v1/LGFX_Sprite.cpp
++++ b/src/lgfx/v1/LGFX_Sprite.cpp
+@@ -102,8 +102,8 @@
+     {
+       std::swap(pw, ph);
+     }
+-    _width  = pw;
+-    _height = ph;
++    _width  = pw - std::min<uint_fast16_t>(pw, 2 * _margin);
++    _height = ph - std::min<uint_fast16_t>(ph, 2 * _margin);
+     _xe = pw-1;
+     _ye = ph-1;
+     _xs = 0;
+@@ -112,10 +112,10 @@
+ 
+   void Panel_Sprite::setWindow(uint_fast16_t xs, uint_fast16_t ys, uint_fast16_t xe, uint_fast16_t ye)
+   {
+-    xs = std::max<uint_fast16_t>(0u, std::min<uint_fast16_t>(_width  - 1, xs));
+-    xe = std::max<uint_fast16_t>(0u, std::min<uint_fast16_t>(_width  - 1, xe));
+-    ys = std::max<uint_fast16_t>(0u, std::min<uint_fast16_t>(_height - 1, ys));
+-    ye = std::max<uint_fast16_t>(0u, std::min<uint_fast16_t>(_height - 1, ye));
++    xs = std::max<int32_t>(0, std::min<int32_t>(_width + 2 * _margin - 1, (int32_t)xs + _margin));
++    xe = std::max<int32_t>(0, std::min<int32_t>(_width + 2 * _margin - 1, (int32_t)xe + _margin));
++    ys = std::max<int32_t>(0, std::min<int32_t>(_height + 2 * _margin - 1, (int32_t)ys + _margin));
++    ye = std::max<int32_t>(0, std::min<int32_t>(_height + 2 * _margin - 1, (int32_t)ye + _margin));
+     _xpos = xs;
+     _xs = xs;
+     _xe = xe;
+@@ -126,6 +126,8 @@
+ 
+   void Panel_Sprite::drawPixelPreclipped(uint_fast16_t x, uint_fast16_t y, uint32_t rawcolor)
+   {
++    x = (int32_t)x + _margin;
++    y = (int32_t)y + _margin;
+     uint_fast8_t r = _rotation;
+     if (r)
+     {
+@@ -165,6 +167,8 @@
+ 
+   void Panel_Sprite::writeFillRectPreclipped(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, uint32_t rawcolor)
+   {
++    x = (int32_t)x + _margin;
++    y = (int32_t)y + _margin;
+     uint_fast8_t r = _rotation;
+     if (r)
+     {
+@@ -283,7 +287,7 @@
+       {
+         h = std::min<uint32_t>(length / w, _ye + 1 - _ypos);
+       }
+-      writeFillRectPreclipped(_xpos, _ypos, w, h, rawcolor);
++      writeFillRectPreclipped(_xpos - _margin, _ypos - _margin, w, h, rawcolor);
+       if ((_xpos += w) <= _xe) return;
+       _xpos = _xs;
+       if (_ye < (_ypos += h)) { _ypos = _ys; }
+@@ -432,6 +436,8 @@
+ 
+   void Panel_Sprite::writeImage(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, pixelcopy_t* param, bool)
+   {
++    x = (int32_t)x + _margin;
++    y = (int32_t)y + _margin;
+     uint_fast8_t r = _rotation;
+     if (r == 0 && param->transp == pixelcopy_t::NON_TRANSP && param->no_convert && _img.use_memcpy())
+     {
+@@ -492,6 +498,8 @@
+ 
+   void Panel_Sprite::writeImageARGB(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, pixelcopy_t* param)
+   {
++    x = (int32_t)x + _margin;
++    y = (int32_t)y + _margin;
+     uint32_t nextx = 0;
+     uint32_t nexty = 1 << pixelcopy_t::FP_SCALE;
+     if (_rotation)
+@@ -516,6 +524,8 @@
+ 
+   uint32_t Panel_Sprite::readPixelValue(uint_fast16_t x, uint_fast16_t y)
+   {
++    x = (int32_t)x + _margin;
++    y = (int32_t)y + _margin;
+     uint_fast8_t r = _rotation;
+     if (r)
+     {
+@@ -546,6 +556,8 @@
+ 
+   void Panel_Sprite::readRect(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, void* dst, pixelcopy_t* param)
+   {
++    x = (int32_t)x + _margin;
++    y = (int32_t)y + _margin;
+     uint_fast8_t r = _rotation;
+     if (0 == r && param->no_convert && _write_bits >= 8)
+     {
+@@ -611,6 +623,10 @@
+ 
+   void Panel_Sprite::copyRect(uint_fast16_t dst_x, uint_fast16_t dst_y, uint_fast16_t w, uint_fast16_t h, uint_fast16_t src_x, uint_fast16_t src_y)
+   {
++    dst_x = (int32_t)dst_x + _margin;
++    dst_y = (int32_t)dst_y + _margin;
++    src_x = (int32_t)src_x + _margin;
++    src_y = (int32_t)src_y + _margin;
+     uint_fast8_t r = _rotation;
+     if (r)
+     {
+--- a/src/lgfx/v1/LGFX_Sprite.hpp
++++ b/src/lgfx/v1/LGFX_Sprite.hpp
+@@ -114,6 +114,15 @@
+       setColorDepth(_write_conv.depth);
+     }
+ 
++    // Before setBuffer() or createSprite(). The buffer then has (w + 2 * margin) x (h + 2 * margin) pixels.
++    void setMargin(uint16_t margin)
++    {
++      deleteSprite();
++      _panel_sprite._margin = margin;
++    }
++
++    uint16_t margin(void) const { return _panel_sprite._margin; }
++
+     LGFX_INLINE LovyanGFX* getParent(void) const { return _parent; }
+     LGFX_INLINE void* getBuffer(void) const { return _panel_sprite.getBuffer(); }
+     uint32_t bufferLength(void) const { return _panel_sprite.bufferLength(); }
+@@ -157,7 +166,7 @@
+       deleteSprite();
+       if (bpp != 0) _write_conv.setColorDepth((color_depth_t)bpp, hasPalette());
+ 
+-      _panel_sprite.setBuffer(buffer, w, h, &_write_conv);
++      _panel_sprite.setBuffer(buffer, w + 2 * _panel_sprite._margin, h + 2 * _panel_sprite._margin, &_write_conv);
+       _img = _panel_sprite.getBuffer();
+ 
+       _sw = w;
+@@ -167,11 +176,12 @@
+       _sh = h;
+       _clip_b = h - 1;
+       _ypivot = h >> 1;
++      clearClipRect();
+     }
+ 
+     void* createSprite(int32_t w, int32_t h)
+     {
+-      _img = _panel_sprite.createSprite(w, h, &_write_conv, _psram);
++      _img = _panel_sprite.createSprite(w + 2 * _panel_sprite._margin, h + 2 * _panel_sprite._margin, &_write_conv, _psram);
+       if (_img) {
+         if (getColorDepth() & color_depth_t::has_palette)
+         {
+@@ -189,6 +199,7 @@
+       _ypivot = _sh >> 1;
+ 
+       _clip_l = _clip_t = _sx = _sy = 0;
++      clearClipRect();
+ 
+ 
+       return _img;
+@@ -318,8 +329,8 @@
+       _panel_sprite.setColorDepth(_write_conv.depth);
+ 
+       if (_panel_sprite.getBuffer() == nullptr) return nullptr;
+-      auto w = _panel_sprite._panel_width;
+-      auto h = _panel_sprite._panel_height;
++      auto w = _panel_sprite._panel_width - 2 * _panel_sprite._margin;
++      auto h = _panel_sprite._panel_height - 2 * _panel_sprite._margin;
+       deleteSprite();
+       deletePalette();
+       return createSprite(w, h);
+@@ -421,7 +432,7 @@
+     void push_sprite(LovyanGFX* dst, int32_t x, int32_t y, uint32_t transp = pixelcopy_t::NON_TRANSP)
+     {
+       pixelcopy_t p(_img, dst->getColorDepth(), getColorDepth(), dst->hasPalette(), _palette, transp);
+-      dst->pushImage(x, y, _panel_sprite._panel_width, _panel_sprite._panel_height, &p, _panel_sprite.getSpriteBuffer()->use_dma()); // DMA disable with use SPIRAM
++      dst->pushImage(x - _panel_sprite._margin, y - _panel_sprite._margin, _panel_sprite._panel_width, _panel_sprite._panel_height, &p, _panel_sprite.getSpriteBuffer()->use_dma()); // DMA disable with use SPIRAM
+     }
+ 
+     void push_rotate_zoom(LovyanGFX* dst, float x, float y, float angle, float zoom_x, float zoom_y, uint32_t transp = pixelcopy_t::NON_TRANSP)
+--- a/src/lgfx/v1/Panel.hpp
++++ b/src/lgfx/v1/Panel.hpp
+@@ -55,6 +55,7 @@
+       };
+     };
+     
++    uint16_t _margin = 0;
+     uint16_t _width = 0;
+     uint16_t _height = 0;
+     union
+@@ -92,6 +93,8 @@
+     uint8_t getRotation(void) const { return _rotation; }
+     bool getInvert(void) const { return _invert; }
+ 
++    // Pixels all around the area of width() x height() that can be drawn too, with coordinates below zero or beyond it.
++    uint16_t margin(void) const { return _margin; }
+     uint16_t width(void) const { return _width; }
+     uint16_t height(void) const { return _height; }
+     epd_mode_t getEpdMode(void) const { return _epd_mode; }

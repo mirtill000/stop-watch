@@ -5,6 +5,7 @@
  */
 #include "menu_view.h"
 
+#include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
@@ -21,12 +22,12 @@ namespace {
 constexpr int ScreenWidth  = 240;
 constexpr int ScreenHeight = 240;
 
-constexpr int SectionTitleX      = 20;
+constexpr int SectionTitleX      = 8;
 constexpr int SectionTitleHeight = 17;
 constexpr int FirstSectionY      = 14;
 constexpr int TitleToItemOffset  = 31;
-constexpr int ItemX              = 11;
-constexpr int ItemWidth          = 218;
+constexpr int ItemX              = -7;
+constexpr int ItemWidth          = 254;
 constexpr int ItemGap            = 14;
 constexpr int FirstItemClearance = 4;
 
@@ -73,11 +74,6 @@ int roundToInt(float value)
     return static_cast<int>(std::lround(value));
 }
 
-bool isVisible(int x, int y, int width, int height)
-{
-    return x < ScreenWidth && x + width > 0 && y < ScreenHeight && y + height > 0;
-}
-
 bool navigationButtonsReleased()
 {
     auto& hal = GetHAL();
@@ -86,7 +82,7 @@ bool navigationButtonsReleased()
 
 void drawRectangle(lgfx::LGFX_Sprite& canvas, int x, int y, int width, int height, std::uint32_t color, int radius)
 {
-    if (!isVisible(x, y, width, height)) {
+    if (!glass::shows(x, y, width, height)) {
         return;
     }
 
@@ -414,7 +410,8 @@ void MenuView::transitionToPage(std::function<void()> onComplete)
     getCamera().y.pause();
 
     const auto camera = getCamera().directValue();
-    open({camera.x, camera.y, static_cast<float>(ScreenWidth), static_cast<float>(ScreenHeight)});
+    open({camera.x + glass::First, camera.y + glass::First, static_cast<float>(glass::Size),
+          static_cast<float>(glass::Size)});
     _selector_transition_mix.teleport(0.0F);
     _selector_transition_mix = 1.0F;
     _selector_motion.teleport(0.0F);
@@ -701,8 +698,8 @@ void MenuView::draw(lgfx::LGFX_Sprite& canvas) const
 
     for (const auto& section : _section_layouts) {
         const int section_y = section.y - _render_state.cameraY;
-        if (!isVisible(SectionTitleX - _render_state.cameraX, section_y, ScreenWidth - SectionTitleX * 2,
-                       SectionTitleHeight)) {
+        if (!glass::shows(SectionTitleX - _render_state.cameraX, section_y, ScreenWidth - SectionTitleX * 2,
+                          SectionTitleHeight)) {
             continue;
         }
 
@@ -727,7 +724,7 @@ void MenuView::draw(lgfx::LGFX_Sprite& canvas) const
         auto frame = item->frame();
         frame.x -= _render_state.cameraX;
         frame.y -= _render_state.cameraY;
-        if (!isVisible(frame.x, frame.y, frame.width, frame.height)) {
+        if (!glass::shows(frame.x, frame.y, frame.width, frame.height)) {
             continue;
         }
 
@@ -751,7 +748,8 @@ void MenuView::draw(lgfx::LGFX_Sprite& canvas) const
     if (entry_mask_opacity == 255U) {
         canvas.fillScreen(_theme.background);
     } else if (entry_mask_opacity != 0U) {
-        canvas.fillRectAlpha(0, 0, ScreenWidth, ScreenHeight, entry_mask_opacity, _theme.background);
+        canvas.fillRectAlpha(glass::First, glass::First, glass::Size, glass::Size, entry_mask_opacity,
+                             _theme.background);
     }
 
     if (_overlay_draw_callback) {

@@ -5,6 +5,7 @@
  */
 #include "status_bar.h"
 
+#include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
 #include <algorithm>
 #include <assets/assets.h>
@@ -14,23 +15,25 @@
 
 namespace {
 
-constexpr int ScreenWidth                = 240;
+constexpr int ScreenWidth = 240;
+// Above the square of the texts, where the glass is a little narrower.
+constexpr int StatusTop                  = -16;
 constexpr int StatusHeight               = 24;
-constexpr int VolumeOriginX              = 5;
-constexpr int VolumeOriginY              = 2;
-constexpr int WifiOriginX                = 177;
-constexpr int WifiOriginY                = 3;
+constexpr int VolumeOriginX              = 22;
+constexpr int VolumeOriginY              = StatusTop + 2;
+constexpr int WifiOriginX                = 160;
+constexpr int WifiOriginY                = StatusTop + 3;
 constexpr std::uint32_t UpdateIntervalMs = 1000;
 constexpr bool WifiVisible               = false;
 
-constexpr int BatteryOriginX          = 211;
+constexpr int BatteryOriginX          = 194;
 constexpr int BatteryChargingOffset   = 12;
 constexpr int BatteryFillOffsetX      = 2;
-constexpr int BatteryFillOffsetY      = 7;
+constexpr int BatteryFillOffsetY      = StatusTop + 7;
 constexpr int BatteryFillMaxWidth     = 17;
 constexpr int BatteryFillHeight       = 10;
 constexpr int BatteryFillRadius       = 1;
-constexpr int BatteryLightningOffsetY = 6;
+constexpr int BatteryLightningOffsetY = StatusTop + 6;
 constexpr int BatteryLowThreshold     = 20;
 
 constexpr int BatteryLightningX = BatteryOriginX + BatteryChargingOffset;
@@ -135,7 +138,7 @@ void drawBattery(lgfx::LGFX_Sprite& canvas, int level, float charging_transition
                              BatteryFillRadius, fill_color);
     }
 
-    drawA8Mask(canvas, origin_x, 0, &image_status_battery_outline, palette.foreground);
+    drawA8Mask(canvas, origin_x, StatusTop, &image_status_battery_outline, palette.foreground);
 
     const float lightning_transition =
         std::clamp((transition - ChargingLightningStart) / (1.0F - ChargingLightningStart), 0.0F, 1.0F);
@@ -322,7 +325,9 @@ void StatusBar::draw(lgfx::LGFX_Sprite& canvas, const StatusBarPalette& palette)
         return;
     }
 
-    canvas.fillRect(0, 0, ScreenWidth, StatusHeight, palette.background);
+    // All that is above it on the glass too: lists scroll behind it.
+    canvas.fillRect(glass::First, glass::First, glass::Size, StatusTop + StatusHeight - glass::First,
+                    palette.background);
     const lv_image_dsc_t* volume_image = &image_status_no_sound;
     if (_volume_level == VolumeLevel::Low) {
         volume_image = &image_status_volume_down;
@@ -358,7 +363,7 @@ void StatusBar::draw(lgfx::LGFX_Sprite& canvas, const StatusBarPalette& palette)
     canvas.setTextColor(palette.foreground);
     canvas.setBaseColor(palette.background);
     canvas.setFont(&StatusFont);
-    canvas.drawString(_time_text.data(), ScreenWidth / 2, 6);
+    canvas.drawString(_time_text.data(), ScreenWidth / 2, StatusTop + 6);
 
     drawBattery(canvas, _battery_level, _charging_transition_value, palette);
 }

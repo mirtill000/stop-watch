@@ -8,6 +8,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -20,12 +21,15 @@ using motion_game::write;
 
 namespace {
 
-constexpr int ScreenSize     = 240;
-constexpr int Middle         = ScreenSize / 2;
-constexpr int TrackOuter     = 112;
-constexpr int TrackInner     = 98;
+constexpr int ScreenSize = 240;
+constexpr int Middle     = ScreenSize / 2;
+constexpr int TrackOuter = 162;
+constexpr int TrackInner = 142;
+// From the field of the rules to the glass.
+constexpr float Zoom         = static_cast<float>(TrackInner) / gyro_pong::FieldRadius;
 constexpr int NumberWidth    = 96;
 constexpr int NumberHeight   = 40;
+constexpr float BallSize     = 10.0F;
 constexpr float Radians      = 3.14159265F / 180.0F;
 constexpr float PulseSeconds = 0.18F;
 // Then the player finds the place alone.
@@ -51,8 +55,8 @@ Point onScreen(float x, float y, float angle)
 {
     const float sine   = std::sin(angle * Radians);
     const float cosine = std::cos(angle * Radians);
-    return {Middle + static_cast<int>(std::lround(x * cosine + y * sine)),
-            Middle + static_cast<int>(std::lround(y * cosine - x * sine))};
+    return {Middle + static_cast<int>(std::lround((x * cosine + y * sine) * Zoom)),
+            Middle + static_cast<int>(std::lround((y * cosine - x * sine) * Zoom))};
 }
 
 // Part of a ring with round ends. The center is in degrees clockwise from the top.
@@ -81,7 +85,7 @@ void drawStar(lgfx::LGFX_Sprite& canvas, const Point& place, float degrees, floa
 namespace gyro_pong {
 
 PongGame::PongGame()
-    : _field(motion_game::createSprite(ScreenSize, ScreenSize)),
+    : _field(motion_game::createSprite(ScreenSize, ScreenSize, -glass::First)),
       _number(motion_game::createSprite(NumberWidth, NumberHeight))
 {
     if (_field != nullptr) {
@@ -198,7 +202,7 @@ void PongGame::drawBall(lgfx::LGFX_Sprite& canvas) const
             const Point dot   = onScreen(direction.x * reach, direction.y * reach, _angle);
             canvas.fillSmoothCircle(dot.x, dot.y, progress * 4.0F >= static_cast<float>(index) ? 3 : 1, Ball);
         }
-        canvas.fillSmoothCircle(place.x, place.y, 1 + static_cast<int>(std::lround(progress * (BallRadius - 1.0F))),
+        canvas.fillSmoothCircle(place.x, place.y, 1 + static_cast<int>(std::lround(progress * (BallSize - 1.0F))),
                                 Ball);
         return;
     }
@@ -210,10 +214,10 @@ void PongGame::drawBall(lgfx::LGFX_Sprite& canvas) const
         if (old.x != 0.0F || old.y != 0.0F) {
             const Point dot = onScreen(old.x, old.y, _angle);
             const auto part = static_cast<int>(index);
-            canvas.fillSmoothCircle(dot.x, dot.y, 6 - part * 2 / 3, TrailColors[(TrailLength - 1 - index) / 2]);
+            canvas.fillSmoothCircle(dot.x, dot.y, 8 - part * 2 / 3, TrailColors[(TrailLength - 1 - index) / 2]);
         }
     }
-    canvas.fillSmoothCircle(place.x, place.y, static_cast<int>(BallRadius), Ball);
+    canvas.fillSmoothCircle(place.x, place.y, static_cast<int>(BallSize), Ball);
 }
 
 void PongGame::draw(lgfx::LGFX_Sprite& canvas)
@@ -224,16 +228,23 @@ void PongGame::draw(lgfx::LGFX_Sprite& canvas)
         drawField(canvas);
     }
     drawScore(canvas);
+    // Inside the field, under the ball.
+    for (int index = 0; index < Lives; ++index) {
+        canvas.fillSmoothCircle(Middle + (index - Lives / 2) * 16, 184, 5, index < _rules.lives() ? Ball : Track);
+    }
+    const float left = _rules.secondsLeft();
+    write(canvas, std::to_string(static_cast<int>(std::ceil(left))).c_str(), Middle, 56, SmallFont,
+          left <= LastSeconds ? Ball : Faint, Theme.surface);
     drawBand(canvas, Middle, Middle, TrackOuter, TrackInner, -_angle, WallDegrees, Theme.accent);
 
     const Vector star = _rules.star();
-    drawStar(canvas, onScreen(star.x, star.y, _angle), -_angle, StarRadius + 1.0F + std::sin(_time * 5.0F));
+    drawStar(canvas, onScreen(star.x, star.y, _angle), -_angle, StarRadius * Zoom + std::sin(_time * 5.0F));
     drawBall(canvas);
 
     if (_rules.approaching() && _rules.hits() < HitsWithHelp) {
         const Point goal = around(180.0F + _rules.landing() - _angle,
                                   static_cast<float>(TrackOuter + TrackInner) / 2.0F, Middle, Middle);
-        canvas.fillSmoothCircle(goal.x, goal.y, 4, Theme.surface);
+        canvas.fillSmoothCircle(goal.x, goal.y, 5, Theme.surface);
     }
     const bool pulse = _pulse_left > 0.0F;
     // A little further in while it hits.
@@ -248,13 +259,6 @@ void PongGame::draw(lgfx::LGFX_Sprite& canvas)
                                     spark.color);
         }
     }
-
-    for (int index = 0; index < Lives; ++index) {
-        canvas.fillSmoothCircle(14 + index * 14, 14, 5, index < _rules.lives() ? Ball : Track);
-    }
-    const float left = _rules.secondsLeft();
-    write(canvas, std::to_string(static_cast<int>(std::ceil(left))).c_str(), ScreenSize - 8, 15, SmallFont,
-          left <= LastSeconds ? Ball : Theme.text, Theme.background, lgfx::textdatum_t::middle_right);
 }
 
 void PongGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)

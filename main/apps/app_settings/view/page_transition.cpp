@@ -7,18 +7,18 @@
 
 #include <M5GFX.h>
 #include <algorithm>
+#include <apps/common/gfx/canvas_pixels.h>
+#include <apps/common/gfx/glass.h>
 #include <cmath>
 #include <cstring>
 #include <hal/hal.h>
 
 namespace {
 
-constexpr int ScreenWidth  = 240;
-constexpr int ScreenHeight = 240;
-constexpr int RootTravel   = 48;
-constexpr int PanelExtra   = 30;
-constexpr int PanelWidth   = ScreenWidth + PanelExtra;
-constexpr int PanelRadius  = 30;
+constexpr int RootTravel  = 68;
+constexpr int PanelExtra  = 42;
+constexpr int PanelWidth  = glass::Size + PanelExtra;
+constexpr int PanelRadius = 42;
 
 constexpr float TransitionVisualDuration = 0.32F;
 constexpr float TransitionBounce         = 0.10F;
@@ -118,7 +118,8 @@ bool PageTransition::ensureBuffers()
         auto snapshot = std::make_unique<lgfx::LGFX_Sprite>(&GetHAL().gfxCanvas());
         snapshot->setColorDepth(lgfx::color_depth_t::rgb565_2Byte);
         snapshot->setPsram(true);
-        if (snapshot->createSprite(ScreenWidth, ScreenHeight) == nullptr) {
+        snapshot->setMargin(static_cast<std::uint16_t>(-glass::First));
+        if (snapshot->createSprite(GetHAL().gfxCanvas().width(), GetHAL().gfxCanvas().height()) == nullptr) {
             return std::unique_ptr<lgfx::LGFX_Sprite>{};
         }
         return snapshot;
@@ -151,59 +152,44 @@ void PageTransition::configureAnimation()
 
 void PageTransition::compose(float progress)
 {
-    auto& canvas     = GetHAL().gfxCanvas();
-    auto* output     = static_cast<std::uint16_t*>(canvas.getBuffer());
-    const auto* root = static_cast<const std::uint16_t*>(_root_snapshot->getBuffer());
-    const auto* page = static_cast<const std::uint16_t*>(_page_snapshot->getBuffer());
+    auto& canvas = GetHAL().gfxCanvas();
+    const gfx::CanvasPixels<std::uint16_t> output(canvas);
+    const gfx::CanvasPixels<std::uint16_t> root(*_root_snapshot);
+    const gfx::CanvasPixels<std::uint16_t> page(*_page_snapshot);
 
-    const int panel_x         = _direction == Direction::Push ? ScreenWidth - roundToInt(PanelWidth * progress)
-                                                              : -PanelExtra + roundToInt(PanelWidth * progress);
-    const int page_x          = _direction == Direction::Push ? roundToInt(ScreenWidth * (1.0F - progress))
-                                                              : roundToInt(ScreenWidth * progress);
+    // How far each one is from its place, over the whole glass.
+    const bool push           = _direction == Direction::Push;
+    const int panel_x         = push ? glass::Last + 1 - roundToInt(PanelWidth * progress)
+                                     : glass::First - PanelExtra + roundToInt(PanelWidth * progress);
+    const int page_x          = roundToInt(glass::Size * (push ? 1.0F - progress : progress));
     const float root_progress = std::clamp(progress, 0.0F, 1.0F);
-    const int root_x          = _direction == Direction::Push ? -roundToInt(RootTravel * root_progress)
-                                                              : -roundToInt(RootTravel * (1.0F - root_progress));
-    const int root_source_x   = std::max(0, -root_x);
-    const int root_width      = ScreenWidth - root_source_x;
-
-    for (int y = 0; y < ScreenHeight; ++y) {
-        auto* output_row     = output + y * ScreenWidth;
-        const auto* root_row = root + y * ScreenWidth;
-        if (root_width > 0) {
-            std::memcpy(output_row, root_row + root_source_x,
-                        static_cast<std::size_t>(root_width) * sizeof(std::uint16_t));
+    const int root_x          = -roundToInt(RootTravel * (push ? root_progress : 1.0F - root_progress));
+    const auto copy           = [&output](const gfx::CanvasPixels<std::uint16_t>& from, int x) {
+        const int first = std::max(glass::First, glass::First + x);
+        const int width = glass::Size - std::abs(x);
+        if (width <= 0) {
+            return;
         }
-    }
+        for (int y = glass::First; y <= glass::Last; ++y) {
+            std::memcpy(output.row(y) + first, from.row(y) + first - x,
+                                  static_cast<std::size_t>(width) * sizeof(std::uint16_t));
+        }
+    };
 
-    canvas.fillRoundRect(panel_x, 0, PanelWidth, ScreenHeight, PanelRadius, _page_background_color);
+    copy(root, root_x);
+    canvas.fillRoundRect(panel_x, glass::First, PanelWidth, glass::Size, PanelRadius, _page_background_color);
     const int panel_right = panel_x + PanelWidth;
-    if (_direction == Direction::Push && panel_right < ScreenWidth) {
-        const int fill_x = std::max(0, panel_right);
-        canvas.fillRect(fill_x, 0, ScreenWidth - fill_x, ScreenHeight, _page_background_color);
+    if (push && panel_right <= glass::Last) {
+        canvas.fillRect(panel_right, glass::First, glass::Last + 1 - panel_right, glass::Size, _page_background_color);
     }
-
-    if (_page_surface != TransitionSurface::Snapshot) {
-        return;
-    }
-
-    const int page_source_x = std::max(0, -page_x);
-    const int page_target_x = std::max(0, page_x);
-    const int page_width =
-        std::clamp(std::min(ScreenWidth - page_source_x, ScreenWidth - page_target_x), 0, ScreenWidth);
-    for (int y = 0; y < ScreenHeight; ++y) {
-        auto* output_row     = output + y * ScreenWidth;
-        const auto* page_row = page + y * ScreenWidth;
-        if (page_width > 0) {
-            std::memcpy(output_row + page_target_x, page_row + page_source_x,
-                        static_cast<std::size_t>(page_width) * sizeof(std::uint16_t));
-        }
+    if (_page_surface == TransitionSurface::Snapshot) {
+        copy(page, page_x);
     }
 }
 
 void PageTransition::copyCanvasTo(lgfx::LGFX_Sprite& snapshot)
 {
-    constexpr std::size_t FrameBytes = ScreenWidth * ScreenHeight * sizeof(std::uint16_t);
-    std::memcpy(snapshot.getBuffer(), GetHAL().gfxCanvas().getBuffer(), FrameBytes);
+    std::memcpy(snapshot.getBuffer(), GetHAL().gfxCanvas().getBuffer(), snapshot.bufferLength());
 }
 
 }  // namespace settings::view

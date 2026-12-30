@@ -14,7 +14,7 @@
 // No dependency on the hardware.
 namespace meteor_field {
 
-inline constexpr float FieldSize     = 240.0F;
+inline constexpr float FieldSize     = 300.0F;
 inline constexpr float ShipRadius    = 8.0F;
 inline constexpr int FirstShips      = 3;
 inline constexpr float LongestRun    = 180.0F;

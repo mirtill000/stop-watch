@@ -7,6 +7,7 @@
 
 #include <M5GFX.h>
 #include <algorithm>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/audio/audio.h>
 #include <apps/common/text_view/text_view.h>
 #include <apps/common/toast/toast.h>
@@ -19,8 +20,8 @@ namespace {
 
 constexpr int ScreenSize    = 240;
 constexpr int HeaderHeight  = 42;
-constexpr int RowX          = 11;
-constexpr int RowWidth      = 218;
+constexpr int RowX          = -7;
+constexpr int RowWidth      = 254;
 constexpr int RowHeight     = 56;
 constexpr int RowPitch      = 68;
 constexpr int RowRadius     = 16;
@@ -180,21 +181,21 @@ void ListView::draw(std::uint32_t now)
                                    RowHeight + SelectorInset * 2, RowRadius + SelectorInset, _theme.accent);
         for (std::size_t index = 0; index < _rows.size(); ++index) {
             const int y = rowY(index) - camera;
-            if (y < ScreenSize && y + RowHeight > 0) {
+            if (glass::shows(RowX, y, RowWidth, RowHeight)) {
                 drawRow(canvas, _rows[index], y);
             }
         }
     }
 
     const int header_y = 24 - camera;
-    if (header_y > -12) {
+    if (header_y > glass::First - 12) {
         canvas.setTextDatum(lgfx::textdatum_t::middle_left);
         canvas.setFont(&HeaderFont);
         canvas.setTextColor(_theme.secondary);
         canvas.setBaseColor(_theme.background);
-        canvas.drawString(_header.c_str(), 20, header_y - 2);
+        canvas.drawString(_header.c_str(), 8, header_y - 2);
         if (_busy) {
-            drawBusyDot(canvas, 214, header_y, now, _theme.accent, _theme.background);
+            drawBusyDot(canvas, 226, header_y, now, _theme.accent, _theme.background);
         }
     }
 }

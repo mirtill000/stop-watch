@@ -13,7 +13,7 @@
 // A slope with gates and trees, in pixels: x to the right from the middle, y downhill. No dependency on the hardware.
 namespace ski_slalom {
 
-inline constexpr float HalfSlope    = 112.0F;
+inline constexpr float HalfSlope    = 150.0F;
 inline constexpr int CourseGates    = 80;
 inline constexpr int AllowedErrors  = 3;
 inline constexpr float FirstGate    = 260.0F;
@@ -57,7 +57,7 @@ struct Tree {
 class Rules {
 public:
     static constexpr std::size_t GateCount = 9;
-    static constexpr std::size_t TreeCount = 12;
+    static constexpr std::size_t TreeCount = 14;
 
     void start(std::uint32_t seed);
     // Steering from -1 to 1, and from -1 to brake to 1 to go faster. Returns the events.

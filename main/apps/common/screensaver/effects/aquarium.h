@@ -18,10 +18,10 @@
 namespace aquarium {
 
 // Every place is on the screen, however the device is turned.
-constexpr float Reach = 112.0F;
-// Of the water at rest, with the device upright. Turned it is a little lower: the glass is wider there.
-constexpr float Surface = 66.0F;
-constexpr float Floor   = -78.0F;
+constexpr float Reach = 160.0F;
+// Of the water at rest. The glass is round: it is the same however it is turned.
+constexpr float Surface = 90.0F;
+constexpr float Floor   = -110.0F;
 
 struct Fish {
     Vector place;
@@ -119,7 +119,7 @@ public:
     // Speed of the water, in pixels per second.
     Vector current(float x, float y) const
     {
-        return _water.current(x * _narrowness, y - Floor);
+        return _water.current(x, y - Floor);
     }
     float time() const
     {
@@ -159,6 +159,7 @@ private:
     void sink(Grain& grain, float seconds);
     void fly(Drop& drop, float seconds);
     float depth(const Fish& fish, float seconds) const;
+    static float aside(const Fish& fish);
     void tumble(Fish& fish, float seconds) const;
     void makeRoom(Fish& first, Fish& second, float seconds) const;
     void rise(Bubble& bubble, float seconds);
@@ -176,10 +177,6 @@ private:
     float _drag = 0.0F;
     // From 0, calm, to 1. It takes a while to end.
     float _stir = 0.0F;
-    // Height of the surface at rest.
-    float _level = Surface;
-    // The glass is wider when it stands on a corner: the waves reach its sides. From 0.7 to 1.
-    float _narrowness = 1.0F;
     Water _water;
     std::vector<Fish> _fish;
     std::array<Bubble, 12> _bubbles{};

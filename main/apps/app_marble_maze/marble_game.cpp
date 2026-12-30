@@ -15,9 +15,9 @@
 
 namespace {
 
-constexpr int FieldSize     = 192;
-constexpr int FieldX        = 24;
-constexpr int FieldY        = 40;
+constexpr int FieldSize     = 208;
+constexpr int FieldX        = 16;
+constexpr int FieldY        = 30;
 constexpr float HalfWall    = 2.5F;
 constexpr int FirstCells    = 4;
 constexpr int StartTime     = 4500;

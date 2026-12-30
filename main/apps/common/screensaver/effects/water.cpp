@@ -14,9 +14,9 @@ namespace {
 
 constexpr float Pi        = 3.1415927F;
 constexpr float HalfWidth = Water::Width / 2.0F;
-constexpr float Depth     = 144.0F;
+constexpr float Depth     = 200.0F;
 // Pixels per second squared. A glass as large as a real aquarium: the longest wave takes a little more than a second.
-constexpr float Gravity = 2500.0F;
+constexpr float Gravity = 3333.0F;
 
 // Lost for each second: along the glass, and inside the water by the short waves.
 constexpr float WallLoss  = 0.32F;
@@ -24,8 +24,8 @@ constexpr float InnerLoss = 0.011F;
 constexpr float BreakLoss = 5.0F;
 
 constexpr float SteepestSlope  = 0.34F;
-constexpr float HighestSum     = 34.0F;
-constexpr float BreakingHeight = 30.0F;
+constexpr float HighestSum     = 40.0F;
+constexpr float BreakingHeight = 36.0F;
 // The others are too small to move anything below the surface.
 constexpr std::size_t DeepModes = 6;
 
@@ -152,20 +152,6 @@ Vector Water::current(float x, float above) const
         current.y += _modes[index].speed * std::cos(phase) * (up - down) / bottom;
     }
     return current;
-}
-
-float levelAt(float degrees, float upright)
-{
-    // The same after each quarter, and in both directions.
-    const float quarter = std::abs(degrees - 90.0F * std::round(degrees / 90.0F)) * Pi / 180.0F;
-    const float sine    = std::sin(quarter);
-    const float cosine  = std::cos(quarter);
-    // The air is a slice of the square as long as the line reaches both sides, then only a corner.
-    if ((HalfWidth - upright) * cosine >= HalfWidth * sine) {
-        return upright * cosine;
-    }
-    const float air = (HalfWidth - upright) * Water::Width;
-    return HalfWidth * (cosine + sine) - std::sqrt(2.0F * sine * cosine * air);
 }
 
 }  // namespace aquarium

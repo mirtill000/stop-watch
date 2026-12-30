@@ -18,7 +18,8 @@
         "url": "https://github.com/m5stack/M5GFX.git",
         "path": "components/M5GFX",
         "ref": "0.2.28",
-        "patch": "patches/M5GFX-lvgl-font.patch"
+        "patch": "patches/M5GFX-lvgl-font.patch",
+        "margin_patch": "patches/M5GFX-margin.patch"
     },
     {
         "url": "https://github.com/bblanchon/ArduinoJson.git",

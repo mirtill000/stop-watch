@@ -5,6 +5,7 @@
  */
 #include "view.h"
 
+#include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/toast/toast.h>
@@ -16,9 +17,6 @@
 #include <hal/hal.h>
 
 namespace {
-
-constexpr int ScreenWidth  = 240;
-constexpr int ScreenHeight = 240;
 
 constexpr int SlotWidth       = 194;
 constexpr int SlotHeight      = 86;
@@ -85,7 +83,7 @@ std::uint32_t blendColor(std::uint32_t from, std::uint32_t to, float progress)
 void drawSurface(lgfx::LGFX_Sprite& canvas, int x, int y, int width, int height, int radius, int borderWidth,
                  std::uint32_t fill, std::uint32_t border)
 {
-    if (width <= 0 || height <= 0 || x >= ScreenWidth || y >= ScreenHeight || x + width <= 0 || y + height <= 0) {
+    if (width <= 0 || height <= 0 || !glass::shows(x, y, width, height)) {
         return;
     }
     radius      = std::clamp(radius, 0, std::min(width, height) / 2);
@@ -401,7 +399,7 @@ RecorderView::RenderState RecorderView::sampleRenderState()
 void RecorderView::draw(std::uint32_t currentTime)
 {
     auto& canvas = GetHAL().gfxCanvas();
-    canvas.setClipRect(0, 0, canvas.width(), canvas.height());
+    canvas.clearClipRect();
     canvas.clear(BackgroundColor);
 
     const auto& panel = _render_state.panelOffset;
@@ -504,7 +502,7 @@ void RecorderView::draw(std::uint32_t currentTime)
                 canvas.drawString(reminder.empty() ? "OK for a reminder" : ("Reminder at " + reminder).c_str(),
                                   x + width / 2, y + height - 27);
             }
-            canvas.setClipRect(0, 0, canvas.width(), canvas.height());
+            canvas.clearClipRect();
         }
     }
 
@@ -512,7 +510,8 @@ void RecorderView::draw(std::uint32_t currentTime)
     if (_render_state.pageMask == 255) {
         canvas.fillScreen(BackgroundColor);
     } else if (_render_state.pageMask > 0) {
-        canvas.fillRectAlpha(0, 0, ScreenWidth, ScreenHeight, _render_state.pageMask, BackgroundColor);
+        canvas.fillRectAlpha(glass::First, glass::First, glass::Size, glass::Size, _render_state.pageMask,
+                             BackgroundColor);
     }
     _render_requested = false;
     GetHAL().presentGfx();

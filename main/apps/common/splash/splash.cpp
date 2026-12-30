@@ -5,6 +5,7 @@
  */
 #include "splash.h"
 
+#include <apps/common/gfx/glass.h>
 #include <algorithm>
 #include <apps/common/night/night.h>
 #include <assets/assets.h>
@@ -17,18 +18,14 @@ namespace {
 constexpr int Middle = 120;
 // The same places as in the menu.
 constexpr int SelectorX      = 44;
-constexpr int SelectorY      = 34;
+constexpr int SelectorY      = 36;
 constexpr int SelectorSize   = 152;
 constexpr int SelectorRadius = 42;
 constexpr int TileX          = 56;
-constexpr int TileY          = 46;
+constexpr int TileY          = 48;
 constexpr int TileSize       = 128;
 constexpr int TileRadius     = 32;
-constexpr int PanelX         = -7;
-constexpr int PanelY         = 203;
-constexpr int PanelWidth     = 254;
-constexpr int PanelHeight    = 45;
-constexpr int PanelRadius    = 23;
+constexpr int PanelY         = 212;
 
 constexpr int WheelY            = TileY + TileSize / 2;
 constexpr std::uint32_t Halo    = 0xFFFDEA;
@@ -84,7 +81,7 @@ void drawScene(lgfx::LGFX_Sprite& canvas, float seconds, const char* status)
     canvas.fillSmoothRoundRect(SelectorX, SelectorY, SelectorSize, SelectorSize, SelectorRadius, palette.selector);
     canvas.fillSmoothRoundRect(TileX, TileY, TileSize, TileSize, TileRadius, palette.tile);
     drawWheel(canvas, angleAt(seconds));
-    canvas.fillSmoothRoundRect(PanelX, PanelY, PanelWidth, PanelHeight, PanelRadius, palette.panel);
+    canvas.fillRect(glass::First, PanelY, glass::Size, glass::Last + 1 - PanelY, palette.panel);
 
     const lgfx::LVGLFont font{&font_noto_sans_semibold_14};
     canvas.setTextSize(1);
@@ -92,7 +89,7 @@ void drawScene(lgfx::LGFX_Sprite& canvas, float seconds, const char* status)
     canvas.setBaseColor(palette.background);
     canvas.setTextColor(palette.status);
     canvas.setFont(&font);
-    canvas.drawString(status, Middle, 6);
+    canvas.drawString(status, Middle, -10);
 }
 
 }  // namespace
@@ -104,7 +101,7 @@ void draw(lgfx::LGFX_Sprite& canvas, float seconds, const std::string& version)
     canvas.setBaseColor(night::palette().panel);
     canvas.setTextColor(0xFFFFFFU);
     canvas.setFont(&font);
-    canvas.drawString("Capitano", Middle, PanelY + 11);
+    canvas.drawString("Capitano", Middle, PanelY + 14);
 }
 
 void drawProgress(lgfx::LGFX_Sprite& canvas, const char* text, int percent)
@@ -113,7 +110,7 @@ void drawProgress(lgfx::LGFX_Sprite& canvas, const char* text, int percent)
     constexpr int Size  = 10;
     drawScene(canvas, 10.0F, text);
     const int left = Middle - Width / 2;
-    const int top  = PanelY + 17;
+    const int top  = PanelY + 20;
     canvas.fillSmoothRoundRect(left, top, Width, Size, Size / 2, night::palette().selector);
     canvas.fillSmoothRoundRect(left, top, std::clamp(Width * percent / 100, Size, Width), Size, Size / 2, 0xFFFFFFU);
 }

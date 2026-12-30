@@ -5,6 +5,7 @@
  */
 #include "dashboard.h"
 
+#include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
 #include <algorithm>
 #include <array>
@@ -31,14 +32,17 @@ namespace {
 constexpr int ScreenSize = 240;
 
 // The clock is as wide as the two tiles.
-constexpr int Margin      = 16;
-constexpr int ClockY      = 34;
-constexpr int ClockHeight = 72;
-constexpr int TileY       = 118;
-constexpr int TileWidth   = 98;
-constexpr int TileHeight  = 72;
-constexpr int TileRadius  = 22;
-constexpr int TileStep    = TileWidth + 12;
+constexpr int Margin      = 2;
+constexpr int ClockY      = 18;
+constexpr int ClockHeight = 80;
+constexpr int TileY       = 112;
+constexpr int TileWidth   = 112;
+constexpr int TileHeight  = 84;
+constexpr int TileRadius  = 26;
+// What is in a tile was drawn for one of 98x72.
+constexpr int TileInset = 7;
+constexpr int TileDrop  = 5;
+constexpr int TileStep  = TileWidth + 12;
 
 constexpr int SelectorPadding = 6;
 
@@ -46,11 +50,11 @@ constexpr int SelectorPadding = 6;
 constexpr int IconSize = 50;
 
 // The same bar of the launcher.
-constexpr int PanelX      = -7;
-constexpr int PanelY      = 203;
-constexpr int PanelWidth  = 254;
-constexpr int PanelHeight = 45;
-constexpr int PanelRadius = 23;
+constexpr int PanelX      = glass::First;
+constexpr int PanelY      = 212;
+constexpr int PanelWidth  = glass::Size;
+constexpr int PanelHeight = glass::Last + 1 - PanelY;
+constexpr int PanelRadius = 1;
 
 constexpr std::uint32_t RefreshMs = 1000;
 // Only passing over the tile does not turn on Wi-Fi.
@@ -455,16 +459,16 @@ void DashboardView::draw()
     const int scroll = roundToInt(_scroll.directValue());
     for (Item item = 0; item < static_cast<Item>(_tiles.size()); ++item) {
         const int x = Margin + item * TileStep - scroll;
-        if (x > -TileWidth && x < ScreenSize) {
+        if (glass::shows(x, TileY, TileWidth, 1)) {
             drawTile(canvas, item, x, TileY + roundToInt(hidden * (item == _first ? 180.0F : 220.0F)));
         }
     }
 
     const int panel = PanelY + roundToInt(std::max(0.0F, hidden) * 40.0F);
-    canvas.fillSmoothRoundRect(PanelX, panel, PanelWidth, PanelHeight, PanelRadius, night::palette().panel);
+    canvas.fillRect(glass::First, panel, glass::Size, glass::Last + 1 - panel, night::palette().panel);
     canvas.setTextDatum(lgfx::textdatum_t::top_center);
     if (_hold_name.empty()) {
-        drawText(canvas, TitleFont, 0xFFFFFF, night::palette().panel, nameOf(_selected), ScreenSize / 2, panel + 11);
+        drawText(canvas, TitleFont, 0xFFFFFF, night::palette().panel, nameOf(_selected), ScreenSize / 2, panel + 14);
     } else {
         drawHold(canvas, panel);
     }
@@ -474,9 +478,9 @@ void DashboardView::draw()
     status.background = night::palette().background;
     status.foreground = night::palette().status;
     _status_bar.draw(canvas, status);
-    canvas.fillRect(60, 0, 120, 24, night::palette().background);
+    canvas.fillRect(56, -16, 128, 24, night::palette().background);
     if (_missed.empty()) {
-        drawText(canvas, SmallFont, night::palette().status, night::palette().background, _date, ScreenSize / 2, 6);
+        drawText(canvas, SmallFont, night::palette().status, night::palette().background, _date, ScreenSize / 2, -10);
     } else {
         drawMissed(canvas);
     }
@@ -485,9 +489,10 @@ void DashboardView::draw()
         const float grown     = std::clamp(_cover.directValue(), 0.0F, 1.0F);
         const auto start      = placeOf(_opening == Held ? Menu : _opening);
         const auto mix        = [grown](float from, float to) { return roundToInt(from + (to - from) * grown); };
-        constexpr auto Screen = static_cast<float>(ScreenSize);
+        constexpr auto Start  = static_cast<float>(glass::First);
+        constexpr auto Screen = static_cast<float>(glass::Size);
         if (grown > 0.01F) {
-            canvas.fillSmoothRoundRect(mix(start.x, 0.0F), mix(start.y, 0.0F), mix(start.width, Screen),
+            canvas.fillSmoothRoundRect(mix(start.x, Start), mix(start.y, Start), mix(start.width, Screen),
                                        mix(start.height, Screen), std::max(1, mix(start.radius, 0.0F)), _cover_color);
         }
     }
@@ -496,16 +501,16 @@ void DashboardView::draw()
 void DashboardView::drawHold(lgfx::LGFX_Sprite& canvas, int y) const
 {
     const auto& colors = night::palette();
-    const int filled   = std::clamp(roundToInt(_hold_progress * ScreenSize), 0, ScreenSize);
+    const int filled   = std::clamp(roundToInt(_hold_progress * glass::Size), 0, glass::Size);
     // Both parts have the shape of the bar, and the text has the color of its part behind.
     for (const auto& [left, width, color] :
-         {std::tuple{0, filled, colors.selector}, std::tuple{filled, ScreenSize - filled, colors.panel}}) {
+         {std::tuple{0, filled, colors.selector}, std::tuple{filled, glass::Size - filled, colors.panel}}) {
         if (width <= 0) {
             continue;
         }
-        canvas.setClipRect(left, 0, width, ScreenSize);
-        canvas.fillSmoothRoundRect(PanelX, y, PanelWidth, PanelHeight, PanelRadius, color);
-        drawText(canvas, TitleFont, 0xFFFFFF, color, _hold_name, ScreenSize / 2, y + 11);
+        canvas.setClipRect(glass::First + left, y, width, glass::Last + 1 - y);
+        canvas.fillRect(glass::First, y, glass::Size, glass::Last + 1 - y, color);
+        drawText(canvas, TitleFont, 0xFFFFFF, color, _hold_name, ScreenSize / 2, y + 14);
     }
     canvas.clearClipRect();
 }
@@ -519,9 +524,9 @@ void DashboardView::drawMissed(lgfx::LGFX_Sprite& canvas) const
     const bool fits         = canvas.textWidth(text.c_str()) <= Longest;
     const std::string shown = fits ? text : "Missed " + _missed;
     const int width         = canvas.textWidth(shown.c_str()) + 18;
-    canvas.fillSmoothRoundRect((ScreenSize - width) / 2, 3, width, Height, Height / 2, alarms::Theme.accent);
+    canvas.fillSmoothRoundRect((ScreenSize - width) / 2, -13, width, Height, Height / 2, alarms::Theme.accent);
     canvas.setTextDatum(lgfx::textdatum_t::top_center);
-    drawText(canvas, SmallFont, 0xFFFFFFU, alarms::Theme.accent, shown, ScreenSize / 2, 6);
+    drawText(canvas, SmallFont, 0xFFFFFFU, alarms::Theme.accent, shown, ScreenSize / 2, -10);
 }
 
 void DashboardView::drawClock(lgfx::LGFX_Sprite& canvas, int shift) const
@@ -551,17 +556,17 @@ void DashboardView::drawWeather(lgfx::LGFX_Sprite& canvas, int x, int y) const
                  caption(_place ? "Update" : "Set city"), center, y + 58);
         return;
     }
-    weather::drawSky(canvas, x + 27, y + 28, 40, night::palette().tile, _outlook.sky, _outlook.night);
+    weather::drawSky(canvas, x + TileInset + 27, y + 28, 40, night::palette().tile, _outlook.sky, _outlook.night);
     if (_outlook.kind == Kind::Now) {
-        drawText(canvas, TitleFont, night::palette().text, night::palette().tile, degrees(_outlook.temperature), x + 71,
-                 y + 28);
+        drawText(canvas, TitleFont, night::palette().text, night::palette().tile, degrees(_outlook.temperature),
+                 x + TileInset + 71, y + 28);
         drawText(canvas, SmallFont, night::palette().secondary, night::palette().tile,
                  caption(std::to_string(_outlook.maximum) + " / " + std::to_string(_outlook.minimum)), center, y + 58);
         return;
     }
     // An old forecast only tells the day.
-    drawText(canvas, TitleFont, night::palette().text, night::palette().tile, degrees(_outlook.maximum), x + 71,
-             y + 28);
+    drawText(canvas, TitleFont, night::palette().text, night::palette().tile, degrees(_outlook.maximum),
+             x + TileInset + 71, y + 28);
     drawText(canvas, SmallFont, night::palette().secondary, night::palette().tile,
              caption("Low " + degrees(_outlook.minimum)), center, y + 58);
 }
@@ -592,6 +597,7 @@ void DashboardView::drawTile(lgfx::LGFX_Sprite& canvas, Item item, int x, int y)
     const auto& tile = _tiles[static_cast<std::size_t>(item)];
     const int center = x + TileWidth / 2;
     canvas.fillSmoothRoundRect(x, y, TileWidth, TileHeight, TileRadius, night::palette().tile);
+    y += TileDrop;
     std::string text;
     switch (tile.shortcut.kind) {
         case Kind::Weather:

@@ -78,7 +78,7 @@ Polygon Polygon::grown(float border) const
     return result;
 }
 
-bool coverRow(const Polygon& polygon, int row, std::uint8_t* cover, int width)
+bool coverRow(const Polygon& polygon, int row, std::uint8_t* cover, int width, int first)
 {
     std::fill_n(cover, width, std::uint8_t{0});
     bool any = false;
@@ -90,7 +90,8 @@ bool coverRow(const Polygon& polygon, int row, std::uint8_t* cover, int width)
             const Point& from = polygon[index];
             const Point& to   = polygon[index + 1 == polygon.size() ? 0 : index + 1];
             if ((from.y <= y) != (to.y <= y)) {
-                crossings[count++] = from.x + (y - from.y) * (to.x - from.x) / (to.y - from.y);
+                crossings[count++] =
+                    from.x + (y - from.y) * (to.x - from.x) / (to.y - from.y) - static_cast<float>(first);
             }
         }
         std::sort(crossings.begin(), crossings.begin() + static_cast<std::ptrdiff_t>(count));

@@ -8,6 +8,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -156,9 +157,7 @@ std::string TeaGame::summary() const
 void TeaGame::drawPath(lgfx::LGFX_Sprite& canvas) const
 {
     // The points near the screen.
-    const auto visible = [this](std::size_t index) {
-        return std::abs(_rules.point(index).y - _view.y) < static_cast<float>(ScreenSize) * 0.75F;
-    };
+    const auto visible      = [this](std::size_t index) { return std::abs(_rules.point(index).y - _view.y) < 200.0F; };
     const std::size_t count = _rules.pointCount();
     std::size_t first       = 0;
     while (first + 1 < count && !visible(first)) {
@@ -202,12 +201,12 @@ void TeaGame::drawPath(lgfx::LGFX_Sprite& canvas) const
 
 void TeaGame::drawGarden(lgfx::LGFX_Sprite& canvas) const
 {
-    canvas.fillRect(0, TopHeight, ScreenSize, ScreenSize - TopHeight, Garden);
+    canvas.fillRect(glass::First, TopHeight, glass::Size, glass::Last + 1 - TopHeight, Garden);
     // Bushes and flowers in a loose grid.
     constexpr int Cell    = 44;
-    const auto left       = static_cast<int>(std::floor((_view.x - Middle) / Cell)) - 1;
-    const auto top        = static_cast<int>(std::floor((_view.y - ViewMiddle) / Cell)) - 1;
-    constexpr int Columns = ScreenSize / Cell + 3;
+    const auto left       = static_cast<int>(std::floor((_view.x - Middle + glass::First) / Cell)) - 1;
+    const auto top        = static_cast<int>(std::floor((_view.y - ViewMiddle + TopHeight) / Cell)) - 1;
+    constexpr int Columns = glass::Size / Cell + 3;
     for (int row = top; row < top + Columns; ++row) {
         for (int column = left; column < left + Columns; ++column) {
             const std::uint32_t kind = scatter(column, row);
@@ -231,7 +230,7 @@ void TeaGame::drawGuest(lgfx::LGFX_Sprite& canvas) const
     const Vector goal = _rules.point(_rules.pointCount() - 1);
     const int x       = Middle + static_cast<int>(std::lround(goal.x - _view.x));
     const int y       = ViewMiddle + static_cast<int>(std::lround(goal.y - _view.y));
-    if (y < -80 || y > ScreenSize + 80) {
+    if (y < glass::First || y > glass::Last + 90) {
         return;
     }
     const bool happy = _rules.phase() == Phase::Served;
@@ -260,7 +259,7 @@ void TeaGame::drawGuest(lgfx::LGFX_Sprite& canvas) const
 
 void TeaGame::drawTop(lgfx::LGFX_Sprite& canvas) const
 {
-    canvas.fillRect(0, 0, ScreenSize, TopHeight, Theme.background);
+    canvas.fillRect(glass::First, glass::First, glass::Size, TopHeight - glass::First, Theme.background);
     // The tea in the cup.
     constexpr int BarX     = 8;
     constexpr int BarWidth = 74;

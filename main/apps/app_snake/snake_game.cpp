@@ -7,6 +7,7 @@
 
 #include <M5GFX.h>
 #include <algorithm>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/audio/audio.h>
 #include <cmath>
 #include <cstddef>
@@ -15,9 +16,11 @@ namespace {
 
 constexpr int CellSize   = 16;
 constexpr int FieldX     = (240 - snake::Columns * CellSize) / 2;
-constexpr int FieldY     = 40;
+constexpr int FieldY     = 28;
 constexpr int FieldInset = 4;
-constexpr int BodyRadius = 6;
+// The board follows the glass: a cell belongs to it when it is all inside this.
+constexpr float BoardRadius = 163.0F;
+constexpr int BodyRadius    = 6;
 
 // Steps of 10 ms for each cell.
 constexpr int SlowestMove = 22;
@@ -44,6 +47,27 @@ Point centerOf(const snake::Cell& cell)
             static_cast<float>(FieldY + cell.y * CellSize) + CellSize / 2.0F};
 }
 
+bool inside(const snake::Cell& cell)
+{
+    if (cell.x < 0 || cell.x >= snake::Columns || cell.y < 0 || cell.y >= snake::Rows) {
+        return false;
+    }
+    const Point middle = centerOf(cell);
+    return std::hypot(std::abs(middle.x - glass::Middle) + CellSize / 2.0F,
+                      std::abs(middle.y - glass::Middle) + CellSize / 2.0F) <= BoardRadius;
+}
+
+int countCells()
+{
+    int count = 0;
+    for (int y = 0; y < snake::Rows; ++y) {
+        for (int x = 0; x < snake::Columns; ++x) {
+            count += inside({x, y}) ? 1 : 0;
+        }
+    }
+    return count;
+}
+
 Point between(const Point& from, const Point& to, float mix)
 {
     return {from.x + (to.x - from.x) * mix, from.y + (to.y - from.y) * mix};
@@ -60,7 +84,7 @@ namespace snake {
 
 void SnakeGame::start()
 {
-    _body      = {{5, 6}, {4, 6}, {3, 6}};
+    _body      = {{8, 7}, {7, 7}, {6, 7}};
     _last_tail = _body.back();
     _direction = 1;
     _turns.clear();
@@ -110,8 +134,7 @@ void SnakeGame::advance()
     const bool eats = head == _food;
     // The tail leaves its cell in the same move, unless the snake grows.
     const auto body_end = eats ? _body.end() : _body.end() - 1;
-    if (head.x < 0 || head.x >= Columns || head.y < 0 || head.y >= Rows ||
-        std::find(_body.begin(), body_end, head) != body_end) {
+    if (!inside(head) || std::find(_body.begin(), body_end, head) != body_end) {
         audio::play_tone(180, 0.18F);
         _crashed = true;
         // Stay where the last move ended.
@@ -127,7 +150,7 @@ void SnakeGame::advance()
     }
     ++_eaten;
     audio::play_tone(660 + std::min(_eaten, 20) * 20, 0.05F);
-    if (_body.size() == static_cast<std::size_t>(Columns * Rows)) {
+    if (_body.size() == static_cast<std::size_t>(countCells())) {
         _over = true;
         return;
     }
@@ -141,11 +164,11 @@ bool SnakeGame::occupied(const Cell& cell) const
 
 void SnakeGame::placeFood()
 {
-    const auto free     = static_cast<std::uint32_t>(Columns * Rows) - static_cast<std::uint32_t>(_body.size());
+    const auto free     = static_cast<std::uint32_t>(countCells()) - static_cast<std::uint32_t>(_body.size());
     std::uint32_t index = game::random(free);
     for (int y = 0; y < Rows; ++y) {
         for (int x = 0; x < Columns; ++x) {
-            if (!occupied({x, y}) && index-- == 0) {
+            if (inside({x, y}) && !occupied({x, y}) && index-- == 0) {
                 _food = {x, y};
                 return;
             }
@@ -155,8 +178,18 @@ void SnakeGame::placeFood()
 
 void SnakeGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
 {
-    canvas.fillSmoothRoundRect(FieldX - FieldInset, FieldY - FieldInset, Columns * CellSize + FieldInset * 2,
-                               Rows * CellSize + FieldInset * 2, 12, Theme.surface);
+    for (int y = 0; y < Rows; ++y) {
+        int first = 0;
+        while (first < Columns / 2 && !inside({first, y})) {
+            ++first;
+        }
+        if (inside({first, y})) {
+            // The same on both sides.
+            canvas.fillSmoothRoundRect(FieldX + first * CellSize - FieldInset, FieldY + y * CellSize - FieldInset,
+                                       (Columns - first * 2) * CellSize + FieldInset * 2, CellSize + FieldInset * 2, 8,
+                                       Theme.surface);
+        }
+    }
 
     const Point food = centerOf(_food);
     canvas.fillSmoothCircle(rounded(food.x), rounded(food.y) + 1, 6, FoodColor);

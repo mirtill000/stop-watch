@@ -8,6 +8,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -21,16 +22,18 @@ using motion_game::write;
 
 namespace {
 
-constexpr int ScreenSize    = 240;
-constexpr int Middle        = ScreenSize / 2;
-constexpr int BorderRadius  = 118;
-constexpr int SeaEdge       = 114;
+constexpr int ScreenSize   = 240;
+constexpr int Middle       = ScreenSize / 2;
+constexpr int BorderRadius = 171;
+constexpr int SeaEdge      = 164;
+// From the sea of the rules to the glass.
+constexpr float Zoom        = 1.44F;
 constexpr float Radians     = 3.14159265F / 180.0F;
 constexpr float LastSeconds = 10.0F;
 constexpr float DangerFrom  = 60.0F;
 // The land is a straight coast behind the lighthouse.
-constexpr float SandFrom  = 50.0F;
-constexpr float GrassFrom = 60.0F;
+constexpr float SandFrom  = 72.0F;
+constexpr float GrassFrom = 86.0F;
 
 constexpr std::uint32_t Sea       = 0x8A97D8;
 constexpr std::uint32_t Wave      = 0xA3AEE4;
@@ -112,17 +115,17 @@ void drawLand(lgfx::LGFX_Sprite& canvas, float degrees, float from, std::uint32_
 
 void drawTower(lgfx::LGFX_Sprite& canvas, int x, int y)
 {
-    canvas.fillSmoothCircle(x, y, 17, Coral);
-    canvas.fillSmoothCircle(x, y, 13, White);
-    canvas.fillSmoothCircle(x, y, 9, Coral);
-    canvas.fillSmoothCircle(x, y, 6, Gold);
+    canvas.fillSmoothCircle(x, y, 23, Coral);
+    canvas.fillSmoothCircle(x, y, 18, White);
+    canvas.fillSmoothCircle(x, y, 13, Coral);
+    canvas.fillSmoothCircle(x, y, 8, Gold);
 }
 
 // Seen from above, with the bow towards some degrees.
 void drawHull(lgfx::LGFX_Sprite& canvas, const Point& place, float heading, bool steamer, bool awake)
 {
-    const float size        = steamer ? 15.0F : 13.0F;
-    const float width       = steamer ? 8.5F : 7.0F;
+    const float size        = steamer ? 18.0F : 16.0F;
+    const float width       = steamer ? 10.0F : 8.5F;
     const Point bow         = around(heading, size, place.x, place.y);
     const Point stern       = around(heading + 180.0F, size * 0.6F, place.x, place.y);
     const std::uint32_t top = awake ? White : Wave;
@@ -142,7 +145,7 @@ void drawHull(lgfx::LGFX_Sprite& canvas, const Point& place, float heading, bool
 
 namespace lighthouse {
 
-LighthouseGame::LighthouseGame() : _sea(motion_game::createSprite(ScreenSize, ScreenSize))
+LighthouseGame::LighthouseGame() : _sea(motion_game::createSprite(ScreenSize, ScreenSize, -glass::First))
 {
     if (_sea != nullptr) {
         drawSea(*_sea);
@@ -184,8 +187,8 @@ void LighthouseGame::showEvents(std::uint8_t events)
         return;
     }
     const Boat& boat = _rules.lastBoat();
-    const float x    = std::sin(boat.angle * Radians) * boat.distance;
-    const float y    = -std::cos(boat.angle * Radians) * boat.distance;
+    const float x    = std::sin(boat.angle * Radians) * boat.distance * Zoom;
+    const float y    = -std::cos(boat.angle * Radians) * boat.distance * Zoom;
     if ((events & SteamerAppears) != 0) {
         audio::play_effect({EffectShape::Triangle, 175.0F, 165.0F, 0.45F, 0.25F, 0.0F});
         audio::play_effect({EffectShape::Triangle, 220.0F, 208.0F, 0.45F, 0.2F, 0.0F});
@@ -222,7 +225,7 @@ void LighthouseGame::drawBoat(lgfx::LGFX_Sprite& canvas, const Boat& boat) const
         return;
     }
     const float direction = boat.angle - _angle;
-    const Point place     = around(direction, std::min(boat.distance, SeaRadius - 10.0F), Middle, Middle);
+    const Point place     = around(direction, std::min(boat.distance, SeaRadius - 8.0F) * Zoom, Middle, Middle);
     if (boat.state == BoatState::Sinking) {
         const float left = 1.0F - boat.seconds / Rules::SinkSeconds;
         canvas.fillSmoothCircle(place.x, place.y, 1 + static_cast<int>(8.0F * left), Danger);
@@ -234,7 +237,7 @@ void LighthouseGame::drawBoat(lgfx::LGFX_Sprite& canvas, const Boat& boat) const
         drawHull(canvas, place, direction + 180.0F * (1.0F - turned), boat.steamer, true);
         return;
     }
-    const float ring = boat.steamer ? 20.0F : 18.0F;
+    const float ring = boat.steamer ? 24.0F : 22.0F;
     if (boat.light > 0.0F) {
         canvas.fillArc(place.x, place.y, static_cast<int>(ring), static_cast<int>(ring) - 3, -90.0F,
                        -90.0F + 359.0F * boat.light, Gold);
@@ -252,7 +255,7 @@ void LighthouseGame::draw(lgfx::LGFX_Sprite& canvas)
         drawSea(canvas);
     }
     const auto place = [this](const Place& item, float move = 0.0F) {
-        return around(item.angle - _angle, item.distance + move, Middle, Middle);
+        return around(item.angle - _angle, item.distance * Zoom + move, Middle, Middle);
     };
     for (const auto& wave : Waves) {
         const Point middle = place(wave, 3.0F * std::sin(_time * 1.3F + wave.angle));
@@ -260,18 +263,18 @@ void LighthouseGame::draw(lgfx::LGFX_Sprite& canvas)
         const Point right  = around(wave.angle - _angle + 90.0F, static_cast<float>(wave.size), middle.x, middle.y);
         canvas.drawWideLine(left.x, left.y, right.x, right.y, 1.5F, Wave);
     }
-    drawLight(canvas, Middle, Middle, 0.0F, _beam_degrees, _beam_reach, LightSoft);
-    drawLight(canvas, Middle, Middle, 0.0F, _beam_degrees * 0.72F, _beam_reach, Light);
+    drawLight(canvas, Middle, Middle, 0.0F, _beam_degrees, _beam_reach * Zoom, LightSoft);
+    drawLight(canvas, Middle, Middle, 0.0F, _beam_degrees * 0.72F, _beam_reach * Zoom, Light);
     drawLand(canvas, 180.0F - _angle, SandFrom, Sand);
     drawLand(canvas, 180.0F - _angle, GrassFrom, Grass);
     for (const auto& tree : Trees) {
         const Point middle = place(tree);
-        canvas.fillSmoothCircle(middle.x, middle.y, tree.size, Tree);
+        canvas.fillSmoothCircle(middle.x, middle.y, tree.size + 4, Tree);
     }
     for (const auto& rock : Rocks) {
         const Point middle = place(rock);
-        canvas.fillSmoothCircle(middle.x, middle.y, rock.size, Rock);
-        canvas.fillSmoothCircle(middle.x - 1, middle.y - 1, rock.size - 3, RockTop);
+        canvas.fillSmoothCircle(middle.x, middle.y, rock.size + 2, Rock);
+        canvas.fillSmoothCircle(middle.x - 1, middle.y - 1, rock.size - 2, RockTop);
     }
     for (const auto& boat : _rules.boats()) {
         drawBoat(canvas, boat);
@@ -288,14 +291,17 @@ void LighthouseGame::draw(lgfx::LGFX_Sprite& canvas)
         }
     }
 
+    // Always at the same place, on what turns below.
+    canvas.fillSmoothRoundRect(3, 1, 48, 24, 12, Theme.background);
+    canvas.fillSmoothRoundRect(195, 1, 42, 24, 12, Theme.background);
+    canvas.fillSmoothRoundRect(Middle - 28, 240, 56, 24, 12, Theme.background);
     for (int index = 0; index < Lives; ++index) {
-        canvas.fillSmoothCircle(12 + index * 14, 13, 5, index < _rules.lives() ? Coral : LostLife);
+        canvas.fillSmoothCircle(13 + index * 14, 13, 5, index < _rules.lives() ? Coral : LostLife);
     }
     const float left = _rules.secondsLeft();
-    write(canvas, std::to_string(static_cast<int>(std::ceil(left))).c_str(), ScreenSize - 7, 14, SmallFont,
-          left <= LastSeconds ? Danger : Theme.text, Theme.background, lgfx::textdatum_t::middle_right);
-    write(canvas, std::to_string(_rules.score()).c_str(), 7, ScreenSize - 14, SmallFont, Theme.text, Theme.background,
-          lgfx::textdatum_t::middle_left);
+    write(canvas, std::to_string(static_cast<int>(std::ceil(left))).c_str(), 216, 13, SmallFont,
+          left <= LastSeconds ? Danger : Theme.text, Theme.background);
+    write(canvas, std::to_string(_rules.score()).c_str(), Middle, 252, SmallFont, Theme.text, Theme.background);
 }
 
 void LighthouseGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)

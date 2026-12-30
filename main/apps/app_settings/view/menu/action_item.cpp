@@ -127,7 +127,7 @@ void ActionItem::draw(lgfx::LGFX_Sprite& canvas, const ItemVisualState& state) c
             canvas.drawString(_resolved_label.lines[0].c_str(), center_x, text_y);
             canvas.drawString(_resolved_label.lines[1].c_str(), center_x, text_y + line_height + LineGap);
         }
-        canvas.setClipRect(0, 0, canvas.width(), canvas.height());
+        canvas.clearClipRect();
     }
 }
 

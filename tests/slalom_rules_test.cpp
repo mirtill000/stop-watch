@@ -55,7 +55,7 @@ Run play(std::uint32_t seed, float delay, float error, float rush)
         run.seconds += Step;
         CHECK(std::abs(skier.x) <= HalfSlope && skier.speed >= 0.0F && skier.speed < 300.0F);
         for (const auto& tree : rules.trees()) {
-            CHECK(std::isfinite(tree.x) && std::abs(tree.x) < 130.0F);
+            CHECK(std::isfinite(tree.x) && std::abs(tree.x) < HalfSlope + 12.0F);
         }
     }
     CHECK(rules.over());

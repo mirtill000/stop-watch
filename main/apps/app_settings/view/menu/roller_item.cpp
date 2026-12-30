@@ -196,7 +196,7 @@ void RollerItem::draw(lgfx::LGFX_Sprite& canvas, const ItemVisualState& state) c
         canvas.drawString(_options[static_cast<std::size_t>(normalizeIndex(logical_index))].data(), center_x, row_y);
     }
 
-    canvas.setClipRect(0, 0, canvas.width(), canvas.height());
+    canvas.clearClipRect();
 
     const int fade_height = std::min(WheelFadeHeight, std::max(0, (wheel_bottom - wheel_top) / 2));
     const int fade_x      = selection_x;

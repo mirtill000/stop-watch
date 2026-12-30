@@ -8,6 +8,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/glass.h>
 #include <cmath>
 #include <cstdio>
 #include <assets/assets.h>
@@ -79,31 +80,31 @@ const float BackWaveStepCosine  = std::cos(1.0F / BackWaveLength);
 
 float waterLevelFor(int value)
 {
-    return static_cast<float>(ScreenHeight) * (1.0F - value / 100.0F);
+    return static_cast<float>(glass::Last + 1) - static_cast<float>(glass::Size * value) / 100.0F;
 }
 
 void drawWave(lgfx::LGFX_Sprite& canvas, float waterLevel, float phase, float amplitude, float wavelength,
               float stepSine, float stepCosine, float verticalOffset, float surfaceTilt, std::uint32_t color)
 {
-    float wave_sine                 = std::sin(phase / wavelength);
-    float wave_cosine               = std::cos(phase / wavelength);
+    float wave_sine                 = std::sin((phase + glass::First) / wavelength);
+    float wave_cosine               = std::cos((phase + glass::First) / wavelength);
     constexpr float ScreenHalfWidth = static_cast<float>(ScreenWidth - 1) * 0.5F;
 
-    for (int x = 0; x < ScreenWidth; ++x) {
+    for (int x = glass::First; x <= glass::Last; ++x) {
         const float horizontal_position = (static_cast<float>(x) - ScreenHalfWidth) / ScreenHalfWidth;
         const float top     = waterLevel + wave_sine * amplitude + verticalOffset + surfaceTilt * horizontal_position;
         const int solid_top = static_cast<int>(std::ceil(top));
         const int edge_y    = solid_top - 1;
         const float edge_coverage = static_cast<float>(solid_top) - top;
-        if (edge_y >= 0 && edge_y < ScreenHeight && edge_coverage > 0.0F) {
+        if (edge_y >= glass::First && edge_y <= glass::Last && edge_coverage > 0.0F) {
             const auto edge_alpha =
                 static_cast<std::uint8_t>(std::lround(std::clamp(edge_coverage, 0.0F, 1.0F) * 255.0F));
             canvas.fillRectAlpha(x, edge_y, 1, 1, edge_alpha, color);
         }
 
-        const int clipped_solid_top = std::clamp(solid_top, 0, ScreenHeight);
-        if (clipped_solid_top < ScreenHeight) {
-            canvas.drawFastVLine(x, clipped_solid_top, ScreenHeight - clipped_solid_top, color);
+        const int clipped_solid_top = std::clamp(solid_top, glass::First, glass::Last + 1);
+        if (clipped_solid_top <= glass::Last) {
+            canvas.drawFastVLine(x, clipped_solid_top, glass::Last + 1 - clipped_solid_top, color);
         }
 
         const float next_sine = wave_sine * stepCosine + wave_cosine * stepSine;
@@ -215,7 +216,7 @@ void AboutPage::init()
     _charges                                       = {};
     _bursts                                        = {};
     configureWaterSpring(_water_level);
-    _water_level.teleport(static_cast<float>(ScreenHeight) + BackWaveAmplitude);
+    _water_level.teleport(static_cast<float>(glass::Last + 1) + BackWaveAmplitude);
     _water_level = waterLevelFor(_value);
 
     configureWaveSpeedEasing(_wave_energy, WaveBoostRiseDuration);
@@ -346,7 +347,7 @@ void AboutPage::startGame()
     _wave_boost_requested = _wave_boost_active = _wave_boost_settling = false;
     for (std::size_t i = 0; i < _submarines.size(); ++i) {
         const float direction = (_random() & 1U) ? 1.0F : -1.0F;
-        _submarines[i]        = {direction > 0 ? -28.0F - i * 55 : 268.0F + i * 55, 128.0F + i * 38,
+        _submarines[i]        = {direction > 0 ? -78.0F - i * 55 : 318.0F + i * 55, 128.0F + i * 38,
                           direction * (25.0F + i * 12), 0, static_cast<unsigned>((i + 1) * 10)};
     }
     _render_requested = true;
@@ -400,8 +401,8 @@ void AboutPage::updateGame(float dt)
     const int direction =
         _movement_armed ? static_cast<int>(GetHAL().btnC.isPressed()) - static_cast<int>(GetHAL().btnB.isPressed()) : 0;
     _boat_speed += (direction * 96.0F - _boat_speed) * (1.0F - std::exp(-dt / 0.10F));
-    _boat_x = std::clamp(_boat_x + _boat_speed * dt, 18.0F, 222.0F);
-    if ((_boat_x == 18 && _boat_speed < 0) || (_boat_x == 222 && _boat_speed > 0)) _boat_speed = 0;
+    _boat_x = std::clamp(_boat_x + _boat_speed * dt, -18.0F, 258.0F);
+    if ((_boat_x == -18 && _boat_speed < 0) || (_boat_x == 258 && _boat_speed > 0)) _boat_speed = 0;
     for (auto& burst : _bursts) {
         if (burst.age >= 1.0F) continue;
         burst.age = std::min(burst.age + dt, 1.0F);
@@ -416,8 +417,8 @@ void AboutPage::updateGame(float dt)
             continue;
         }
         sub.x += sub.speed * dt;
-        if ((sub.speed > 0 && sub.x > 260) || (sub.speed < 0 && sub.x < -20)) {
-            sub.x       = sub.speed > 0 ? -25 : 265;
+        if ((sub.speed > 0 && sub.x > 310) || (sub.speed < 0 && sub.x < -70)) {
+            sub.x       = sub.speed > 0 ? -75 : 315;
             sub.respawn = 0.25F + (_random() % 60) / 100.0F;
         }
     }
@@ -440,11 +441,11 @@ void AboutPage::updateGame(float dt)
                 burst.particles[i] = {charge.x, sub.y, std::cos(angle) * speed, std::sin(angle) * speed - 4.0F};
             }
             sub.respawn = 0.8F;
-            sub.x       = sub.speed > 0 ? -25 : 265;
+            sub.x       = sub.speed > 0 ? -75 : 315;
             audio::play_ui_sfx(audio::UiSfx::Confirm);
             break;
         }
-        if (charge.y > ScreenHeight + 5) charge.active = false;
+        if (charge.y > glass::Last + 5) charge.active = false;
     }
 }
 
@@ -530,7 +531,8 @@ void AboutPage::draw(float waterLevel, float waveEnergy, float surfaceTilt)
         canvas.drawString("a problem. We're collecting", 24, 100 + text_offset);
         canvas.drawString("some error info...", 24, 118 + text_offset);
         char progress[24];
-        const int complete = static_cast<int>(std::lround(std::clamp(100.0F - waterLevel / 2.4F, 0.0F, 100.0F)));
+        const int complete = static_cast<int>(std::lround(
+            std::clamp((static_cast<float>(glass::Last + 1) - waterLevel) * 100.0F / glass::Size, 0.0F, 100.0F)));
         std::snprintf(progress, sizeof(progress), "%d%% Complete", complete);
         canvas.drawString(progress, 24, 148 + text_offset);
         canvas.drawString("Stop code:", 24, 178 + text_offset);

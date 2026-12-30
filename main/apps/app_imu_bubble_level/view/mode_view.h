@@ -12,6 +12,7 @@
 namespace view {
 
 inline constexpr int LevelScreenSize                = 240;
+inline constexpr float LevelTransitionTravel        = 300.0F;
 inline constexpr float ModeTransitionVisualDuration = 0.42F;
 inline constexpr float ModeTransitionBounce         = 0.16F;
 

@@ -5,6 +5,7 @@
  */
 #include "flight_view.h"
 
+#include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
 #include <algorithm>
 #include <array>
@@ -12,8 +13,7 @@
 
 namespace {
 
-constexpr int ScreenSize = 240;
-constexpr int HazeRows   = 7;
+constexpr int HazeRows = 7;
 // Smaller things are dots, larger ones would cover the screen.
 constexpr float SmallestTree = 2.0F;
 constexpr float LargestSize  = 400.0F;
@@ -27,8 +27,7 @@ int rounded(float value)
 
 bool onScreen(const flight::ScreenPoint& point, float margin)
 {
-    const float size = static_cast<float>(ScreenSize);
-    return point.x > -margin && point.y > -margin && point.x < size + margin && point.y < size + margin;
+    return glass::showsAround(point.x, point.y, margin);
 }
 
 }  // namespace
@@ -39,7 +38,7 @@ void drawLandscape(lgfx::LGFX_Sprite& canvas, const Camera& camera, const Colors
 {
     canvas.fillScreen(colors.sky);
     const auto fill = [&canvas, &camera](int offset, std::uint32_t color) {
-        for (int row = 0; row < ScreenSize; ++row) {
+        for (int row = glass::First; row <= glass::Last; ++row) {
             int first = 0;
             int last  = 0;
             camera.groundInRow(row + offset, first, last);

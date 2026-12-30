@@ -1,7 +1,8 @@
 # Capitano on the M5Stack StopWatch
 
 Port of Capitano 0.37.0, made for the Chain Captain (C160), to the [StopWatch](https://docs.m5stack.com/en/core/StopWatch)
-(C152). Status: **compiled and seen in the simulator, never run on a device**.
+(C152). Status: **the first version starts on a device** (two photos of the user: Aquarium and Tiny Planet). Since 0.38.0 the apps draw
+on the whole glass: **compiled and seen in the simulator**, its speed on the device is not known.
 
 The pins and the commands of the chips come from the official sources, never from guesses: M5StopWatch-UserDemo,
 M5StopWatch-PowerDemo, M5GFX, M5Unified, and the libraries M5IOE1 and M5PM1.
@@ -10,7 +11,7 @@ M5StopWatch-PowerDemo, M5GFX, M5Unified, and the libraries M5IOE1 and M5PM1.
 
 | | Chain Captain | StopWatch | In Capitano |
 |---|---|---|---|
-| Display | 240x240, square | 466x466 AMOLED, round | the apps still draw 240x240: see below |
+| Display | 240x240, square | 466x466 AMOLED, round | the apps draw on the whole glass: see below |
 | OK | button | none | the middle of the touch screen |
 | PREV, NEXT | buttons | yellow (G2) and blue (G1) buttons | also the left and right part of the touch screen |
 | Home | red button | power button | one press; two presses turn off |
@@ -23,14 +24,21 @@ Clock, motion sensor, codec, power chip, 16 MB of flash and 8 MB of PSRAM are of
 
 ## Round display
 
-`main/hal/round_screen.cpp`, without hardware, tested in `tests/round_screen_test.cpp`:
+The first version enlarged the 240x240 square of the Captain and filled the rest with the colors of its edges: the square was still
+visible. Since 0.38.0 there is no square:
 
-- The canvas of 240x240 is enlarged to 330x330, the largest square inside the circle: no app loses a corner.
-- The colors of its edges go on up to the glass. Small shapes that only touch the edge are left out.
-- The bands around it are sent only when their colors change.
-- The menu also draws what is at its sides (`Hal::gfxSideCanvas()` and `Hal::presentWideGfx()`), so that the cards reach the
-  glass. Any other app can do the same.
-- Text is larger than on the Captain, but it has the detail of 240x240.
+- The canvas is still 240x240 for whoever places texts and buttons, but it has a **margin of 50 pixels** on each side, that can be
+  drawn too: coordinates go from -50 to 289. The glass is the circle of radius 169 around (120, 120): `common/gfx/glass.h`.
+- What must be read stays between 0 and 239; backgrounds, landscapes, moving things and rows of the lists reach the glass.
+- M5GFX does not have margins: `patches/M5GFX-margin.patch`, applied by `fetch_repos.py`. Code that writes in the buffer by itself
+  must use `gfx::CanvasPixels` (`common/gfx/canvas_pixels.h`), never `y * canvas.width()`.
+- `main/hal/round_screen.cpp`, without hardware, tested in `tests/round_screen_test.cpp`, enlarges the 340x340 pixels to the 466 of the
+  panel. `hal_display.cpp` does it in strips, on two cores, while the one before is being sent.
+- The canvas is in PSRAM, with a data cache of 64 KB.
+
+Some games changed with it, because the field is larger: Meteor Field, Ski Slalom, Gyro Pong, Snake (a round board of 16-pixel cells),
+Bricks (the ball bounces on the edge of the glass) and Sand Art (a round tray). Their old records are kept, but were made on a smaller
+field. Marble Maze and 2048 stay square, slightly larger.
 
 ## Touch
 
@@ -63,11 +71,13 @@ python3 tools/backup_flash.py --port PORT
 python3 ./fetch_repos.py && pio run -t upload
 ```
 
+From the first version to 0.38.0, delete `.pio` and `sdkconfig.capitano` before: the settings of the cache have changed.
+
 If the port does not appear, hold the power button with the USB cable connected until the green light blinks, then release it, as in the guide of M5Stack.
 
 ## To try on the device
 
-Nothing below is known yet. In this order, because each needs the ones before:
+Only the picture of row 1 is known, from the photos. In this order, because each needs the ones before:
 
 | # | Test | If it fails |
 |---|---|---|
@@ -81,7 +91,7 @@ Nothing below is known yet. In this order, because each needs the ones before:
 | 8 | The clock is right after turning off and on | `ldoSetPowerHold()` |
 | 9 | An alarm turns the device on from off | limits in `docs/alarm.md` |
 | 10 | Charging is shown with the cable | `ChargeStatusPin` in `hal_power.cpp` |
-| 11 | fps of a motion game, in Settings, Check-up | the picture is 3.8 times larger than on the Captain |
+| 11 | fps of a motion game, in Settings, Check-up | `stripTask` and `StripBuffers` in `hal_display.cpp`; the picture is 3.8 times larger than on the Captain |
 | 12 | Free memory in Check-up after BLE Scan and Wi-Fi Scan | `docs/size.md` |
 | 13 | A night in standby: Settings, Battery, last standby | `hal_rest.cpp` |
 | 14 | With a Unit IR: copy and send a signal | `hal_ir.cpp` |

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "rps_screensaver.h"
+#include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
 #include <algorithm>
 #include <assets/assets.h>
@@ -11,25 +12,32 @@
 
 namespace {
 constexpr int Size                    = 18;
-constexpr float Speed                 = 36.0F;
+constexpr float Speed                 = 48.0F;
 constexpr std::uint32_t FrameInterval = 30;
-void bounce(float& position, float& velocity, int limit)
+// Units bounce on the edge of the round glass.
+constexpr float Limit = glass::Radius - Size * 0.68F;
+constexpr float Start = glass::Middle - Size * 0.5F;
+void bounce(float& x, float& y, float& vx, float& vy)
 {
-    if (position < 0) {
-        position = 0;
-        velocity = std::abs(velocity);
-    } else if (position > limit) {
-        position = limit;
-        velocity = -std::abs(velocity);
+    const float dx = x - Start, dy = y - Start;
+    const float distance = std::hypot(dx, dy);
+    if (distance <= Limit) {
+        return;
+    }
+    const float nx = dx / distance, ny = dy / distance;
+    x                 = Start + nx * Limit;
+    y                 = Start + ny * Limit;
+    const float speed = vx * nx + vy * ny;
+    if (speed > 0) {
+        vx -= 2 * speed * nx;
+        vy -= 2 * speed * ny;
     }
 }
 }  // namespace
 
 namespace screensaver {
-void RpsScreensaver::init(int width, int height, std::uint32_t now)
+void RpsScreensaver::init(int, int, std::uint32_t now)
 {
-    _max_x      = std::max(0, width - Size);
-    _max_y      = std::max(0, height - Size);
     _last_frame = now;
     startRound();
 }
@@ -42,9 +50,9 @@ void RpsScreensaver::startRound()
     _last_save_used            = {};
     std::array<Kind, 3> groups = {Kind::Rock, Kind::Scissors, Kind::Paper};
     for (int i = 2; i > 0; --i) std::swap(groups[i], groups[random.getInt(0, i)]);
-    constexpr float centers[3][2] = {{0.22F, 0.22F}, {0.78F, 0.22F}, {0.50F, 0.78F}};
-    const float center_x          = (_max_x + Size) * 0.5F;
-    const float center_y          = (_max_y + Size) * 0.5F;
+    constexpr float centers[3][2] = {{-82.0F, -60.0F}, {82.0F, -60.0F}, {0.0F, 100.0F}};
+    const float center_x          = Start;
+    const float center_y          = Start;
     const float turn              = random.getInt(0, 1) ? 1.0F : -1.0F;
     for (std::size_t i = 0; i < _units.size(); ++i) {
         auto& unit       = _units[i];
@@ -52,10 +60,8 @@ void RpsScreensaver::startRound()
         const auto slot  = i % 4;
         // Four matching icons form a loose 2x2 cluster. Jitter remains
         // smaller than the gap so no battle starts from an initial overlap.
-        unit.x =
-            (_max_x + Size) * centers[group][0] - Size / 2 + (slot % 2 ? 12.0F : -12.0F) + random.getFloat(-2.0F, 2.0F);
-        unit.y =
-            (_max_y + Size) * centers[group][1] - Size / 2 + (slot / 2 ? 12.0F : -12.0F) + random.getFloat(-2.0F, 2.0F);
+        unit.x = Start + centers[group][0] + (slot % 2 ? 12.0F : -12.0F) + random.getFloat(-2.0F, 2.0F);
+        unit.y = Start + centers[group][1] + (slot / 2 ? 12.0F : -12.0F) + random.getFloat(-2.0F, 2.0F);
         // Launch every unit into a shared tangential orbit around the screen
         // centre so the three kinds sweep into a balanced spiral chase. A
         // little jitter keeps the vortex from moving in perfect lockstep.
@@ -138,14 +144,12 @@ bool RpsScreensaver::update(std::uint32_t now)
         for (auto& unit : _units) {
             unit.x += unit.vx * seconds;
             unit.y += unit.vy * seconds;
-            bounce(unit.x, unit.vx, _max_x);
-            bounce(unit.y, unit.vy, _max_y);
+            bounce(unit.x, unit.y, unit.vx, unit.vy);
         }
         for (std::size_t i = 0; i < _units.size(); ++i)
             for (std::size_t j = i + 1; j < _units.size(); ++j) collide(i, j);
         for (auto& unit : _units) {
-            bounce(unit.x, unit.vx, _max_x);
-            bounce(unit.y, unit.vy, _max_y);
+            bounce(unit.x, unit.y, unit.vx, unit.vy);
         }
     }
     _won = std::all_of(_units.begin(), _units.end(), [&](const Unit& unit) { return unit.kind == _units[0].kind; });

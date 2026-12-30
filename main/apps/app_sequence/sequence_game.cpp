@@ -20,10 +20,10 @@ constexpr int Gap         = 12;
 constexpr int PressedFor  = 20;
 constexpr int WrongFor    = 90;
 
-constexpr int PadY      = 74;
-constexpr int PadWidth  = 66;
-constexpr int PadHeight = 104;
-constexpr int PadGap    = 9;
+constexpr int PadY      = 48;
+constexpr int PadWidth  = 84;
+constexpr int PadHeight = 144;
+constexpr int PadGap    = 8;
 constexpr int PadX      = (240 - sequence::Pads * PadWidth - (sequence::Pads - 1) * PadGap) / 2;
 
 constexpr std::uint32_t DimColors[sequence::Pads] = {0xF6CDC6, 0xF9E5B5, 0xC5E3EF};
@@ -141,7 +141,7 @@ void SequenceGame::draw(lgfx::LGFX_Sprite& canvas, float)
     canvas.setBaseColor(Theme.background);
     canvas.setTextColor(Theme.text);
     const char* text = _phase == Phase::Show ? "Watch" : (_phase == Phase::Repeat ? "Your turn" : "It was this");
-    canvas.drawString(text, 120, 208);
+    canvas.drawString(text, 120, 226);
 }
 
 }  // namespace sequence

@@ -108,8 +108,8 @@ void ReflexGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
     const bool go             = _phase == Phase::Go;
     const std::uint32_t color = go ? GoColor : Theme.background;
     canvas.fillScreen(color);
-    canvas.fillSmoothCircle(120, 104, 64, go ? 0x7CC578 : Theme.accent);
-    canvas.fillSmoothCircle(120, 104, 54, Theme.surface);
+    canvas.fillSmoothCircle(120, 108, 82, go ? 0x7CC578 : Theme.accent);
+    canvas.fillSmoothCircle(120, 108, 70, Theme.surface);
 
     std::string text = go ? "Now!" : "Wait";
     if (_phase == Phase::Result) {
@@ -121,7 +121,7 @@ void ReflexGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
     canvas.setBaseColor(Theme.surface);
     canvas.setTextColor(go ? GoTextColor : Theme.text);
     canvas.setFont(&LargeFont);
-    canvas.drawString(text.c_str(), 120, 102);
+    canvas.drawString(text.c_str(), 120, 106);
 
     canvas.setBaseColor(color);
     canvas.setTextColor(go ? GoTextColor : Theme.secondary);
@@ -132,10 +132,10 @@ void ReflexGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
     } else if (_phase == Phase::TooSoon) {
         hint = "Too soon";
     }
-    canvas.drawString(hint, 120, 190);
+    canvas.drawString(hint, 120, 212);
     for (int index = 0; index < Rounds; ++index) {
         const bool done = index < _round || (index == _round && _phase == Phase::Result);
-        canvas.fillSmoothCircle(120 + (index - Rounds / 2) * 18, 220, 5,
+        canvas.fillSmoothCircle(120 + (index - Rounds / 2) * 18, 244, 5,
                                 done ? (go ? 0x7CC578 : Theme.accent) : (go ? 0xA4DBA6 : DotColor));
     }
 }

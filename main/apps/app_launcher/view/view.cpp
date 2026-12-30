@@ -7,6 +7,7 @@
 
 #include "../held_key.h"
 
+#include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/gfx/image.h>
@@ -30,20 +31,18 @@ constexpr int IconImageSize  = 100;
 constexpr int IconImageInset = 14;
 constexpr int IconRadius     = 32;
 constexpr int IconX          = 56;
-constexpr int IconY          = 46;
+constexpr int IconY          = 48;
 constexpr int IconStep       = 160;
 
 constexpr int SelectorPadding = 12;
 constexpr int SelectorRadius  = 42;
 
-constexpr int PanelX        = -7;
-constexpr int PanelVisibleY = 203;
-constexpr int PanelHiddenY  = 240;
-constexpr int PanelWidth    = 254;
-constexpr int PanelHeight   = 45;
-constexpr int PanelRadius   = 23;
+constexpr int PanelX        = glass::First;
+constexpr int PanelVisibleY = 212;
+constexpr int PanelHiddenY  = glass::Last + 1;
+constexpr int PanelWidth    = glass::Size;
 
-constexpr int IndicatorY          = 213;
+constexpr int IndicatorY          = 224;
 constexpr int IndicatorDotSize    = 8;
 constexpr int IndicatorActiveSize = 12;
 constexpr int IndicatorMoreSize   = 4;
@@ -90,7 +89,7 @@ int roundToInt(float value)
 
 bool isVisible(int x, int y, int width, int height)
 {
-    return x < ScreenWidth && x + width > 0 && y < ScreenHeight && y + height > 0;
+    return glass::shows(x, y, width, height);
 }
 
 bool allButtonsReleased()
@@ -522,11 +521,7 @@ void LauncherView::onRender()
     _render_state_valid = true;
     _render_requested   = false;
     draw();
-    if (drawSides()) {
-        GetHAL().presentWideGfx();
-    } else {
-        GetHAL().presentGfx();
-    }
+    GetHAL().presentGfx();
 }
 
 void LauncherView::onUpdate(std::uint32_t currentTime)
@@ -630,7 +625,8 @@ void LauncherView::onClick()
     setSpringResponse(getSelectorShape(), OpenVisualDuration, OpenBounce, OpenRestDelta, OpenRestSpeed);
 
     const auto camera = getCamera().directValue();
-    open({camera.x, camera.y, static_cast<float>(ScreenWidth), static_cast<float>(ScreenHeight)});
+    open({camera.x + glass::First, camera.y + glass::First, static_cast<float>(glass::Size),
+          static_cast<float>(glass::Size)});
     const auto theme_color = selectedThemeColor();
     _selector_color.teleport(night::palette().selector);
     _selector_color.move(theme_color);
@@ -653,11 +649,10 @@ void LauncherView::_update_camera_keyframe()
     _data.camera_offset.move(selected.x - IconX, 0.0F);
 }
 
-// The canvas may be one of those at the sides: the offset is where the main one begins in it.
-void LauncherView::drawCards(lgfx::LGFX_Sprite& canvas, int offset) const
+void LauncherView::drawCards(lgfx::LGFX_Sprite& canvas) const
 {
     for (std::size_t index = 0; index < _app_props.size(); ++index) {
-        const int card_x = _render_state.contentX + static_cast<int>(index) * IconStep + offset;
+        const int card_x = _render_state.contentX + static_cast<int>(index) * IconStep;
         const int card_y = _render_state.contentY;
         if (!isVisible(card_x, card_y, IconSize, IconSize)) {
             continue;
@@ -667,27 +662,6 @@ void LauncherView::drawCards(lgfx::LGFX_Sprite& canvas, int offset) const
         drawImage(canvas, static_cast<const gfx_image_dsc_t*>(_app_props[index].info.icon), card_x + IconImageInset,
                   card_y + IconImageInset);
     }
-}
-
-// The cards go on until the edge of the glass. False when the opening card already covers the canvas.
-bool LauncherView::drawSides() const
-{
-    if (_render_state.selectorX <= 0 || _render_state.selectorX + _render_state.selectorWidth >= ScreenWidth) {
-        return false;
-    }
-    // The panel is round at its ends, that are beyond the canvas.
-    constexpr int PanelEdge = 7;
-    for (int side = 0; side < 2; ++side) {
-        auto* canvas = GetHAL().gfxSideCanvas(side);
-        if (canvas == nullptr) {
-            return false;
-        }
-        canvas->clear(night::palette().background);
-        drawCards(*canvas, side == 0 ? canvas->width() : -ScreenWidth);
-        const int panel_y = _render_state.panelY + PanelEdge;
-        canvas->fillRect(0, panel_y, canvas->width(), ScreenHeight - panel_y, night::palette().panel);
-    }
-    return true;
 }
 
 void LauncherView::draw() const
@@ -707,9 +681,10 @@ void LauncherView::draw() const
         draw_selector();
     }
 
-    drawCards(canvas, 0);
+    drawCards(canvas);
 
-    drawRectangle(canvas, PanelX, _render_state.panelY, PanelWidth, PanelHeight, night::palette().panel, PanelRadius);
+    drawRectangle(canvas, PanelX, _render_state.panelY, PanelWidth, glass::Last + 1 - _render_state.panelY,
+                  night::palette().panel, 0);
     if (_render_state.nameVisible && _panel_selected_index >= 0 &&
         _panel_selected_index < static_cast<int>(_app_props.size())) {
         canvas.setTextSize(1);
@@ -718,7 +693,7 @@ void LauncherView::draw() const
         canvas.setBaseColor(night::palette().panel);
         canvas.setFont(&NameFont);
         canvas.drawString(_app_props[static_cast<std::size_t>(_panel_selected_index)].info.name.c_str(),
-                          ScreenWidth / 2, _render_state.panelY + 11);
+                          ScreenWidth / 2, _render_state.panelY + 14);
     }
 
     if (_render_state.selectorForeground) {

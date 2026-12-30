@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/flight/flight_view.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -201,8 +202,7 @@ void ApproachGame::drawAirport(lgfx::LGFX_Sprite& canvas) const
         for (int lamp = 0; lamp < 4; ++lamp) {
             const auto seen =
                 _camera.project({-RunwayWidth / 2.0F - 24.0F + 6.0F * static_cast<float>(lamp), AimY, 1.0F});
-            if (!seen.visible || seen.position.x < -20.0F || seen.position.x > 260.0F || seen.position.y < -20.0F ||
-                seen.position.y > 260.0F) {
+            if (!seen.visible || !glass::showsAround(seen.position.x, seen.position.y, 10.0F)) {
                 continue;
             }
             const bool high  = glide > GlideDegrees + (static_cast<float>(3 - lamp) - 1.5F) * 0.5F;
@@ -234,7 +234,7 @@ void ApproachGame::drawAim(lgfx::LGFX_Sprite& canvas) const
     if (!seen.visible) {
         return;
     }
-    const int x = std::clamp(rounded(seen.position.x), 16, ScreenSize - 16);
+    const int x = std::clamp(rounded(seen.position.x), -20, ScreenSize + 20);
     const int y = std::clamp(rounded(seen.position.y), 46, PanelTop - 14);
     canvas.fillArc(x, y, 9, 7, 0.0F, 360.0F, Theme.text);
     canvas.drawWideLine(x - 17, y, x - 9, y, 1.2F, Theme.text);
@@ -245,7 +245,7 @@ void ApproachGame::drawBeacon(lgfx::LGFX_Sprite& canvas) const
 {
     // The runway is small from far away.
     const auto seen = _camera.project({0.0F, AimY, 0.0F});
-    if (!seen.visible || seen.scale > 0.4F || seen.position.x < 12.0F || seen.position.x > 228.0F) {
+    if (!seen.visible || seen.scale > 0.4F || seen.position.x < -30.0F || seen.position.x > 270.0F) {
         return;
     }
     const int x = rounded(seen.position.x);
@@ -288,7 +288,7 @@ void ApproachGame::drawWind(lgfx::LGFX_Sprite& canvas) const
 void ApproachGame::drawInstruments(lgfx::LGFX_Sprite& canvas) const
 {
     const auto& plane = _rules.plane();
-    canvas.fillSmoothRoundRect(-20, PanelTop, ScreenSize + 40, 80, 18, Theme.surface);
+    canvas.fillRect(glass::First, PanelTop, glass::Size, glass::Last + 1 - PanelTop, Theme.surface);
     constexpr int ValueY = PanelTop + 15;
     constexpr int NameY  = PanelTop + 34;
     const bool slow      = plane.speed < _rules.stallSpeed() * 1.15F && _rules.phase() == Phase::Flying;

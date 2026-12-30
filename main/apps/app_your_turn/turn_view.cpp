@@ -7,6 +7,7 @@
 
 #include <M5GFX.h>
 #include <algorithm>
+#include <apps/common/gfx/canvas_pixels.h>
 #include <apps/common/gfx/image.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
@@ -82,12 +83,12 @@ std::unique_ptr<lgfx::LGFX_Sprite> loadSide(const gfx_image_dsc_t& image)
 // Flattened to a height, around a middle line. The corners of the picture are left out.
 void drawFlattened(lgfx::LGFX_Sprite& canvas, lgfx::LGFX_Sprite& side, int middle, int height)
 {
-    const auto* source             = static_cast<const std::uint16_t*>(side.getBuffer());
-    auto* target                   = static_cast<std::uint16_t*>(canvas.getBuffer());
+    const auto* source = static_cast<const std::uint16_t*>(side.getBuffer());
+    const gfx::CanvasPixels<std::uint16_t> target(canvas);
     const std::uint16_t background = source[0];
     for (int row = 0; row < height; ++row) {
         const int y = middle - height / 2 + row;
-        if (y < 0 || y >= canvas.height()) {
+        if (y < target.first || y > target.last_y) {
             continue;
         }
         const auto* first = source + (row * 2 + 1) * CoinSize / (height * 2) * CoinSize;
@@ -104,7 +105,7 @@ void drawFlattened(lgfx::LGFX_Sprite& canvas, lgfx::LGFX_Sprite& side, int middl
             last -= 2;
             x += 2;
         }
-        std::copy(first, last, target + y * canvas.width() + x);
+        std::copy(first, last, target.row(y) + x);
     }
 }
 

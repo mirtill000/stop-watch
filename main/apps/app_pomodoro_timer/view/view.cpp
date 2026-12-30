@@ -7,6 +7,7 @@
 
 #include <M5GFX.h>
 #include <algorithm>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/gfx/alpha_renderer.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -25,7 +26,7 @@ constexpr int PanelCount   = 3;
 constexpr float Pi                         = 3.14159265358979323846F;
 constexpr float LayoutVisualDuration       = 0.50F;
 constexpr float LayoutBounce               = 0.22F;
-constexpr float EntryOffset                = 92.0F;
+constexpr float EntryOffset                = 130.0F;
 constexpr float EntryVisualDuration        = 0.52F;
 constexpr float EntryBounce                = 0.28F;
 constexpr float InstructionFadeDuration    = 0.35F;
@@ -42,8 +43,8 @@ constexpr std::uint32_t BackgroundColor    = 0xFDFCE7;
 constexpr std::uint32_t InstructionColor   = 0x5C5C5C;
 constexpr std::uint32_t ActiveTextColor    = 0xFDFCE7;
 constexpr std::uint32_t InactiveTextColor  = 0xFFFFFF;
-constexpr float TimerTextPivotY            = 141.0F;
-constexpr float FinishedIconCenterY        = 118.0F;
+constexpr float TimerTextPivotY            = 152.0F;
+constexpr float FinishedIconCenterY        = 129.0F;
 constexpr float FinishedIconShakeAmplitude = 11.0F;
 
 struct PanelStyle {
@@ -176,9 +177,9 @@ namespace view {
 PomodoroTimerView::Layout PomodoroTimerView::idleLayout()
 {
     return {{
-        {79.0F, 210.0F, 82.0F, 82.0F, 16.0F, 120.0F, 237.0F, 0.0F},
-        {-52.0F, 79.0F, 82.0F, 82.0F, 16.0F, 3.0F, 120.0F, 0.0F},
-        {210.0F, 79.0F, 82.0F, 82.0F, 16.0F, 238.0F, 120.0F, 0.0F},
+        {70.0F, 242.0F, 100.0F, 100.0F, 20.0F, 120.0F, 277.0F, 0.0F},
+        {-102.0F, 70.0F, 100.0F, 100.0F, 20.0F, -37.0F, 120.0F, 0.0F},
+        {242.0F, 70.0F, 100.0F, 100.0F, 20.0F, 278.0F, 120.0F, 0.0F},
     }};
 }
 
@@ -187,17 +188,17 @@ PomodoroTimerView::Layout PomodoroTimerView::layoutFor(PomodoroPanel panel)
     auto layout = idleLayout();
     switch (panel) {
         case PomodoroPanel::Pomodoro:
-            layout[0] = {-8.5F, 57.5F, 257.0F, 257.0F, 68.5F, 120.0F, 237.0F, 1.0F};
-            layout[1] = {-52.0F, 3.0F, 82.0F, 82.0F, 16.0F, 3.0F, 44.0F, 0.0F};
-            layout[2] = {211.0F, 3.0F, 82.0F, 82.0F, 16.0F, 238.0F, 44.0F, 0.0F};
+            layout[0] = {-66.0F, 44.0F, 372.0F, 372.0F, 100.0F, 120.0F, 277.0F, 1.0F};
+            layout[1] = {-60.0F, -60.0F, 112.0F, 94.0F, 20.0F, 14.0F, 10.0F, 0.0F};
+            layout[2] = {188.0F, -60.0F, 112.0F, 94.0F, 20.0F, 226.0F, 10.0F, 0.0F};
             break;
         case PomodoroPanel::ShortBreak:
-            layout[0] = {155.0F, 210.0F, 82.0F, 82.0F, 16.0F, 196.0F, 237.0F, 0.0F};
-            layout[1] = {-74.5F, -8.5F, 257.0F, 257.0F, 68.5F, 3.0F, 120.0F, 1.0F};
+            layout[0] = {206.0F, 188.0F, 94.0F, 112.0F, 20.0F, 230.0F, 226.0F, 0.0F};
+            layout[1] = {-176.0F, -66.0F, 372.0F, 372.0F, 100.0F, -37.0F, 120.0F, 1.0F};
             break;
         case PomodoroPanel::LongBreak:
-            layout[0] = {3.0F, 210.0F, 82.0F, 82.0F, 16.0F, 44.0F, 237.0F, 0.0F};
-            layout[2] = {57.5F, -8.5F, 257.0F, 257.0F, 68.5F, 238.0F, 120.0F, 1.0F};
+            layout[0] = {-60.0F, 188.0F, 94.0F, 112.0F, 20.0F, 10.0F, 226.0F, 0.0F};
+            layout[2] = {44.0F, -66.0F, 372.0F, 372.0F, 100.0F, 278.0F, 120.0F, 1.0F};
             break;
         case PomodoroPanel::None:
             break;
@@ -294,7 +295,7 @@ void PomodoroTimerView::drawRectangle(lgfx::LGFX_Sprite& canvas, const PanelVisu
     const int height       = static_cast<int>(std::lround(panel.height));
     const int radius = std::max(0, std::min({static_cast<int>(std::lround(panel.radius)), width / 2, height / 2}));
     const int border_width = static_cast<int>(std::lround(active_mix * 3.0F));
-    if (width <= 0 || height <= 0 || x >= ScreenSize || y >= ScreenSize || x + width <= 0 || y + height <= 0) {
+    if (width <= 0 || height <= 0 || !glass::shows(x, y, width, height)) {
         return;
     }
 

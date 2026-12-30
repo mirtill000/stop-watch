@@ -19,7 +19,7 @@ void checkLife(const Aquarium& tank)
 {
     CHECK(std::abs(tank.angle()) <= 180.0F);
     for (const auto& fish : tank.fish()) {
-        CHECK(std::abs(fish.place.x) <= 92.0F);
+        CHECK(std::hypot(fish.place.x, fish.place.y) <= Reach);
         CHECK(fish.place.y > Floor + fish.size && fish.place.y < Surface - fish.size);
         CHECK(std::abs(fish.facing) <= 1.0F);
     }
@@ -27,10 +27,10 @@ void checkLife(const Aquarium& tank)
         CHECK(std::abs(bubble.place.x) < 200.0F && std::abs(bubble.place.y) < 220.0F);
     }
     for (float x = -170.0F; x <= 170.0F; x += 10.0F) {
-        CHECK(std::abs(tank.surface(x) - Surface) < 46.0F);
+        CHECK(std::abs(tank.surface(x) - Surface) < 54.0F);
     }
     for (const auto& drop : tank.drops()) {
-        CHECK(drop.radius >= 0.0F && std::abs(drop.place.x) < 220.0F && drop.place.y < 220.0F);
+        CHECK(drop.radius >= 0.0F && std::abs(drop.place.x) < 260.0F && drop.place.y < 260.0F);
     }
 }
 
@@ -46,7 +46,7 @@ Motion held(float degrees, float turn = 0.0F)
 float volume(const Water& water)
 {
     float sum = 0.0F;
-    for (int x = -120; x < 120; ++x) {
+    for (int x = -160; x < 160; ++x) {
         sum += water.height(static_cast<float>(x) + 0.5F);
     }
     return sum;
@@ -71,7 +71,7 @@ void testWater()
     int crossing = 0;
     for (int step = 1; step <= 60 && crossing == 0; ++step) {
         water.step(0.01F, 0.0F);
-        crossing = water.height(100.0F) < 0.0F ? step : 0;
+        crossing = water.height(133.0F) < 0.0F ? step : 0;
     }
     CHECK(crossing > 20 && crossing < 36);
     for (int step = 0; step < 900; ++step) {
@@ -109,31 +109,11 @@ void testWater()
     // Water goes neither through the glass nor through the bottom, and moves less below.
     Water swing;
     swing.step(0.2F, 0.3F);
-    CHECK_NEAR(swing.current(-120.0F, 100.0F).x, 0.0, 0.01);
-    CHECK_NEAR(swing.current(120.0F, 100.0F).x, 0.0, 0.01);
+    CHECK_NEAR(swing.current(-160.0F, 100.0F).x, 0.0, 0.01);
+    CHECK_NEAR(swing.current(160.0F, 100.0F).x, 0.0, 0.01);
     CHECK_NEAR(swing.current(50.0F, 0.0F).y, 0.0, 0.01);
-    CHECK(swing.current(0.0F, 144.0F).x > 1.3F * swing.current(0.0F, 10.0F).x && swing.current(0.0F, 10.0F).x > 0.0F);
+    CHECK(swing.current(0.0F, 200.0F).x > 1.3F * swing.current(0.0F, 10.0F).x && swing.current(0.0F, 10.0F).x > 0.0F);
     CHECK(swing.current(80.0F, 100.0F).y > 0.0F && swing.current(-80.0F, 100.0F).y < 0.0F);
-}
-
-void testLevel()
-{
-    // Counted on the pixels of a turned square.
-    for (int degrees = -180; degrees <= 180; degrees += 9) {
-        const float level   = levelAt(static_cast<float>(degrees), Surface);
-        const float radians = static_cast<float>(degrees) / 57.29578F;
-        int air             = 0;
-        for (int row = -120; row < 120; ++row) {
-            for (int column = -120; column < 120; ++column) {
-                air += (static_cast<float>(column) + 0.5F) * std::sin(radians) -
-                                   (static_cast<float>(row) + 0.5F) * std::cos(radians) >
-                               level
-                           ? 1
-                           : 0;
-            }
-        }
-        CHECK_NEAR(air, 240.0 * 54.0, 260.0);
-    }
 }
 
 // The hand moves to the right: the water climbs on the left, throws drops when it is strong, and is still after a
@@ -208,7 +188,7 @@ void testShake()
                 for (std::size_t index = 0; index < places.size(); ++index) {
                     const Vector& place = tank.fish()[index].place;
                     const Vector screen = {place.x * cosine + place.y * sine, place.x * sine - place.y * cosine};
-                    CHECK(std::abs(screen.x) < 105.0F && std::abs(screen.y) < 105.0F);
+                    CHECK(std::hypot(screen.x, screen.y) <= Reach);
                     CHECK(std::abs(tank.fish()[index].roll) <= 1.0F);
                     if (step > 0) {
                         const float jump = std::hypot(screen.x - places[index].x, screen.y - places[index].y);
@@ -244,7 +224,6 @@ void testShake()
 int main()
 {
     testWater();
-    testLevel();
     testPush();
     testShake();
     for (std::uint32_t seed = 1; seed <= 6; ++seed) {

@@ -149,10 +149,11 @@ void drawRotatedA8Mask(lgfx::LGFX_Sprite& canvas, const std::uint8_t* mask, int 
     const float source_maximum_y = static_cast<float>(std::min(height - 1, bounds.bottom));
     const fpm::fixed_16_16 source_step_x(cosine);
     const fpm::fixed_16_16 source_step_y(-sine);
-    const int canvas_width  = canvas.width();
-    const int canvas_height = canvas.height();
+    const int first_pixel   = -static_cast<int>(canvas.margin());
+    const int canvas_width  = canvas.width() - first_pixel;
+    const int canvas_height = canvas.height() - first_pixel;
 
-    for (int y = 0; y < canvas_height; ++y) {
+    for (int y = first_pixel; y < canvas_height; ++y) {
         const float destination_y = static_cast<float>(y) + 0.5F - centerY;
         float destination_minimum = -std::numeric_limits<float>::infinity();
         float destination_maximum = std::numeric_limits<float>::infinity();
@@ -163,7 +164,7 @@ void drawRotatedA8Mask(lgfx::LGFX_Sprite& canvas, const std::uint8_t* mask, int 
             continue;
         }
 
-        const int start_x = std::max(0, static_cast<int>(std::ceil(centerX + destination_minimum - 0.5F)));
+        const int start_x = std::max(first_pixel, static_cast<int>(std::ceil(centerX + destination_minimum - 0.5F)));
         const int end_x =
             std::min(canvas_width, static_cast<int>(std::floor(centerX + destination_maximum - 0.5F)) + 1);
         if (start_x >= end_x) {
@@ -247,10 +248,7 @@ void drawCenteredLvglText(lgfx::LGFX_Sprite& canvas, const char* text, const lv_
                                           quarterTurns, rotated_x, rotated_y);
                         const int destination_x = static_cast<int>(std::lround(baselineCenterX)) + rotated_x;
                         const int destination_y = static_cast<int>(std::lround(baselineCenterY)) + rotated_y;
-                        if (destination_x >= 0 && destination_x < canvas.width() && destination_y >= 0 &&
-                            destination_y < canvas.height()) {
-                            canvas.fillRectAlpha(destination_x, destination_y, 1, 1, alpha, color);
-                        }
+                        canvas.fillRectAlpha(destination_x, destination_y, 1, 1, alpha, color);
                     }
                 }
             }

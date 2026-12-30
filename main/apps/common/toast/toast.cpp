@@ -5,6 +5,7 @@
  */
 #include "toast.h"
 
+#include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
 #include <algorithm>
 #include <assets/assets.h>
@@ -409,7 +410,7 @@ void Toast::draw(lgfx::LGFX_Sprite& canvas) const
         canvas.drawString(_text_layout.lines[0].c_str(), center_x, text_y);
         canvas.drawString(_text_layout.lines[1].c_str(), center_x, text_y + line_height + TextLineGap);
     }
-    canvas.setClipRect(0, 0, canvas.width(), canvas.height());
+    canvas.clearClipRect();
 }
 
 void Toast::close(bool teleport)
@@ -510,7 +511,7 @@ void ToastManager::draw(lgfx::LGFX_Sprite& canvas, std::uint32_t backdropColor, 
         const int solid_bottom = backdrop_bottom / 3;
         const int fade_bottom  = std::max(solid_bottom, backdrop_bottom - BackdropClearTail);
         const int fade_height  = fade_bottom - solid_bottom;
-        for (int y = 0; y < backdrop_bottom; ++y) {
+        for (int y = backdrop_bottom > 0 ? glass::First : 0; y < backdrop_bottom; ++y) {
             const float progress =
                 y < solid_bottom ? 0.0F
                                  : (y >= fade_bottom || fade_height <= 1
@@ -521,7 +522,7 @@ void ToastManager::draw(lgfx::LGFX_Sprite& canvas, std::uint32_t backdropColor, 
             const auto opacity          = static_cast<std::uint8_t>(
                 std::lround(static_cast<float>(BackdropTopOpacity) * (1.0F - smooth_progress)));
             if (opacity != 0U) {
-                canvas.fillRectAlpha(0, y, ScreenWidth, 1, opacity, backdropColor);
+                canvas.fillRectAlpha(glass::First, y, glass::Size, 1, opacity, backdropColor);
             }
         }
     }

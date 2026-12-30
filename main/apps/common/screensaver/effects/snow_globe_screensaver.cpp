@@ -6,6 +6,7 @@
 #include "snow_globe_screensaver.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/glass.h>
 #include <algorithm>
 #include <apps/common/night/night.h>
 #include <cmath>
@@ -15,7 +16,7 @@ namespace {
 
 constexpr std::uint32_t FrameInterval = 33;
 
-constexpr int CenterY = 104;
+constexpr int CenterY = 120;
 constexpr int Radius  = static_cast<int>(snow_globe::Radius);
 
 constexpr std::uint32_t Ink    = 0x4A5A7D;
@@ -28,7 +29,6 @@ constexpr std::uint32_t Trunk  = 0xA97C5E;
 constexpr std::uint32_t Shadow = 0xD8E6F4;
 
 struct Colors {
-    std::uint32_t background;
     std::uint32_t ring;
     std::uint32_t sky;
     std::uint32_t far;
@@ -37,8 +37,8 @@ struct Colors {
     std::uint32_t flake;
 };
 
-constexpr Colors Day   = {0xE9DFF3, 0xFFFFFF, 0x8FBCE6, 0xBCD6EF, 0xFFFFFF, 0x6DB592, 0xFFFFFF};
-constexpr Colors Night = {0x2A3047, 0x8FA3C8, 0x39507F, 0x5B75A3, 0xD5E1F2, 0x417F70, 0xF4F8FF};
+constexpr Colors Day   = {0xFFFFFF, 0x8FBCE6, 0xBCD6EF, 0xFFFFFF, 0x6DB592, 0xFFFFFF};
+constexpr Colors Night = {0x8FA3C8, 0x39507F, 0x5B75A3, 0xD5E1F2, 0x417F70, 0xF4F8FF};
 
 }  // namespace
 
@@ -85,7 +85,7 @@ void SnowGlobeScreensaver::drawHill(lgfx::LGFX_Sprite& canvas, bool far) const
         const auto across = static_cast<float>(x);
         const int bottom  = static_cast<int>(std::sqrt(static_cast<float>(Radius * Radius - x * x)) + 1.0F);
         const int top =
-            static_cast<int>(far ? 34.0F - 11.0F * std::sin(across * 0.034F + 2.2F) - 5.0F * std::sin(across * 0.075F)
+            static_cast<int>(far ? 56.0F - 18.0F * std::sin(across * 0.021F + 2.2F) - 8.0F * std::sin(across * 0.045F)
                                  : _globe.ground(across));
         if (top < bottom) {
             canvas.drawFastVLine(_center_x + x, CenterY + std::max(top, -bottom), bottom - std::max(top, -bottom),
@@ -99,12 +99,12 @@ void SnowGlobeScreensaver::drawTree(lgfx::LGFX_Sprite& canvas, int x, int height
     const auto& colors = _night ? Night : Day;
     const int foot     = CenterY + static_cast<int>(_globe.ground(static_cast<float>(x))) + 3;
     const int center   = _center_x + x;
-    canvas.fillRect(center - 3, foot - height / 5, 6, height / 5, Trunk);
+    canvas.fillRect(center - 4, foot - height / 5, 8, height / 5, Trunk);
     for (int part = 0; part < 3; ++part) {
         const int base = foot - height / 5 - part * height / 5;
         const int half = height / 3 - part * height / 14;
         const int top  = base - height * 2 / 5;
-        canvas.fillTriangle(center - half - 2, base + 2, center + half + 2, base + 2, center, top - 4, Ink);
+        canvas.fillTriangle(center - half - 4, base + 3, center + half + 4, base + 3, center, top - 6, Ink);
         canvas.fillTriangle(center - half, base, center + half, base, center, top, colors.tree);
         // Snow on the tip of each part.
         const int cap = half * 2 / 5;
@@ -116,61 +116,60 @@ void SnowGlobeScreensaver::drawTree(lgfx::LGFX_Sprite& canvas, int x, int height
 void SnowGlobeScreensaver::drawHouse(lgfx::LGFX_Sprite& canvas, int x) const
 {
     const auto& colors = _night ? Night : Day;
-    const int foot     = CenterY + static_cast<int>(_globe.ground(static_cast<float>(x))) + 4;
-    const int left     = _center_x + x - 23;
-    const int wall     = foot - 33;
+    const int foot     = CenterY + static_cast<int>(_globe.ground(static_cast<float>(x))) + 6;
+    const int left     = _center_x + x - 37;
+    const int wall     = foot - 53;
     // Chimney.
-    canvas.fillRoundRect(left + 31, wall - 25, 11, 20, 2, Ink);
-    canvas.fillRect(left + 33, wall - 23, 7, 16, Door);
-    canvas.fillRoundRect(left + 30, wall - 27, 13, 5, 2, colors.snow);
+    canvas.fillSmoothRoundRect(left + 50, wall - 40, 17, 32, 3, Ink);
+    canvas.fillRect(left + 53, wall - 37, 11, 26, Door);
+    canvas.fillSmoothRoundRect(left + 48, wall - 43, 21, 8, 4, colors.snow);
 
-    canvas.fillRoundRect(left, wall, 46, 35, 3, Ink);
-    canvas.fillRect(left + 3, wall, 40, 32, Wall);
+    canvas.fillSmoothRoundRect(left, wall, 74, 56, 5, Ink);
+    canvas.fillRect(left + 4, wall, 66, 52, Wall);
     // Roof with snow.
-    canvas.fillTriangle(left - 8, wall + 4, left + 54, wall + 4, left + 23, wall - 27, Ink);
-    canvas.fillTriangle(left - 3, wall + 1, left + 49, wall + 1, left + 23, wall - 23, colors.snow);
-    canvas.fillTriangle(left + 7, wall + 1, left + 39, wall + 1, left + 23, wall - 12, _night ? colors.far : Shadow);
+    canvas.fillTriangle(left - 13, wall + 6, left + 87, wall + 6, left + 37, wall - 43, Ink);
+    canvas.fillTriangle(left - 6, wall + 2, left + 80, wall + 2, left + 37, wall - 38, colors.snow);
+    canvas.fillTriangle(left + 11, wall + 2, left + 63, wall + 2, left + 37, wall - 21, _night ? colors.far : Shadow);
     // The lights are on in the evening.
-    canvas.fillRoundRect(left + 7, wall + 9, 14, 14, 3, Ink);
-    canvas.fillRect(left + 9, wall + 11, 10, 10, _night ? Lamp : 0xE6F3FA);
-    canvas.drawFastVLine(left + 14, wall + 11, 10, Ink);
-    canvas.drawFastHLine(left + 9, wall + 16, 10, Ink);
-    canvas.fillRoundRect(left + 26, wall + 9, 13, 24, 4, Ink);
-    canvas.fillRoundRect(left + 28, wall + 11, 9, 22, 3, Door);
+    canvas.fillSmoothRoundRect(left + 11, wall + 14, 23, 23, 5, Ink);
+    canvas.fillRect(left + 14, wall + 17, 17, 17, _night ? Lamp : 0xE6F3FA);
+    canvas.fillRect(left + 21, wall + 17, 3, 17, Ink);
+    canvas.fillRect(left + 14, wall + 24, 17, 3, Ink);
+    canvas.fillSmoothRoundRect(left + 42, wall + 14, 21, 39, 6, Ink);
+    canvas.fillSmoothRoundRect(left + 45, wall + 17, 15, 36, 5, Door);
 }
 
+// The glass of the device is that of the globe: its foot is a slice below.
 void SnowGlobeScreensaver::drawBase(lgfx::LGFX_Sprite& canvas) const
 {
-    const int top = CenterY + 76;
-    canvas.fillSmoothRoundRect(_center_x - 78, top, 156, 24, 11, Ink);
-    canvas.fillSmoothRoundRect(_center_x - 75, top + 3, 150, 18, 8, Wood);
-    canvas.fillSmoothRoundRect(_center_x - 90, top + 19, 180, 27, 12, Ink);
-    canvas.fillSmoothRoundRect(_center_x - 87, top + 22, 174, 21, 9, Wood);
-    canvas.fillSmoothRoundRect(_center_x - 30, top + 27, 60, 11, 5, Lamp);
+    constexpr int Top = CenterY + 128;
+    canvas.fillRect(glass::First, Top, glass::Size, glass::Last + 1 - Top, Ink);
+    canvas.fillRect(glass::First, Top + 4, glass::Size, glass::Last + 1 - Top, Wood);
+    canvas.fillSmoothRoundRect(_center_x - 40, Top + 12, 80, 15, 7, Lamp);
 }
 
 void SnowGlobeScreensaver::draw(lgfx::LGFX_Sprite& canvas) const
 {
     const auto& colors = _night ? Night : Day;
-    canvas.fillScreen(colors.background);
-    canvas.fillSmoothCircle(_center_x, CenterY, Radius + 8, Ink);
-    canvas.fillSmoothCircle(_center_x, CenterY, Radius + 5, colors.ring);
+    canvas.fillScreen(Ink);
+    canvas.fillSmoothCircle(_center_x, CenterY, Radius + 6, colors.ring);
     canvas.fillSmoothCircle(_center_x, CenterY, Radius, colors.sky);
     drawHill(canvas, true);
-    drawTree(canvas, -52, 50);
-    drawTree(canvas, 55, 58);
-    drawTree(canvas, -27, 34);
+    drawTree(canvas, -112, 66);
+    drawTree(canvas, -80, 98);
+    drawTree(canvas, 98, 112);
+    drawTree(canvas, -40, 60);
     drawHill(canvas, false);
-    drawHouse(canvas, 12);
+    drawHouse(canvas, 24);
     for (const auto& flake : _globe.flakes()) {
         if (!flake.resting) {
             canvas.fillCircle(_center_x + static_cast<int>(std::lround(flake.place.x)),
-                              CenterY + static_cast<int>(std::lround(flake.place.y)), flake.size > 1.05F ? 2 : 1,
+                              CenterY + static_cast<int>(std::lround(flake.place.y)), flake.size > 1.05F ? 3 : 2,
                               colors.flake);
         }
     }
     // A reflection on the glass.
-    canvas.fillArc(_center_x, CenterY, Radius - 7, Radius - 12, 205.0F, 240.0F, White);
+    canvas.fillArc(_center_x, CenterY, Radius - 10, Radius - 17, 205.0F, 240.0F, White);
     drawBase(canvas);
 }
 

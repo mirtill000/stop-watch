@@ -107,12 +107,12 @@ Run mean(float delay, float error)
 
 void testStart()
 {
-    CHECK(std::abs(shortWay(230.0F, 10.0F) - 20.0F) < 0.001F && std::abs(shortWay(10.0F, 230.0F) + 20.0F) < 0.001F);
+    CHECK(std::abs(shortWay(290.0F, 10.0F) - 20.0F) < 0.001F && std::abs(shortWay(10.0F, 290.0F) + 20.0F) < 0.001F);
     for (std::uint32_t seed = 1; seed < 500; ++seed) {
         Rules rules;
         rules.start(seed);
         for (const auto& rock : rules.rocks()) {
-            CHECK(!rock.alive() || std::hypot(shortWay(120.0F, rock.x), shortWay(120.0F, rock.y)) > 60.0F);
+            CHECK(!rock.alive() || std::hypot(shortWay(150.0F, rock.x), shortWay(150.0F, rock.y)) > 60.0F);
         }
         // The shield holds, then someone who does nothing loses all the ships or the time ends.
         for (float time = 0.0F; time < ShieldSeconds - 0.1F; time += Step) {

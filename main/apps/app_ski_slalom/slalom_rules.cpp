@@ -36,9 +36,9 @@ constexpr int SparePoints  = 100;
 constexpr float SlowRun   = 110.0F;
 constexpr int QuickPoints = 5;
 
-constexpr float TreeStep   = 58.0F;
+constexpr float TreeStep   = 50.0F;
 constexpr float TreeRoom   = 54.0F;
-constexpr float Behind     = 110.0F;
+constexpr float Behind     = 150.0F;
 constexpr float SkierWidth = 5.0F;
 
 }  // namespace

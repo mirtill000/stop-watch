@@ -20,7 +20,7 @@
 namespace {
 
 constexpr int ScreenSize = 240;
-constexpr int HeaderY    = 21;
+constexpr int HeaderY    = 10;
 constexpr int CardWidth  = 184;
 constexpr int CardHeight = 126;
 constexpr int CardY      = 62;
@@ -250,7 +250,7 @@ void GameApp::drawHeader(lgfx::LGFX_Sprite& canvas) const
     canvas.setBaseColor(_info.theme.background);
     canvas.setTextDatum(lgfx::textdatum_t::middle_left);
     canvas.setTextColor(_info.theme.text);
-    canvas.drawString(_game->scoreText(_game->score()).c_str(), 20, HeaderY);
+    canvas.drawString(_game->scoreText(_game->score()).c_str(), 24, HeaderY);
     std::string status = _game->status();
     if (status.empty() && _record) {
         status = "Best " + _game->scoreText(*_record);
@@ -258,7 +258,7 @@ void GameApp::drawHeader(lgfx::LGFX_Sprite& canvas) const
     canvas.setTextDatum(lgfx::textdatum_t::middle_right);
     canvas.setTextColor(_info.theme.secondary);
     canvas.setFont(&SmallFont);
-    canvas.drawString(status.c_str(), ScreenSize - 20, HeaderY);
+    canvas.drawString(status.c_str(), ScreenSize - 24, HeaderY);
 }
 
 void GameApp::drawCard(lgfx::LGFX_Sprite& canvas)

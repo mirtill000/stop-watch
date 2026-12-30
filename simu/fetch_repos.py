@@ -61,6 +61,8 @@ def fetch_dependencies() -> None:
             repo["ref"],
             script_dir / patch_path if patch_path else None,
         )
+        if repo.get("margin_patch"):
+            apply_repo_patch(script_dir / repo["path"], script_dir / repo["margin_patch"])
 
 
 if __name__ == "__main__":

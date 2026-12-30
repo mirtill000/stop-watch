@@ -42,14 +42,16 @@ struct Weed {
     std::uint32_t color;
 };
 
-constexpr std::array<Weed, 7> Weeds = {{
-    {-84.0F, 44.0F, 0x7CC49A},
-    {-72.0F, 66.0F, 0x5FB187},
-    {-60.0F, 36.0F, 0x7CC49A},
-    {34.0F, 30.0F, 0xF0A3B5},
-    {58.0F, 54.0F, 0x5FB187},
-    {72.0F, 74.0F, 0x7CC49A},
-    {86.0F, 40.0F, 0x5FB187},
+constexpr std::array<Weed, 9> Weeds = {{
+    {-124.0F, 62.0F, 0x5FB187},
+    {-110.0F, 88.0F, 0x7CC49A},
+    {-95.0F, 58.0F, 0x5FB187},
+    {-80.0F, 38.0F, 0x7CC49A},
+    {38.0F, 36.0F, 0xF0A3B5},
+    {76.0F, 62.0F, 0x5FB187},
+    {92.0F, 96.0F, 0x7CC49A},
+    {108.0F, 54.0F, 0x5FB187},
+    {122.0F, 74.0F, 0x7CC49A},
 }};
 
 // Those that were caught in Gone Fishing live here, from the rarest one.
@@ -61,9 +63,9 @@ std::vector<aquarium::Guest> caughtFish()
     for (std::size_t index = AllFish.size(); index-- > 0;) {
         const int size = album.size(index);
         if (size > 0) {
-            // From 9 to 15 pixels between the smallest fish and the largest one.
+            // From 11 to 18 pixels between the smallest fish and the largest one.
             const float length = std::sqrt(static_cast<float>(size) / static_cast<float>(AllFish.back().largest));
-            guests.push_back({aquarium::OwnFish + static_cast<int>(index), 7.0F + 8.0F * length});
+            guests.push_back({aquarium::OwnFish + static_cast<int>(index), 9.0F + 9.0F * length});
         }
     }
     return guests;
@@ -135,7 +137,7 @@ AquariumScreensaver::Pixel AquariumScreensaver::at(float x, float y) const
 float AquariumScreensaver::deep(float x) const
 {
     // The waves are smaller below.
-    return -14.0F + 7.0F * std::sin(x * 0.03F + _aquarium.time() * 0.5F) +
+    return -22.0F + 9.0F * std::sin(x * 0.03F + _aquarium.time() * 0.5F) +
            0.4F * (_aquarium.surface(x) - _aquarium.surface(0.0F));
 }
 
@@ -263,20 +265,20 @@ void AquariumScreensaver::drawSky(lgfx::LGFX_Sprite& canvas) const
 {
     // Across the sky, higher in the middle.
     const auto place = [this](float way) {
-        return at(-88.0F + 176.0F * way, 82.0F + 18.0F * std::sin(way * 3.1415927F));
+        return at(-122.0F + 244.0F * way, 112.0F + 32.0F * std::sin(way * 3.1415927F));
     };
     if (_sky.stars > 0.0F) {
-        for (int index = 0; index < 9; ++index) {
-            const float x     = -96.0F + 24.0F * static_cast<float>(index);
-            const Pixel spot  = at(x, 80.0F + 7.0F * static_cast<float>(index * 5 % 6));
+        for (int index = 0; index < 14; ++index) {
+            const float x     = -130.0F + 20.0F * static_cast<float>(index);
+            const Pixel spot  = at(x, 102.0F + 9.0F * static_cast<float>(index * 5 % 7));
             const float blink = 0.65F + 0.35F * std::sin(_aquarium.time() * 1.1F + static_cast<float>(index * 2));
             canvas.fillSmoothCircle(spot.x, spot.y, 1, aquarium::mix(_sky.air, White, _sky.stars * blink));
         }
     }
     if (_sky.sun >= 0.0F) {
         const Pixel sun = place(_sky.sun);
-        canvas.fillSmoothCircle(sun.x, sun.y, 16, aquarium::mix(_sky.air, SunColor, 0.35F));
-        canvas.fillSmoothCircle(sun.x, sun.y, 11, SunColor);
+        canvas.fillSmoothCircle(sun.x, sun.y, 19, aquarium::mix(_sky.air, SunColor, 0.35F));
+        canvas.fillSmoothCircle(sun.x, sun.y, 13, SunColor);
     }
     if (_sky.moon >= 0.0F) {
         const Pixel moon = place(_sky.moon);
@@ -314,16 +316,16 @@ void AquariumScreensaver::drawRays(lgfx::LGFX_Sprite& canvas) const
         return;
     }
     // They come from where the sun is.
-    const float lean          = 34.0F * (0.5F - _sky.sun);
+    const float lean          = 48.0F * (0.5F - _sky.sun);
     const std::uint32_t color = aquarium::mix(_sky.water, White, 0.20F * (1.0F - _sky.shade));
-    for (int index = 0; index < 3; ++index) {
+    for (int index = 0; index < 4; ++index) {
         const float order = static_cast<float>(index);
-        const float x     = -62.0F + 58.0F * order + 9.0F * std::sin(_aquarium.time() * 0.31F + order * 2.1F);
-        const float wide  = 9.0F + 4.0F * std::sin(_aquarium.time() * 0.47F + order * 1.7F);
+        const float x     = -92.0F + 62.0F * order + 9.0F * std::sin(_aquarium.time() * 0.31F + order * 2.1F);
+        const float wide  = 11.0F + 5.0F * std::sin(_aquarium.time() * 0.47F + order * 1.7F);
         const Pixel left  = at(x - wide, _aquarium.surface(x - wide) - 2.0F);
         const Pixel right = at(x + wide, _aquarium.surface(x + wide) - 2.0F);
-        const Pixel down  = at(x - lean - 1.7F * wide, -24.0F);
-        const Pixel end   = at(x - lean + 1.7F * wide, -24.0F);
+        const Pixel down  = at(x - lean - 1.7F * wide, -34.0F);
+        const Pixel end   = at(x - lean + 1.7F * wide, -34.0F);
         canvas.fillTriangle(left.x, left.y, right.x, right.y, down.x, down.y, color);
         canvas.fillTriangle(right.x, right.y, down.x, down.y, end.x, end.y, color);
     }
@@ -364,12 +366,12 @@ void AquariumScreensaver::draw(lgfx::LGFX_Sprite& canvas) const
         }
     }
     drawBand(canvas, &AquariumScreensaver::sand, -Far, lit(Sand));
-    for (int index = 0; index < 9; ++index) {
-        const float x     = -100.0F + 25.0F * static_cast<float>(index) + 6.0F * static_cast<float>(index % 3);
+    for (int index = 0; index < 13; ++index) {
+        const float x     = -130.0F + 21.0F * static_cast<float>(index) + 6.0F * static_cast<float>(index % 3);
         const Pixel place = at(x, sand(x) - 9.0F - 7.0F * static_cast<float>(index * 5 % 4));
         canvas.fillSmoothCircle(place.x, place.y, 1 + index % 2, lit(Pebble));
     }
-    drawStar(canvas, -34.0F);
+    drawStar(canvas, -50.0F);
     drawCrab(canvas);
 }
 

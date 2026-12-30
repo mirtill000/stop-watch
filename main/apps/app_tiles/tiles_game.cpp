@@ -16,10 +16,10 @@
 
 namespace {
 
-constexpr int TileSize = 43;
+constexpr int TileSize = 47;
 constexpr int TileGap  = 6;
 constexpr int FieldX   = (240 - tiles::Size * TileSize - (tiles::Size - 1) * TileGap) / 2;
-constexpr int FieldY   = 42;
+constexpr int FieldY   = 31;
 constexpr int Border   = 5;
 
 // In steps of 10 ms.

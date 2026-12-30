@@ -8,9 +8,10 @@
 
 namespace screensaver {
 
-// An 80 x 80 pixel painting, displayed on the same 3x grid as the cat.
+// A painting of 114 x 114 pixels, as large as the glass, displayed on the same 3x grid as the cat.
 class CatGarden {
 public:
+    static constexpr int Cells = 114;
     enum class Season { Autumn, Spring, Summer, Winter };
     explicit CatGarden(Season season = Season::Autumn) : _season(season)
     {
@@ -34,7 +35,7 @@ private:
         int alpha  = 0;
     };
     void resetDust(Dust& dust, bool stagger);
-    std::array<Dust, 16> _dust{};
+    std::array<Dust, 28> _dust{};
     std::uint32_t _last_dust_tick = 0;
     struct Plant {
         int x;
@@ -49,7 +50,7 @@ private:
     };
     std::vector<Plant> _plants;
     void rect(int x, int y, int w, int h, std::uint32_t color);
-    std::array<std::uint16_t, 80 * 80> _pixels{};
+    std::array<std::uint16_t, Cells * Cells> _pixels{};
 };
 
 }  // namespace screensaver

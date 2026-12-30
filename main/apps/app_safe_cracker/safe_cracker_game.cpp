@@ -8,6 +8,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -26,15 +27,15 @@ namespace {
 
 constexpr int ScreenSize   = 240;
 constexpr int Middle       = ScreenSize / 2;
-constexpr int CenterSize   = 80;
-constexpr int DoorRadius   = 119;
-constexpr int RimOuter     = 115;
-constexpr int RimInner     = 104;
-constexpr int DialRadius   = 100;
-constexpr int NumberRadius = 75;
-constexpr int KnobRadius   = 58;
-constexpr int LabelWidth   = 28;
-constexpr int LabelHeight  = 20;
+constexpr int CenterSize   = 116;
+constexpr int DoorRadius   = 171;
+constexpr int RimOuter     = 163;
+constexpr int RimInner     = 148;
+constexpr int DialRadius   = 142;
+constexpr int NumberRadius = 108;
+constexpr int KnobRadius   = 83;
+constexpr int LabelWidth   = 36;
+constexpr int LabelHeight  = 26;
 // Each side of the lowest point of the rim.
 constexpr float LargestAlarmArc = 125.0F;
 constexpr float SirenSeconds    = 0.22F;
@@ -91,7 +92,7 @@ void drawMark(lgfx::LGFX_Sprite& canvas, float degrees, float outer, float inner
 namespace safe_cracker {
 
 SafeCrackerGame::SafeCrackerGame()
-    : _door(createSprite(ScreenSize, ScreenSize)),
+    : _door(createSprite(ScreenSize, ScreenSize, -glass::First)),
       _center(createSprite(CenterSize, CenterSize)),
       _label(createSprite(LabelWidth, LabelHeight))
 {
@@ -203,9 +204,9 @@ void SafeCrackerGame::drawDoor(lgfx::LGFX_Sprite& canvas, int safe)
     for (int number = 0; number < DialNumbers; ++number) {
         const float degrees = static_cast<float>(number) * DegreesPerNumber;
         const bool major    = number % 5 == 0;
-        const Point from    = around(degrees, 95.0F);
-        const Point to      = around(degrees, major ? 87.0F : 91.0F);
-        canvas.drawWideLine(from.x, from.y, to.x, to.y, major ? 1.6F : 0.8F, major ? Theme.text : Theme.secondary);
+        const Point from    = around(degrees, 135.0F);
+        const Point to      = around(degrees, major ? 124.0F : 129.0F);
+        canvas.drawWideLine(from.x, from.y, to.x, to.y, major ? 2.2F : 1.1F, major ? Theme.text : Theme.secondary);
     }
     if (_label != nullptr) {
         auto& label = *_label;
@@ -213,7 +214,7 @@ void SafeCrackerGame::drawDoor(lgfx::LGFX_Sprite& canvas, int safe)
             const float degrees = static_cast<float>(number) * DegreesPerNumber;
             const Point place   = around(degrees, NumberRadius);
             label.fillScreen(Theme.surface);
-            write(label, std::to_string(number).c_str(), LabelWidth / 2, LabelHeight / 2, SmallFont, Theme.text,
+            write(label, std::to_string(number).c_str(), LabelWidth / 2, LabelHeight / 2, HeaderFont, Theme.text,
                   Theme.surface);
             rotated_picture::draw(pictureOf(label), pictureOf(canvas), static_cast<float>(place.x),
                                   static_cast<float>(place.y), degrees);
@@ -230,7 +231,7 @@ void SafeCrackerGame::drawRim(lgfx::LGFX_Sprite& canvas) const
     const float arc    = _rules.alarm() * LargestAlarmArc;
     if (arc > 0.5F) {
         const bool lit = !_rules.tooFast() || std::fmod(_time, 0.2F) < 0.12F;
-        canvas.fillArc(Middle, Middle, RimOuter - 2, RimInner + 2, bottom - arc, bottom + arc,
+        canvas.fillArc(Middle, Middle, RimOuter - 3, RimInner + 3, bottom - arc, bottom + arc,
                        lit ? AlertColor : GoldColor);
     }
     const auto phase = _rules.phase();
@@ -240,12 +241,12 @@ void SafeCrackerGame::drawRim(lgfx::LGFX_Sprite& canvas) const
         for (int index = 0; index < 4; ++index) {
             const float place = (static_cast<float>(index) + run) / 4.0F;
             const Point dot =
-                around(-_angle + static_cast<float>(_rules.direction()) * (12.0F + place * 38.0F), 109.5F);
-            canvas.fillSmoothCircle(dot.x, dot.y, 1 + static_cast<int>(std::lround(3.0F * std::sin(place * 3.14F))),
+                around(-_angle + static_cast<float>(_rules.direction()) * (12.0F + place * 38.0F), 155.5F);
+            canvas.fillSmoothCircle(dot.x, dot.y, 1 + static_cast<int>(std::lround(4.0F * std::sin(place * 3.14F))),
                                     White);
         }
     }
-    drawMark(canvas, -_angle, 114.0F, 93.0F, 6.0F, Middle, Middle, Theme.text);
+    drawMark(canvas, -_angle, 162.0F, 131.0F, 6.0F, Middle, Middle, Theme.text);
 }
 
 void SafeCrackerGame::drawCenter(lgfx::LGFX_Sprite& canvas)
@@ -255,25 +256,30 @@ void SafeCrackerGame::drawCenter(lgfx::LGFX_Sprite& canvas)
     const std::uint32_t light = doorColors(_rules.safe()).rim;
     constexpr int Half        = CenterSize / 2;
     canvas.fillScreen(background);
+    // The time on the left and the points on the right.
+    const int seconds = static_cast<int>(std::ceil(_rules.secondsLeft()));
+    write(canvas, (std::to_string(seconds) + "s").c_str(), 34, 101, SmallFont,
+          seconds <= LastSeconds ? AlertColor : Theme.text, background);
+    write(canvas, std::to_string(_rules.score()).c_str(), 82, 101, SmallFont, White, background);
     if (phase == Phase::Opening) {
-        write(canvas, "Open!", Half, 24, HeaderFont, Theme.text, background);
-        write(canvas, ("+" + std::to_string(_rules.reward())).c_str(), Half, 52, HeaderFont, Theme.text, background);
+        write(canvas, "Open!", Half, 40, HeaderFont, Theme.text, background);
+        write(canvas, ("+" + std::to_string(_rules.reward())).c_str(), Half, 70, HeaderFont, Theme.text, background);
         return;
     }
     if (phase == Phase::TurningBack) {
-        write(canvas, "Turn", Half, 28, HeaderFont, Theme.text, background);
-        write(canvas, "back", Half, 50, HeaderFont, Theme.text, background);
+        write(canvas, "Turn", Half, 46, HeaderFont, Theme.text, background);
+        write(canvas, "back", Half, 70, HeaderFont, Theme.text, background);
         return;
     }
     for (int index = 0; index < NumbersPerSafe; ++index) {
-        canvas.fillSmoothCircle(Half + (index - 1) * 18, 8, 6, index < _rules.found() ? GoldColor : light);
+        canvas.fillSmoothCircle(Half + (index - 1) * 20, 8, 7, index < _rules.found() ? GoldColor : light);
     }
     const bool wrong  = _wrong_left > 0.0F;
     const auto number = std::to_string(Rules::numberAt(_angle));
     const int shake   = wrong ? static_cast<int>(std::lround(std::sin(_wrong_left * 60.0F) * 4.0F)) : 0;
-    write(canvas, number.c_str(), Half + shake, 38, NumberFont, wrong ? AlertColor : Theme.text, background);
+    write(canvas, number.c_str(), Half + shake, 40, NumberFont, wrong ? AlertColor : Theme.text, background);
     const int direction = _rules.direction();
-    drawChevron(canvas, Half + direction * 33, 38, direction, White);
+    drawChevron(canvas, Half + direction * 42, 40, direction, White);
 
     // The same as the sound of the last click, for those who play without it.
     constexpr int Bars = 5;
@@ -282,7 +288,7 @@ void SafeCrackerGame::drawCenter(lgfx::LGFX_Sprite& canvas)
         const int height = 6 + index * 3;
         const bool on    = _rules.onNumber() || (level > 0.0F && level >= static_cast<float>(index) + 0.15F);
         const auto color = on ? (_rules.onNumber() ? GoldColor : White) : light;
-        canvas.fillSmoothRoundRect(Half - 27 + index * 11, 78 - height, 9, height, 3, color);
+        canvas.fillSmoothRoundRect(Half - 27 + index * 11, 82 - height, 9, height, 3, color);
     }
 }
 
@@ -312,12 +318,6 @@ void SafeCrackerGame::draw(lgfx::LGFX_Sprite& canvas)
                                     std::max(1, static_cast<int>(coin.currentRadius())), coin.color);
         }
     }
-
-    const int seconds = static_cast<int>(std::ceil(_rules.secondsLeft()));
-    write(canvas, std::to_string(seconds).c_str(), 8, 15, SmallFont, seconds <= LastSeconds ? AlertColor : Theme.text,
-          Theme.background, lgfx::textdatum_t::middle_left);
-    write(canvas, std::to_string(_rules.score()).c_str(), ScreenSize - 8, 15, SmallFont, Theme.text, Theme.background,
-          lgfx::textdatum_t::middle_right);
 }
 
 void SafeCrackerGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)

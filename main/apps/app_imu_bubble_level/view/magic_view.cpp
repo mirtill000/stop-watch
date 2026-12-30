@@ -6,6 +6,7 @@
 #include "magic_view.h"
 
 #include <algorithm>
+#include <apps/common/gfx/glass.h>
 #include <assets/assets.h>
 #include <cstdio>
 #include <hal/hal.h>
@@ -67,10 +68,17 @@ void MagicView::seedPlatforms()
     for (std::size_t index = 1; index < _platforms.size(); ++index) {
         const auto& previous = _platforms[index - 1];
         const int width      = 44 + static_cast<int>(nextRandom() % 24U);
-        const int x          = static_cast<int>(nextRandom() % static_cast<std::uint32_t>(ScreenSize - width));
+        const int x          = randomX(width);
         const int gap        = 30 + static_cast<int>(nextRandom() % 16U);
         _platforms[index]    = {static_cast<float>(x), previous.y - static_cast<float>(gap), width, 6};
     }
+}
+
+// Not in the corners, that the round glass hides.
+int MagicView::randomX(int width)
+{
+    constexpr int Side = 20;
+    return static_cast<int>(nextRandom() % static_cast<std::uint32_t>(ScreenSize + Side * 2 - width)) - Side;
 }
 
 std::uint32_t MagicView::nextRandom()
@@ -88,7 +96,7 @@ void MagicView::recyclePlatform(Platform& platform)
         }
     }
     platform.width = 44 + static_cast<int>(nextRandom() % 24U);
-    platform.x     = static_cast<float>(nextRandom() % static_cast<std::uint32_t>(ScreenSize - platform.width));
+    platform.x     = static_cast<float>(randomX(platform.width));
     platform.y     = highest - 32.0F - static_cast<float>(nextRandom() % 13U);
 }
 
@@ -108,10 +116,10 @@ void MagicView::update(std::uint32_t currentTime, const ImuData& data)
     const float desired_velocity = -tilt * 3.2F;
     _player_velocity_x += (desired_velocity - _player_velocity_x) * std::min(1.0F, 0.18F * frame_scale);
     _player_x += _player_velocity_x * frame_scale;
-    if (_player_x < -static_cast<float>(PlayerWidth)) {
-        _player_x = static_cast<float>(ScreenSize);
-    } else if (_player_x > static_cast<float>(ScreenSize)) {
-        _player_x = -static_cast<float>(PlayerWidth);
+    if (_player_x < static_cast<float>(glass::First - PlayerWidth)) {
+        _player_x = static_cast<float>(glass::Last);
+    } else if (_player_x > static_cast<float>(glass::Last)) {
+        _player_x = static_cast<float>(glass::First - PlayerWidth);
     }
 
     const float old_y = _player_y;
@@ -146,12 +154,12 @@ void MagicView::update(std::uint32_t currentTime, const ImuData& data)
     }
 
     for (auto& platform : _platforms) {
-        if (platform.y > ScreenSize + 12.0F) {
+        if (platform.y > glass::Last + 12.0F) {
             recyclePlatform(platform);
         }
     }
 
-    if (_player_y > ScreenSize + 12.0F) {
+    if (_player_y > glass::Last + 12.0F) {
         _game_over  = true;
         _magic_best = std::max(_magic_best, _magic_score);
     }
@@ -164,7 +172,7 @@ void MagicView::draw(lgfx::LGFX_Sprite& canvas)
     for (const auto& platform : _platforms) {
         const int x = static_cast<int>(platform.x);
         const int y = static_cast<int>(platform.y);
-        if (y < -8 || y > ScreenSize) {
+        if (y < glass::First - 8 || y > glass::Last) {
             continue;
         }
         canvas.fillRect(x, y, platform.width, platform.height, Clay);

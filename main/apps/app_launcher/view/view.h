@@ -108,8 +108,7 @@ private:
     bool navigationAnimationArrived();
     void beginNavigationInputLock(bool resumeHeldNavigation = false);
     std::uint32_t selectedThemeColor() const;
-    void drawCards(lgfx::LGFX_Sprite& canvas, int offset) const;
-    bool drawSides() const;
+    void drawCards(lgfx::LGFX_Sprite& canvas) const;
     void draw() const;
 
     void onRender() override;

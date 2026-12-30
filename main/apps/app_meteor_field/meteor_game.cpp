@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/fill_polygon.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -131,14 +132,19 @@ void drawStar(lgfx::LGFX_Sprite& canvas, float x, float y, float radius, float a
     star(radius, Flame);
 }
 
+// From the field to the canvas.
+constexpr float FieldShift = glass::Middle - meteor_field::FieldSize / 2.0F;
+
 // Also on the other side of the screen when it is across the edge.
 template <typename Draw>
 void around(float x, float y, float reach, const Draw& draw)
 {
     constexpr float Size = meteor_field::FieldSize;
+    // The field is a little smaller than the glass: near the edge the other side is already seen.
+    reach += FieldShift - static_cast<float>(glass::First);
     for (const float across : {0.0F, x < reach ? Size : (x > Size - reach ? -Size : 0.0F)}) {
         for (const float down : {0.0F, y < reach ? Size : (y > Size - reach ? -Size : 0.0F)}) {
-            draw(x + across, y + down);
+            draw(x + across + FieldShift, y + down + FieldShift);
             if (y >= reach && y <= Size - reach) {
                 break;
             }
@@ -227,10 +233,10 @@ void MeteorGame::drawTop(lgfx::LGFX_Sprite& canvas) const
 void MeteorGame::draw(lgfx::LGFX_Sprite& canvas)
 {
     canvas.fillScreen(Sky);
-    for (int star = 0; star < 26; ++star) {
-        const int x = (star * 97 + 31) % ScreenSize;
-        const int y = (star * 61 + star * star * 7 + 13) % ScreenSize;
-        if (x < 70 && y < 32) {
+    for (int star = 0; star < 48; ++star) {
+        const int x = glass::First + (star * 97 + 31) % glass::Size;
+        const int y = glass::First + (star * 61 + star * star * 7 + 13) % glass::Size;
+        if (x > 0 && x < 70 && y > 4 && y < 32) {
             // The score is there.
             continue;
         }
@@ -250,13 +256,14 @@ void MeteorGame::draw(lgfx::LGFX_Sprite& canvas)
     }
     for (const auto& shot : _rules.shots()) {
         if (shot.left > 0.0F) {
-            canvas.fillSmoothCircle(rounded(shot.x), rounded(shot.y), 3, ShotColor);
+            around(shot.x, shot.y, 3.0F,
+                   [&](float x, float y) { canvas.fillSmoothCircle(rounded(x), rounded(y), 3, ShotColor); });
         }
     }
     for (const auto& dot : _dust.items()) {
         if (dot.alive()) {
-            canvas.fillSmoothCircle(rounded(dot.x), rounded(dot.y), std::max(1, rounded(dot.currentRadius())),
-                                    dot.color);
+            canvas.fillSmoothCircle(rounded(dot.x + FieldShift), rounded(dot.y + FieldShift),
+                                    std::max(1, rounded(dot.currentRadius())), dot.color);
         }
     }
     if (!_rules.shipGone() && _rules.ships() > 0) {
@@ -280,7 +287,7 @@ void MeteorGame::draw(lgfx::LGFX_Sprite& canvas)
     if (_rules.triple() > 0.0F) {
         constexpr int Width = 80;
         const int part      = std::max(6, rounded(_rules.triple() / TripleSeconds * static_cast<float>(Width)));
-        canvas.fillSmoothRoundRect(Middle - Width / 2, 228, part, 6, 3, ShotColor);
+        canvas.fillSmoothRoundRect(Middle - Width / 2, 262, part, 6, 3, ShotColor);
     }
 }
 

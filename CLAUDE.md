@@ -2,7 +2,7 @@
 
 Port to the **M5Stack StopWatch (C152)** of Capitano, the extension of the original firmware of the M5Stack Chain Captain (C160), with the
 same graphics. The original is in `mirtill000/cap-chain`. Hardware, limits and tests of the port: `docs/stopwatch.md`, to read first.
-What the other documents tell as tried on the device was tried on the Captain, **never on a StopWatch**.
+What the other documents tell as tried on the device was tried on the Captain, **not on a StopWatch**.
 This file has rules, features, phases and progress: **if a session is interrupted, start again from here**.
 Speak Italian with the user. Everything in the repository is in English: UI texts, code, comments, documents and this file.
 
@@ -22,7 +22,7 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 
 | Phase | Content | Status | Notes |
 |---|---|---|---|
-| SW | Port to the StopWatch | compiled and seen in the simulator | `docs/stopwatch.md`, `docs/ui/stopwatch/`; every test on the device is to do |
+| SW | Port to the StopWatch; the whole round glass (0.38.0) | first version started on the device (two photos of the user); 0.38.0 compiled and seen in the simulator | `docs/stopwatch.md`, `docs/ui/stopwatch/`; its tests are to do |
 | 0 | Original simulator | seen in the simulator | 8 screens in `docs/ui/original/` |
 | 0 | Original firmware | compiled | 2476912 bytes, `dependencies.lock` unchanged |
 | 0 | 16 MB backup and `docs/restore.md` | tried on the device | `Backup OK` reported by the user; SHA-256 not given; restore not tried |
@@ -65,9 +65,13 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 
 Update this section before every interruption: what is halfway, what blocks, next step.
 
-- **StopWatch, next step:** first flash by the user, after a backup and with their ok, then the tests of `docs/stopwatch.md` in order.
-- The apps draw 240x240: `hal/round_screen` enlarges and fills the glass, `hal/touch_keys` turns the finger into buttons. A game that needs
-  quick presses calls `Hal::useImmediateTouch()`; who draws beyond the canvas uses `gfxSideCanvas()` and `presentWideGfx()`.
+- **StopWatch, next step:** the user, who saw the old square in the photos, flashes 0.38.0 with their ok, then the tests of
+  `docs/stopwatch.md` in order, first of all the fps in Check-up.
+- The canvas is 240x240 with a margin of 50 pixels all around: draw from `glass::First` to `glass::Last` (`common/gfx/glass.h`), texts
+  and buttons within 0-239, `glass::shows()` to skip what is out of sight. A sprite that is copied to the canvas byte by byte needs
+  the same margin; pixels are reached only with `gfx::CanvasPixels`. `patches/M5GFX-margin.patch` must be made again when M5GFX changes.
+- `hal/round_screen` enlarges the canvas, `hal/touch_keys` turns the finger into buttons. A game that needs quick presses calls
+  `Hal::useImmediateTouch()`.
 - Vibration only through `common/haptics`. The apps with infrared are installed only if `Hal::isIrUnitEnabled()`.
 - The pin expander is used by more tasks: always through `hal::internal::ioeSetOutput()` and its companions.
 - **Repository in English:** on request of the user, documents and this file were translated after 0.29.0. New ones are written in

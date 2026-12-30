@@ -8,6 +8,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -19,7 +20,7 @@ namespace {
 
 constexpr int ScreenSize       = 240;
 constexpr int Middle           = ScreenSize / 2;
-constexpr int CellSize         = ScreenSize / sand_art::GridSize;
+constexpr int CellSize         = glass::Size / sand_art::GridSize;
 constexpr float PaletteSeconds = 1.4F;
 // Turning the device to guide the sand must not erase it.
 constexpr float EraseFlick = 420.0F;
@@ -119,25 +120,26 @@ void SandGame::drawPalette(lgfx::LGFX_Sprite& canvas) const
 
 void SandGame::draw(lgfx::LGFX_Sprite& canvas)
 {
-    std::array<std::uint16_t, static_cast<std::size_t>(ScreenSize) * CellSize> lines;
+    std::array<std::uint16_t, static_cast<std::size_t>(glass::Size) * CellSize> lines{};
     for (int y = 0; y < GridSize; ++y) {
         const std::uint8_t* cells = _rules.row(y);
-        for (std::size_t x = 0; x < GridSize; ++x) {
+        const Chord chord         = chordAt(y);
+        const auto last           = static_cast<std::size_t>(chord.last);
+        for (auto x = static_cast<std::size_t>(chord.first); x <= last; ++x) {
             const std::uint16_t color = _colors[cells[x]];
             for (std::size_t line = 0; line < CellSize; ++line) {
-                lines[line * ScreenSize + x * CellSize]     = color;
-                lines[line * ScreenSize + x * CellSize + 1] = color;
+                lines[line * glass::Size + x * CellSize]     = color;
+                lines[line * glass::Size + x * CellSize + 1] = color;
             }
         }
-        canvas.pushImage(0, y * CellSize, ScreenSize, CellSize, reinterpret_cast<const lgfx::swap565_t*>(lines.data()));
+        canvas.pushImage(glass::First, glass::First + y * CellSize, glass::Size, CellSize,
+                         reinterpret_cast<const lgfx::swap565_t*>(lines.data()));
     }
 
     // Where it comes from, in its color.
-    const auto place = [](float cells) {
-        return std::clamp(static_cast<int>(std::lround(cells * CellSize)), 13, ScreenSize - 13);
-    };
-    const int x = place(_rules.spoutX());
-    const int y = place(_rules.spoutY());
+    const auto place = [](float cells) { return glass::First + static_cast<int>(std::lround(cells * CellSize)); };
+    const int x      = place(_rules.spoutX());
+    const int y      = place(_rules.spoutY());
     canvas.fillSmoothCircle(x, y, 12, Theme.text);
     canvas.fillSmoothCircle(x, y, _rules.pouring() ? 9 : 6, SandColors[static_cast<std::size_t>(_rules.color())]);
 

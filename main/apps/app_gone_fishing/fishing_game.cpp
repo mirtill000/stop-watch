@@ -10,6 +10,7 @@
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/image.h>
 #include <apps/common/gfx/image_reader.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -246,26 +247,26 @@ std::string FishingGame::summary() const
 
 void FishingGame::drawLake(lgfx::LGFX_Sprite& canvas) const
 {
-    canvas.fillRect(0, 0, ScreenSize, Horizon, Sky);
-    canvas.fillSmoothCircle(190, 58, 18, Sun);
+    canvas.fillRect(glass::First, glass::First, glass::Size, Horizon - glass::First, Sky);
+    canvas.fillSmoothCircle(196, 50, 20, Sun);
     canvas.fillSmoothCircle(40, Horizon + 40, 72, FarHill);
     canvas.fillSmoothCircle(150, Horizon + 78, 104, FarHill);
-    canvas.fillSmoothCircle(226, Horizon + 50, 70, NearHill);
-    canvas.fillSmoothCircle(-4, Horizon + 62, 76, NearHill);
-    canvas.fillRect(0, Horizon, ScreenSize, 42, DeepLake);
-    canvas.fillRect(0, Horizon + 42, ScreenSize, ScreenSize - Horizon - 42, Lake);
+    canvas.fillSmoothCircle(256, Horizon + 50, 78, NearHill);
+    canvas.fillSmoothCircle(-24, Horizon + 62, 84, NearHill);
+    canvas.fillRect(glass::First, Horizon, glass::Size, 42, DeepLake);
+    canvas.fillRect(glass::First, Horizon + 42, glass::Size, glass::Last + 1 - Horizon - 42, Lake);
     // Longer and faster near the pier.
-    for (int index = 0; index < 9; ++index) {
+    for (int index = 0; index < 11; ++index) {
         const float near = static_cast<float>(index) / 8.0F;
         const int y      = Horizon + 10 + rounded(near * near * 100.0F);
         const int width  = 14 + rounded(near * 26.0F);
         const float way  = _time * (4.0F + 7.0F * near) + static_cast<float>(index * 97);
-        const int x      = static_cast<int>(way) % (ScreenSize + 60) - 50;
+        const int x      = static_cast<int>(way) % (glass::Size + 60) - 100;
         canvas.fillSmoothRoundRect(x, y, width, 3, 1, Wave);
-        canvas.fillSmoothRoundRect((x + 150) % (ScreenSize + 60) - 50, y + 4, width * 2 / 3, 3, 1, Wave);
+        canvas.fillSmoothRoundRect((x + 280) % (glass::Size + 60) - 100, y + 4, width * 2 / 3, 3, 1, Wave);
     }
-    canvas.fillRect(56, PierTop, 128, ScreenSize - PierTop, WoodEdge);
-    for (int plank = 0; plank < 3; ++plank) {
+    canvas.fillRect(56, PierTop, 128, glass::Last + 1 - PierTop, WoodEdge);
+    for (int plank = 0; plank < 7; ++plank) {
         canvas.fillSmoothRoundRect(52, PierTop + 2 + plank * 13, 136, 10, 4, Wood);
     }
 }
@@ -277,7 +278,7 @@ void FishingGame::drawLine(lgfx::LGFX_Sprite& canvas) const
     const Place place    = placeAt(_rules.distance());
     const bool line_out  = phase == Phase::Waiting || phase == Phase::Bite || phase == Phase::Reeling;
     const float swing    = _swing * 34.0F;
-    const Point handle   = {198, 246};
+    const Point handle   = {212, 292};
     const Point tip      = {rounded(170.0F - swing * 0.8F - tension * 34.0F),
                             rounded(112.0F + std::abs(swing) * 0.4F + tension * 44.0F)};
     const Point rod_bend = {rounded(192.0F - swing * 0.2F), rounded(164.0F - tension * 26.0F)};

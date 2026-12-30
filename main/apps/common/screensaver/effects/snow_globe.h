@@ -18,7 +18,7 @@ struct Vector {
     float y = 0.0F;
 };
 
-inline constexpr float Radius = 92.0F;
+inline constexpr float Radius = 160.0F;
 
 struct Flake {
     Vector place;
@@ -52,7 +52,7 @@ public:
     {
         return _whirl;
     }
-    const std::array<Flake, 110>& flakes() const
+    const std::array<Flake, 200>& flakes() const
     {
         return _flakes;
     }
@@ -65,7 +65,7 @@ private:
     float _whirl = 0.0F;
     // From 0 to 1, the part of the flakes on the ground.
     float _settled = 0.5F;
-    std::array<Flake, 110> _flakes{};
+    std::array<Flake, 200> _flakes{};
 };
 
 }  // namespace snow_globe

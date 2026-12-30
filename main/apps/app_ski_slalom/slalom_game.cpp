@@ -8,6 +8,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -189,7 +190,7 @@ void SlalomGame::drawTracks(lgfx::LGFX_Sprite& canvas) const
     for (std::size_t index = 0; index + 1 < _tracks.size(); ++index) {
         const auto& from = _tracks[(_next_track + index) % _tracks.size()];
         const auto& to   = _tracks[(_next_track + index + 1) % _tracks.size()];
-        if (from.y <= 0.0F || to.first || screenY(to.y) < 0) {
+        if (from.y <= 0.0F || to.first || screenY(to.y) < glass::First) {
             continue;
         }
         const float across = 4.0F * std::cos(to.angle * Radians);
@@ -203,7 +204,7 @@ void SlalomGame::drawTracks(lgfx::LGFX_Sprite& canvas) const
 void SlalomGame::drawGate(lgfx::LGFX_Sprite& canvas, const Gate& gate) const
 {
     const int y = screenY(gate.y);
-    if (gate.y < 0.0F || y < -8 || y > ScreenSize + 30) {
+    if (gate.y < 0.0F || y < glass::First - 8 || y > glass::Last + 30) {
         return;
     }
     const auto color = gate.done ? (gate.passed ? Green : Done) : (gate.red ? Red : Blue);
@@ -220,13 +221,12 @@ void SlalomGame::drawGate(lgfx::LGFX_Sprite& canvas, const Gate& gate) const
 void SlalomGame::drawFinish(lgfx::LGFX_Sprite& canvas) const
 {
     const int y = screenY(_rules.finish());
-    if (_rules.finish() <= 0.0F || y < -40 || y > ScreenSize + 10) {
+    if (_rules.finish() <= 0.0F || y < glass::First - 12 || y > glass::Last + 10) {
         return;
     }
-    for (int square = 0; square < 40; ++square) {
+    for (int square = 0; square < 30; ++square) {
         const int row = square % 2;
-        canvas.fillRect(square / 2 * 12 + 12 * row, y + row * 6, 12, 6, Ink);
-        canvas.fillRect(square / 2 * 24, y, 12, 6, Ink);
+        canvas.fillRect(glass::First + square / 2 * 24 + 12 * row, y + row * 6, 12, 6, Ink);
     }
 }
 
@@ -252,11 +252,11 @@ void SlalomGame::draw(lgfx::LGFX_Sprite& canvas)
     const auto& skier = _rules.skier();
     canvas.fillScreen(Snow);
     // Soft waves of snow, that show the speed.
-    for (int wave = 0; wave < 7; ++wave) {
-        constexpr float Span = 280.0F;
+    for (int wave = 0; wave < 10; ++wave) {
+        constexpr float Span = 400.0F;
         const float place    = static_cast<float>(wave) * 40.0F - skier.y;
-        const int y          = rounded(place - Span * std::floor(place / Span)) - 20;
-        const int x          = (wave * 83 + 20) % 200;
+        const int y          = rounded(place - Span * std::floor(place / Span)) + glass::First - 20;
+        const int x          = glass::First + (wave * 83 + 20) % 300;
         canvas.fillSmoothRoundRect(x - 10, y, 60 + wave % 3 * 14, 6, 3, Wave);
     }
     drawTracks(canvas);
@@ -271,7 +271,7 @@ void SlalomGame::draw(lgfx::LGFX_Sprite& canvas)
         }
         for (const auto& tree : _rules.trees()) {
             const int y = screenY(tree.y);
-            if ((tree.y <= skier.y) == behind && y > -10 && y < ScreenSize + 44) {
+            if ((tree.y <= skier.y) == behind && y > glass::First - 10 && y < glass::Last + 44) {
                 drawTree(canvas, Middle + rounded(tree.x), y, tree.size);
             }
         }

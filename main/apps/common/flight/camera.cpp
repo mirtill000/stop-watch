@@ -16,7 +16,7 @@ constexpr float Center  = flight::Camera::ScreenSize / 2.0F;
 constexpr float Focus = 150.0F;
 constexpr float Near  = 0.5F;
 // Cut a little outside of the screen.
-constexpr float Side = (Center + 4.0F) / Focus;
+constexpr float Side = (Center + flight::Camera::Margin + 4.0F) / Focus;
 
 float dot(const flight::Point& a, const flight::Point& b)
 {
@@ -116,18 +116,19 @@ Polygon Camera::projectShape(const Point* corners, std::size_t count) const
 void Camera::groundInRow(int row, int& first, int& last) const
 {
     // A pixel shows the ground when its direction goes down.
-    const int width   = static_cast<int>(ScreenSize);
-    const float start = Focus * _ahead.z - (static_cast<float>(row) + 0.5F - Center) * _up.z;
-    const float slope = _right.z;
-    first             = 0;
-    last              = width - 1;
+    constexpr int First = -static_cast<int>(Margin);
+    constexpr int Last  = static_cast<int>(ScreenSize + Margin) - 1;
+    const float start   = Focus * _ahead.z - (static_cast<float>(row) + 0.5F - Center) * _up.z;
+    const float slope   = _right.z;
+    first               = First;
+    last                = Last;
     if (std::abs(slope) < 0.0001F) {
         if (start >= 0.0F) {
-            last = -1;
+            last = First - 1;
         }
         return;
     }
-    const float edge = std::clamp(Center - start / slope, -1.0F, static_cast<float>(width) + 1.0F);
+    const float edge = std::clamp(Center - start / slope, First - 1.0F, Last + 2.0F);
     if (slope > 0.0F) {
         last = std::min(last, static_cast<int>(std::floor(edge)) - 1);
     } else {

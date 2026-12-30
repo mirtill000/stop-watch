@@ -8,6 +8,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/glass.h>
 #include <assets/assets.h>
 #include <cmath>
 #include <hal/hal.h>
@@ -16,18 +17,17 @@ using namespace uitk;
 
 namespace {
 
-constexpr int ScreenWidth  = 240;
-constexpr int ScreenHeight = 240;
+constexpr int ScreenWidth = 240;
 
 constexpr int DecorationX      = -72;
-constexpr int DecorationY      = -17;
+constexpr int DecorationY      = -80;
 constexpr int DecorationWidth  = 268;
-constexpr int DecorationHeight = 265;
+constexpr int DecorationHeight = 328;
 constexpr int DecorationRadius = 56;
 
 constexpr int HelpX      = 60;
 constexpr int HelpY      = 11;
-constexpr int HelpWidth  = 231;
+constexpr int HelpWidth  = 270;
 constexpr int HelpHeight = 75;
 constexpr int HelpRadius = 27;
 
@@ -67,11 +67,11 @@ constexpr int StatusBorderWidth  = 3;
 constexpr float EntryDuration                = 0.68F;
 constexpr float DecorationEntryStart         = 0.00F;
 constexpr float DecorationEntryEnd           = 0.64F;
-constexpr int DecorationEntryOffsetX         = -156;
-constexpr int DecorationEntryOffsetY         = -132;
+constexpr int DecorationEntryOffsetX         = -250;
+constexpr int DecorationEntryOffsetY         = -200;
 constexpr int EntryMargin                    = 10;
-constexpr int WaveformEntryOffsetX           = ScreenWidth + EntryMargin;
-constexpr int IndicatorEntryOffsetX          = ScreenWidth;
+constexpr int WaveformEntryOffsetX           = glass::Size + EntryMargin;
+constexpr int IndicatorEntryOffsetX          = glass::Size;
 constexpr float WaveformLineRadius           = 1.0F;
 constexpr float PageTransitionVisualDuration = 0.32F;
 constexpr float PageTransitionBounce         = 0.08F;
@@ -88,13 +88,13 @@ constexpr int FeedbackShakeAmplitude         = 7;
 // Keep the complete help button outside the viewport on the first entry frame.
 // Recorder's 80px card offset is enough for its 194px cards, but this button
 // starts at x=60 and is 231px wide, so its offset must follow the geometry.
-constexpr int EntryOffset    = ScreenWidth - HelpX + EntryMargin;
+constexpr int EntryOffset    = glass::Last + 1 - HelpX + EntryMargin;
 constexpr int PressOffset    = 6;
 constexpr int PressDirection = 1;
 
 constexpr std::uint32_t WaveformHighlightColor = 0x00F2A0;
 
-static_assert(HelpX + EntryOffset > ScreenWidth);
+static_assert(HelpX + EntryOffset > glass::Last);
 
 const lgfx::LVGLFont HelpFont{&font_noto_sans_semibold_20};
 const lgfx::LVGLFont BadgeFont{&font_noto_sans_semibold_24};
@@ -148,7 +148,7 @@ std::uint32_t blendColor(std::uint32_t from, std::uint32_t to, float progress)
 void drawSurface(lgfx::LGFX_Sprite& canvas, int x, int y, int width, int height, int radius, int borderWidth,
                  std::uint32_t fill, std::uint32_t border)
 {
-    if (width <= 0 || height <= 0 || x >= ScreenWidth || y >= ScreenHeight || x + width <= 0 || y + height <= 0) {
+    if (width <= 0 || height <= 0 || !glass::shows(x, y, width, height)) {
         return;
     }
     radius      = std::clamp(radius, 0, std::min(width, height) / 2);
@@ -548,7 +548,7 @@ IrCopyView::RenderState IrCopyView::sampleRenderState()
 
     if (_page_transition_active) {
         const float progress         = std::clamp(_page_progress.directValue(), 0.0F, 1.0F);
-        result.pageTransitionOffsetX = _page_direction * roundToInt(ScreenWidth * (1.0F - progress));
+        result.pageTransitionOffsetX = _page_direction * roundToInt(glass::Size * (1.0F - progress));
     }
 
     if (_status == StatusWindowKind::None) return result;
@@ -593,10 +593,10 @@ void IrCopyView::drawWaveformPanel(lgfx::LGFX_Sprite& canvas, int slot, int offs
     const int cardX = CardX + offsetX;
     const int cardY = CardY + offsetY;
     drawSurface(canvas, cardX, cardY, CardWidth, CardHeight, CardRadius, CardBorder, BackgroundColor, CardBorderColor);
-    const int clipX      = std::max(0, cardX + CardBorder);
-    const int clipY      = std::max(0, cardY + CardBorder);
-    const int clipRight  = std::min(ScreenWidth, cardX + CardWidth - CardBorder);
-    const int clipBottom = std::min(ScreenHeight, cardY + CardHeight - CardBorder);
+    const int clipX      = std::max(glass::First, cardX + CardBorder);
+    const int clipY      = std::max(glass::First, cardY + CardBorder);
+    const int clipRight  = std::min(glass::Last + 1, cardX + CardWidth - CardBorder);
+    const int clipBottom = std::min(glass::Last + 1, cardY + CardHeight - CardBorder);
     if (clipRight <= clipX || clipBottom <= clipY) return;
     canvas.setClipRect(clipX, clipY, clipRight - clipX, clipBottom - clipY);
     if (!_render_state.captured[static_cast<std::size_t>(slot)]) {
@@ -637,13 +637,13 @@ void IrCopyView::drawWaveformPanel(lgfx::LGFX_Sprite& canvas, int slot, int offs
         }
         drawWaveLine(previousX, previousY, right + offsetX, previousY);
     }
-    canvas.setClipRect(0, 0, canvas.width(), canvas.height());
+    canvas.clearClipRect();
 }
 
 void IrCopyView::draw(std::uint32_t /*currentTime*/)
 {
     auto& canvas = GetHAL().gfxCanvas();
-    canvas.setClipRect(0, 0, canvas.width(), canvas.height());
+    canvas.clearClipRect();
     canvas.clear(BackgroundColor);
     canvas.fillSmoothRoundRect(DecorationX + _render_state.decorationOffsetX,
                                DecorationY + _render_state.decorationOffsetY, DecorationWidth, DecorationHeight,
@@ -665,7 +665,7 @@ void IrCopyView::draw(std::uint32_t /*currentTime*/)
     const int waveformEntryOffsetX = _render_state.waveformOffsetX;
     if (_render_state.pageTransitionActive) {
         const int previousOffsetX =
-            waveformEntryOffsetX + _render_state.pageTransitionOffsetX - _page_direction * ScreenWidth;
+            waveformEntryOffsetX + _render_state.pageTransitionOffsetX - _page_direction * glass::Size;
         const int selectedOffsetX = waveformEntryOffsetX + _render_state.pageTransitionOffsetX;
         drawWaveformPanel(canvas, static_cast<int>(_render_state.previousSlot), previousOffsetX, 0);
         drawWaveformPanel(canvas, static_cast<int>(_render_state.selectedSlot), selectedOffsetX, 0);
@@ -683,7 +683,7 @@ void IrCopyView::draw(std::uint32_t /*currentTime*/)
         const int radius  = std::clamp(frame.operationRadius, 0, std::min(width, height) / 2);
         if (frame.status == StatusWindowKind::Copying && frame.statusBorderWidth > 0) {
             const int connectorX     = x + width;
-            const int connectorWidth = ScreenWidth - connectorX;
+            const int connectorWidth = glass::Last + 1 - connectorX;
             if (connectorWidth > 0) {
                 const int connectorY = y + (height - frame.statusBorderWidth) / 2;
                 canvas.fillRect(connectorX, connectorY, connectorWidth, frame.statusBorderWidth, frame.statusBorder);

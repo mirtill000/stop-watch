@@ -5,6 +5,7 @@
  */
 #include "starry_night_screensaver.h"
 
+#include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
 #include <algorithm>
 #include <cmath>
@@ -25,6 +26,11 @@ struct Building {
     int brightness;
 };
 
+bool visible(int x, int y)
+{
+    return glass::showsAround(static_cast<float>(glass::First + x), static_cast<float>(glass::First + y), 0.0F);
+}
+
 std::uint32_t lightColor(int level)
 {
     return (static_cast<std::uint32_t>(level * 4 / 5) << 16) | (static_cast<std::uint32_t>(level * 15 / 16) << 8) |
@@ -35,8 +41,11 @@ std::uint32_t lightColor(int level)
 
 namespace screensaver {
 
-void StarryNightScreensaver::init(int width, int height, std::uint32_t now)
+void StarryNightScreensaver::init(int, int, std::uint32_t now)
 {
+    // Places are from the corner of the canvas, beyond the glass.
+    const int width  = glass::Size;
+    const int height = glass::Size;
     _skyline.clear();
     _meteor       = {};
     _meteor_wait  = 11000;
@@ -58,7 +67,7 @@ void StarryNightScreensaver::init(int width, int height, std::uint32_t now)
     // Black buildings have no visible outline: their window grids define the skyline.
     for (int x = 2; x < width - 4;) {
         const int building_width  = std::min(random.getInt(10, 21), width - x);
-        const int building_height = random.getInt(height / 6, height * 2 / 5);
+        const int building_height = random.getInt(height / 5, height * 9 / 20);
         buildings.push_back(
             {x, height - building_height, building_width, random.getInt(0, 3), random.getInt(190, 245)});
         x += building_width + random.getInt(-2, 3);
@@ -98,7 +107,7 @@ void StarryNightScreensaver::init(int width, int height, std::uint32_t now)
                         break;
                     }
                 }
-                if (covered) {
+                if (covered || !visible(x, y)) {
                     continue;
                 }
                 const auto nominal =
@@ -112,13 +121,13 @@ void StarryNightScreensaver::init(int width, int height, std::uint32_t now)
         }
     }
 
-    const int star_count = width * height / 72;
+    const int star_count = width * height / 95;
     _stars.reserve(star_count);
     // A dense but separated field of single pixels, with no stars showing through buildings.
     for (int attempt = 0; attempt < star_count * 12 && static_cast<int>(_stars.size()) < star_count; ++attempt) {
         const int x = random.getInt(1, std::max(1, width - 2));
         const int y = random.getInt(1, std::max(1, height - 2));
-        if (x >= width || y >= _skyline[x] - 2) {
+        if (x >= width || y >= _skyline[x] - 2 || !visible(x, y)) {
             continue;
         }
         const bool crowded = std::any_of(_stars.begin(), _stars.end(), [x, y](const Light& star) {
@@ -199,8 +208,8 @@ bool StarryNightScreensaver::updateMeteor(std::uint32_t elapsed)
         }
         const int width   = static_cast<int>(_skyline.size());
         const bool right  = random.getInt(0, 1) != 0;
-        _meteor.x         = width * (right ? 0.15F : 0.85F);
-        _meteor.y         = random.getFloat(8.0F, std::max(8.0F, _beacon_y * 0.55F));
+        _meteor.x         = width * (right ? 0.22F : 0.78F);
+        _meteor.y         = random.getFloat(50.0F, std::max(50.0F, _beacon_y * 0.65F));
         _meteor.velocityX = random.getFloat(130.0F, 190.0F) * (right ? 1.0F : -1.0F);
         _meteor.velocityY = random.getFloat(45.0F, 85.0F);
         _meteor.duration  = random.getInt(600, 1000);
@@ -228,15 +237,16 @@ void StarryNightScreensaver::draw(lgfx::LGFX_Sprite& canvas) const
     const auto draw_lights = [&canvas](const std::vector<Light>& lights) {
         for (const auto& light : lights) {
             if (light.level != 0) {
-                canvas.fillRect(light.x, light.y, light.width, light.height, lightColor(light.level));
+                canvas.fillRect(glass::First + light.x, glass::First + light.y, light.width, light.height,
+                                lightColor(light.level));
             }
         }
     };
     draw_lights(_stars);
     draw_lights(_windows);
     if (_beacon_on) {
-        canvas.drawPixel(_beacon_x, _beacon_y, 0xFF3838U);
-        canvas.drawPixel(_beacon_x + 1, _beacon_y, 0xB81818U);
+        canvas.drawPixel(glass::First + _beacon_x, glass::First + _beacon_y, 0xFF3838U);
+        canvas.drawPixel(glass::First + _beacon_x + 1, glass::First + _beacon_y, 0xB81818U);
     }
     if (_meteor.active) {
         const float speed = std::hypot(_meteor.velocityX, _meteor.velocityY);
@@ -246,7 +256,7 @@ void StarryNightScreensaver::draw(lgfx::LGFX_Sprite& canvas) const
             const int y = static_cast<int>(std::lround(_meteor.y - tail * _meteor.velocityY / speed));
             if (x >= 0 && x < static_cast<int>(_skyline.size()) && y >= 0 && y < _skyline[x] - 1) {
                 const int level = static_cast<int>((255 - tail * 17) * fade);
-                canvas.drawPixel(x, y, lightColor(level));
+                canvas.drawPixel(glass::First + x, glass::First + y, lightColor(level));
             }
         }
     }

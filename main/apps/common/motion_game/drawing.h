@@ -22,7 +22,7 @@ struct Point {
 Point around(float degrees, float radius, int x, int y);
 
 // Like the canvas. Empty without memory.
-std::unique_ptr<lgfx::LGFX_Sprite> createSprite(int width, int height);
+std::unique_ptr<lgfx::LGFX_Sprite> createSprite(int width, int height, int margin = 0);
 rotated_picture::Picture pictureOf(lgfx::LGFX_Sprite& sprite);
 
 void write(lgfx::LGFX_Sprite& canvas, const char* text, int x, int y, const lgfx::IFont& font, std::uint32_t color,

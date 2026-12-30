@@ -73,7 +73,7 @@ constexpr float FearForce = 150.0F;
 constexpr float TopFin = 1.45F;
 constexpr float LowFin = 1.25F;
 
-constexpr float CrabReach = 62.0F;
+constexpr float CrabReach = 88.0F;
 constexpr float CrabSpeed = 16.0F;
 
 // From 0, lying on a table that is never quite level, to 1.
@@ -108,7 +108,7 @@ float follow(float value, float target, float rate, float seconds)
 
 Aquarium::Aquarium(std::uint32_t seed, const std::vector<Guest>& guests) : _random(seed)
 {
-    constexpr std::array<float, 5> Sizes = {19.0F, 16.0F, 16.0F, 14.0F, 13.0F};
+    constexpr std::array<float, 5> Sizes = {23.0F, 20.0F, 19.0F, 17.0F, 16.0F};
     _fish.resize(std::clamp(guests.size(), Sizes.size(), MaximumFish));
     for (std::size_t index = 0; index < _fish.size(); ++index) {
         auto& fish = _fish[index];
@@ -127,14 +127,14 @@ Aquarium::Aquarium(std::uint32_t seed, const std::vector<Guest>& guests) : _rand
         place(bubble, true);
     }
     for (auto& grain : _grains) {
-        grain.place.x = _random.between(-104.0F, 104.0F);
+        grain.place.x = _random.between(-126.0F, 126.0F);
     }
     _crab.pause = 2.0F;
 }
 
 float Aquarium::surface(float x) const
 {
-    return _level + _water.height(x * _narrowness);
+    return Surface + _water.height(x);
 }
 
 float Aquarium::floor(float x) const
@@ -183,6 +183,13 @@ void Aquarium::step(float seconds, const Motion& motion)
     walk(seconds);
 }
 
+// Inside the round glass.
+float Aquarium::aside(const Fish& fish)
+{
+    const float room = std::sqrt(std::max(0.0F, Reach * Reach - fish.place.y * fish.place.y)) - fish.size;
+    return std::clamp(fish.place.x, -room, room);
+}
+
 // Between the sand and the surface, which can come down on the fish.
 float Aquarium::depth(const Fish& fish, float seconds) const
 {
@@ -209,8 +216,6 @@ void Aquarium::turn(float seconds, const Motion& motion)
     const float speed  = limited(wanted, TurningLimit + (ShakingLimit - TurningLimit) * shake);
     _drag              = wanted - speed;
     _angle             = turned(_angle + speed * seconds);
-    _level             = levelAt(_angle, Surface);
-    _narrowness        = std::max(std::abs(std::sin(_angle / Degrees)), std::abs(std::cos(_angle / Degrees)));
 }
 
 void Aquarium::moveWater(float seconds, const Motion& motion)
@@ -238,7 +243,7 @@ void Aquarium::splash(float seconds)
         }
         // One place for each free drop: more waves, more drops.
         const float x     = _random.between(-Water::Width / 2.0F, Water::Width / 2.0F);
-        const float speed = _water.rise(x * _narrowness);
+        const float speed = _water.rise(x);
         if (speed > SplashSpeed && _random.part() < DropsRate * seconds) {
             drop.place  = {x, surface(x) + 1.0F};
             drop.speed  = {_random.between(-34.0F, 34.0F) + current(x, Surface).x * 0.5F,
@@ -258,7 +263,7 @@ void Aquarium::fly(Drop& drop, float seconds)
     drop.place.x += drop.speed.x * seconds;
     drop.place.y += drop.speed.y * seconds;
     if (drop.speed.y < 0.0F && drop.place.y <= surface(drop.place.x)) {
-        _water.disturb(drop.place.x * _narrowness, -9.0F * drop.radius, 6.0F);
+        _water.disturb(drop.place.x, -9.0F * drop.radius, 6.0F);
         drop.radius = 0.0F;
     }
 }
@@ -268,7 +273,7 @@ void Aquarium::foam(Fizz& fizz, float seconds)
     if (fizz.radius <= 0.0F) {
         // Where the surface moves fast, up or down.
         const float x = _random.between(-Water::Width / 2.0F, Water::Width / 2.0F);
-        if (std::abs(_water.rise(x * _narrowness)) > FizzSpeed && _random.part() < FizzRate * seconds) {
+        if (std::abs(_water.rise(x)) > FizzSpeed && _random.part() < FizzRate * seconds) {
             fizz.radius = _random.between(1.0F, 2.4F);
             fizz.place  = {x, surface(x) - _random.between(5.0F, 12.0F + 26.0F * _stir)};
         }
@@ -296,7 +301,7 @@ void Aquarium::sink(Grain& grain, float seconds)
     grain.speed.x      = follow(grain.speed.x, 0.0F, 1.2F, seconds);
     grain.speed.y      = follow(grain.speed.y, -GrainFall, 1.2F, seconds);
     const Vector drift = current(grain.place.x, grain.place.y);
-    grain.place.x      = std::clamp(grain.place.x + (grain.speed.x + drift.x) * seconds, -108.0F, 108.0F);
+    grain.place.x      = std::clamp(grain.place.x + (grain.speed.x + drift.x) * seconds, -130.0F, 130.0F);
     grain.place.y += (grain.speed.y + drift.y) * seconds;
     grain.place.y = std::min(grain.place.y, surface(grain.place.x) - 6.0F);
     grain.afloat  = grain.place.y > floor(grain.place.x);
@@ -306,7 +311,7 @@ void Aquarium::chooseGoal(Fish& fish)
 {
     if (fish.fear > 0.0F) {
         // Together, in the middle.
-        fish.goal     = {_random.between(-60.0F, 60.0F), _random.between(-38.0F, 26.0F)};
+        fish.goal     = {_random.between(-85.0F, 85.0F), _random.between(-54.0F, 38.0F)};
         fish.patience = _random.between(1.5F, 3.0F);
         return;
     }
@@ -314,14 +319,14 @@ void Aquarium::chooseGoal(Fish& fish)
     const float bottom = Floor + 18.0F + LowFin * fish.size;
     // A visible stretch of water, not only a turn on the spot.
     for (int attempt = 0; attempt < 8; ++attempt) {
-        fish.goal          = {_random.between(-86.0F, 86.0F), _random.between(bottom, top)};
+        fish.goal          = {_random.between(-130.0F, 130.0F), _random.between(bottom, top)};
         const float x      = fish.goal.x - fish.place.x;
         const bool visible = std::hypot(fish.goal.x, fish.goal.y) < Reach - fish.size;
-        if (visible && std::abs(x) > 45.0F) {
+        if (visible && std::abs(x) > 62.0F) {
             break;
         }
     }
-    fish.goal.x   = std::clamp(fish.goal.x, -76.0F, 76.0F);
+    fish.goal.x   = std::clamp(fish.goal.x, -112.0F, 112.0F);
     fish.patience = _random.between(5.0F, 11.0F);
 }
 
@@ -346,15 +351,15 @@ void Aquarium::swim(Fish& fish, float seconds)
     fish.carried.y      = follow(fish.carried.y, drift.y * FishDrift, CarryRate, seconds);
     fish.place.x += (fish.speed.x + fish.carried.x) * seconds;
     fish.place.y += (fish.speed.y + fish.carried.y) * seconds;
-    fish.place.x = std::clamp(fish.place.x, -92.0F, 92.0F);
     fish.place.y = depth(fish, seconds);
+    fish.place.x = aside(fish);
     tumble(fish, seconds);
     // One that hurries just below the surface lifts it.
     const float pace_now = std::hypot(fish.speed.x, fish.speed.y);
     const float below    = surface(fish.place.x) - fish.place.y - TopFin * fish.size;
     if (pace_now > 1.6F * CalmSpeed && below < 14.0F) {
-        _water.disturb(fish.place.x * _narrowness,
-                       pace_now * fish.size * 0.12F * seconds * (1.0F - below / 14.0F) * 10.0F, fish.size * 0.6F);
+        _water.disturb(fish.place.x, pace_now * fish.size * 0.12F * seconds * (1.0F - below / 14.0F) * 10.0F,
+                       fish.size * 0.6F);
     }
     if (std::abs(fish.speed.x) > 3.0F) {
         fish.facing = follow(fish.facing, fish.speed.x > 0.0F ? 1.0F : -1.0F, 6.0F, seconds);
@@ -392,9 +397,10 @@ void Aquarium::makeRoom(Fish& first, Fish& second, float seconds) const
     // More up and down: they swim to the sides.
     const Vector move = {way.x / distance * push * 0.7F, (way.y >= 0.0F ? 1.0F : -1.0F) * push};
     for (auto& [fish, sign] : {std::pair<Fish&, float>{first, -1.0F}, {second, 1.0F}}) {
-        fish.place.x = std::clamp(fish.place.x + sign * move.x, -92.0F, 92.0F);
+        fish.place.x += sign * move.x;
         fish.place.y += sign * move.y;
         fish.place.y = depth(fish, seconds);
+        fish.place.x = aside(fish);
     }
 }
 
@@ -402,7 +408,7 @@ void Aquarium::place(Bubble& bubble, bool anywhere)
 {
     bubble.radius  = _random.between(2.0F, 5.0F);
     bubble.phase   = _random.between(0.0F, 6.0F);
-    bubble.place.x = _random.between(-88.0F, 88.0F);
+    bubble.place.x = _random.between(-125.0F, 125.0F);
     bubble.place.y = floor(bubble.place.x) - (anywhere ? 0.0F : _random.between(0.0F, 90.0F));
     if (anywhere) {
         bubble.place.y = _random.between(Floor, Surface);
@@ -423,7 +429,7 @@ void Aquarium::rise(Bubble& bubble, float seconds)
         bubble.radius *= 1.0F + 0.0016F * up;
     }
     if (bubble.place.y > surface(bubble.place.x) - bubble.radius) {
-        _water.disturb(bubble.place.x * _narrowness, 7.0F * bubble.radius, 5.0F);
+        _water.disturb(bubble.place.x, 7.0F * bubble.radius, 5.0F);
         place(bubble, false);
     }
 }

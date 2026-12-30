@@ -1,5 +1,6 @@
 #include "cat_garden.h"
 
+#include <apps/common/gfx/glass.h>
 #include <algorithm>
 #include <cmath>
 #include <tools/random/random.hpp>
@@ -155,6 +156,16 @@ std::uint32_t winterColor(std::uint32_t autumn)
 
 namespace screensaver {
 
+namespace {
+
+// The places of the leaves were chosen on 80 cells.
+int wide(int place)
+{
+    return place * CatGarden::Cells / 80;
+}
+
+}  // namespace
+
 std::uint32_t CatGarden::color(std::uint32_t autumn) const
 {
     switch (_season) {
@@ -173,9 +184,9 @@ void CatGarden::rect(int x, int y, int w, int h, std::uint32_t color)
 {
     color            = this->color(color);
     const auto pixel = lgfx::color565((color >> 16) & 255, (color >> 8) & 255, color & 255);
-    for (int py = std::max(0, y); py < std::min(80, y + h); ++py) {
-        for (int px = std::max(0, x); px < std::min(80, x + w); ++px) {
-            _pixels[py * 80 + px] = pixel;
+    for (int py = std::max(0, y); py < std::min(Cells, y + h); ++py) {
+        for (int px = std::max(0, x); px < std::min(Cells, x + w); ++px) {
+            _pixels[py * Cells + px] = pixel;
         }
     }
 }
@@ -185,14 +196,14 @@ void CatGarden::init(std::uint32_t now)
     _last_dust_tick = now;
     for (auto& dust : _dust) resetDust(dust, true);
     _plants.clear();
-    _plants.reserve(48);
+    _plants.reserve(96);
     auto& rng         = smooth_ui_toolkit::Random::getInstance();
     const auto random = [&rng](int n) { return rng.getInt(0, n - 1); };
 
     // Smooth, irregular patches of the same ground palette. Generate once per
     // visit; broad variation dominates and smaller variation breaks up edges.
-    std::array<float, 36> broad;
-    std::array<float, 121> detail;
+    std::array<float, 81> broad;
+    std::array<float, 256> detail;
     for (auto& value : broad) value = rng.getFloat(0.0F, 1.0F);
     for (auto& value : detail) value = rng.getFloat(0.0F, 1.0F);
     const auto sample = [](const auto& field, int stride, int spacing, int x, int y) {
@@ -205,17 +216,17 @@ void CatGarden::init(std::uint32_t now)
         const float bottom = field[(gy + 1) * stride + gx] * (1.0F - tx) + field[(gy + 1) * stride + gx + 1] * tx;
         return top * (1.0F - ty) + bottom * ty;
     };
-    for (int y = 0; y < 80; ++y) {
-        for (int x = 0; x < 80; ++x) {
-            const float value         = sample(broad, 6, 16, x, y) * 0.85F + sample(detail, 11, 8, x, y) * 0.15F;
+    for (int y = 0; y < Cells; ++y) {
+        for (int x = 0; x < Cells; ++x) {
+            const float value         = sample(broad, 9, 16, x, y) * 0.85F + sample(detail, 16, 8, x, y) * 0.15F;
             const std::uint32_t color = value < 0.30F ? 0x999D6CU : (value > 0.69F ? 0xB1AB79U : 0xA4A373U);
             rect(x, y, 1, 1, color);
         }
     }
-    for (int i = 0; i < 125; ++i) {
-        const int x = 2 + random(76);
-        const int y = 2 + random(76);
-        if (x > 18 && x < 62 && y > 18 && y < 62 && i % 5 != 0) {
+    for (int i = 0; i < 250; ++i) {
+        const int x = 2 + random(Cells - 4);
+        const int y = 2 + random(Cells - 4);
+        if (x > 28 && x < 86 && y > 28 && y < 86 && i % 5 != 0) {
             continue;
         }
         const bool gold = random(3) == 0;
@@ -230,7 +241,7 @@ void CatGarden::init(std::uint32_t now)
     constexpr int leaves[][2] = {{10, 18}, {15, 20}, {63, 9},  {68, 12}, {71, 39}, {8, 52},
                                  {24, 69}, {29, 72}, {46, 11}, {49, 48}, {73, 74}};
     for (unsigned i = 0; i < sizeof(leaves) / sizeof(leaves[0]); ++i) {
-        const int x = leaves[i][0] + random(7) - 3, y = leaves[i][1] + random(7) - 3;
+        const int x = wide(leaves[i][0]) + random(7) - 3, y = wide(leaves[i][1]) + random(7) - 3;
         rect(x, y, 3, 1, i % 2 ? 0xBC985D : 0xAF8056);
         rect(x + 1, y - 1, 2, 1, i % 2 ? 0xC6A36A : 0xBB9161);
         rect(x - 1, y + 1, 1, 1, 0x8A8058);
@@ -238,7 +249,7 @@ void CatGarden::init(std::uint32_t now)
 
     constexpr int stones[][2] = {{8, 32}, {12, 34}, {55, 15}, {58, 16}, {37, 73}, {72, 49}};
     for (const auto& anchor : stones) {
-        const std::array<int, 2> p = {anchor[0] + random(7) - 3, anchor[1] + random(7) - 3};
+        const std::array<int, 2> p = {wide(anchor[0]) + random(7) - 3, wide(anchor[1]) + random(7) - 3};
         rect(p[0], p[1] + 1, 3, 1, 0x87876C);
         rect(p[0], p[1], 3, 1, 0xAEAA90);
         rect(p[0] + 1, p[1] - 1, 2, 1, 0xC2BBA0);
@@ -267,13 +278,13 @@ void CatGarden::init(std::uint32_t now)
         _plants.push_back(flower);
     };
     constexpr int flowers[][2] = {{6, 9}, {10, 11}, {7, 13}, {69, 24}, {73, 27}, {17, 64}};
-    for (const auto& anchor : flowers) addFlower(anchor[0], anchor[1]);
+    for (const auto& anchor : flowers) addFlower(wide(anchor[0]), wide(anchor[1]));
     if (_season == Season::Spring || _season == Season::Summer) {
         constexpr int wildflowers[][2] = {{27, 9}, {51, 15}, {6, 42}, {71, 55}, {38, 72}, {57, 69}};
-        for (const auto& anchor : wildflowers) addFlower(anchor[0], anchor[1]);
+        for (const auto& anchor : wildflowers) addFlower(wide(anchor[0]), wide(anchor[1]));
     } else if (_season == Season::Winter) {
         constexpr int snowdrops[][2] = {{28, 10}, {52, 16}, {7, 43}, {70, 56}};
-        for (const auto& anchor : snowdrops) addFlower(anchor[0], anchor[1]);
+        for (const auto& anchor : snowdrops) addFlower(wide(anchor[0]), wide(anchor[1]));
     }
     update(now);
 }
@@ -282,8 +293,8 @@ void CatGarden::resetDust(Dust& dust, bool stagger)
 {
     auto& random    = smooth_ui_toolkit::Random::getInstance();
     const bool snow = _season == Season::Winter;
-    dust.x          = random.getFloat(8.0F, 224.0F);
-    dust.y          = snow ? random.getFloat(0.0F, 130.0F) : random.getFloat(45.0F, 235.0F);
+    dust.x          = random.getFloat(-42.0F, 274.0F);
+    dust.y          = snow ? random.getFloat(-50.0F, 170.0F) : random.getFloat(10.0F, 285.0F);
     dust.life       = snow ? random.getFloat(7.0F, 12.0F) : random.getFloat(9.0F, 16.0F);
     dust.age        = stagger ? random.getFloat(0.0F, dust.life) : 0.0F;
     dust.speed      = snow ? random.getFloat(7.0F, 14.0F) : random.getFloat(2.0F, 4.0F);
@@ -322,19 +333,19 @@ bool CatGarden::update(std::uint32_t now)
 void CatGarden::draw(lgfx::LGFX_Sprite& canvas) const
 {
     // Merge neighboring equal pixels; most of the image is large flat areas.
-    for (int y = 0; y < 80; ++y) {
-        for (int x = 0; x < 80;) {
-            const auto color = _pixels[y * 80 + x];
+    for (int y = 0; y < Cells; ++y) {
+        for (int x = 0; x < Cells;) {
+            const auto color = _pixels[y * Cells + x];
             int end          = x + 1;
-            while (end < 80 && _pixels[y * 80 + end] == color) {
+            while (end < Cells && _pixels[y * Cells + end] == color) {
                 ++end;
             }
-            canvas.fillRect(x * 3, y * 3, (end - x) * 3, 3, color);
+            canvas.fillRect(glass::First + x * 3, glass::First + y * 3, (end - x) * 3, 3, color);
             x = end;
         }
     }
     const auto pixelRect = [this, &canvas](int x, int y, int w, int h, std::uint32_t color) {
-        canvas.fillRect(x * 3, y * 3, w * 3, h * 3, this->color(color));
+        canvas.fillRect(glass::First + x * 3, glass::First + y * 3, w * 3, h * 3, this->color(color));
     };
     for (const auto& plant : _plants) {
         const int x = plant.x, y = plant.y, tip = x + plant.sway;

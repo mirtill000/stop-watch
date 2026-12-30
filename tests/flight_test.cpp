@@ -131,26 +131,26 @@ void camera()
         const float head  = degrees(generator);
         const Point place = {degrees(generator), degrees(generator), 50.0F};
         view.place(place, head, pitch, bank);
-        for (int row = 0; row < 240; row += 7) {
+        for (int row = -50; row < 290; row += 7) {
             int first = 0;
             int last  = 0;
             view.groundInRow(row, first, last);
-            CHECK(first >= 0 && last < 240);
+            CHECK(first >= -50 && last < 290);
             for (int count = 0; count < 4; ++count) {
                 // A point of the ground must be seen inside the range of its row.
                 const Point ground = {place.x + degrees(generator) * 3, place.y + degrees(generator) * 3, 0.0F};
                 const auto seen    = view.project(ground);
-                if (!seen.visible || seen.position.x < 1 || seen.position.x > 238 || seen.position.y < 0 ||
-                    seen.position.y >= 240) {
+                if (!seen.visible || seen.position.x < -49 || seen.position.x > 288 || seen.position.y < -50 ||
+                    seen.position.y >= 290) {
                     continue;
                 }
-                view.groundInRow(static_cast<int>(seen.position.y), first, last);
+                view.groundInRow(static_cast<int>(std::floor(seen.position.y)), first, last);
                 CHECK(first - 1 <= seen.position.x && seen.position.x <= last + 2);
                 // Its mirror image in the sky must not.
                 const auto sky = view.project({ground.x, ground.y, 100.0F});
-                if (sky.visible && sky.position.x > 1 && sky.position.x < 238 && sky.position.y >= 0 &&
-                    sky.position.y < 240) {
-                    view.groundInRow(static_cast<int>(sky.position.y), first, last);
+                if (sky.visible && sky.position.x > -49 && sky.position.x < 288 && sky.position.y >= -50 &&
+                    sky.position.y < 290) {
+                    view.groundInRow(static_cast<int>(std::floor(sky.position.y)), first, last);
                     CHECK(sky.position.x <= first + 1 || sky.position.x >= last - 1);
                 }
             }
@@ -166,7 +166,7 @@ void camera()
         const Point shape[4] = {{x, y, 0}, {x + 40, y, 0}, {x + 40, y + 40, 0}, {x, y + 40, 0}};
         const auto polygon   = view.projectShape(shape, 4);
         for (std::size_t index = 0; index < polygon.count; ++index) {
-            CHECK(std::abs(polygon.points[index].x - 120) < 130 && std::abs(polygon.points[index].y - 120) < 130);
+            CHECK(std::abs(polygon.points[index].x - 120) < 180 && std::abs(polygon.points[index].y - 120) < 180);
         }
         const auto middle = view.project({x + 20, y + 20, 0});
         if (middle.visible && std::abs(middle.position.x - 120) < 120 && std::abs(middle.position.y - 120) < 120) {

@@ -36,18 +36,19 @@ private:
     void seedPlatforms();
     void recyclePlatform(Platform& platform);
     std::uint32_t nextRandom();
+    int randomX(int width);
 
-    std::array<Platform, 8> _platforms = {};
-    std::uint32_t _random_state        = 0x4D414749U;
-    std::uint32_t _last_update         = 0;
-    std::uint32_t _magic_score         = 0;
-    std::uint32_t _magic_best          = 0;
-    float _magic_score_progress        = 0.0F;
-    float _player_x                    = 113.0F;
-    float _player_y                    = 190.0F;
-    float _player_velocity_x           = 0.0F;
-    float _player_velocity_y           = -7.6F;
-    bool _game_over                    = false;
+    std::array<Platform, 11> _platforms = {};
+    std::uint32_t _random_state         = 0x4D414749U;
+    std::uint32_t _last_update          = 0;
+    std::uint32_t _magic_score          = 0;
+    std::uint32_t _magic_best           = 0;
+    float _magic_score_progress         = 0.0F;
+    float _player_x                     = 113.0F;
+    float _player_y                     = 190.0F;
+    float _player_velocity_x            = 0.0F;
+    float _player_velocity_y            = -7.6F;
+    bool _game_over                     = false;
 };
 
 }  // namespace view

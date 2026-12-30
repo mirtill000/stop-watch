@@ -48,6 +48,7 @@ std::unique_ptr<lgfx::LGFX_Sprite> createSprite()
     auto sprite = std::make_unique<lgfx::LGFX_Sprite>(&GetHAL().gfxCanvas());
     sprite->setColorDepth(GetHAL().gfxCanvas().getColorDepth());
     sprite->setPsram(true);
+    sprite->setMargin(GetHAL().gfxCanvas().margin());
     if (sprite->createSprite(ScreenSize, ScreenSize) == nullptr) {
         return nullptr;
     }

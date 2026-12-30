@@ -7,6 +7,7 @@
 
 #include <M5GFX.h>
 #include <algorithm>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/audio/audio.h>
 #include <cmath>
 #include <hal/hal.h>
@@ -14,19 +15,19 @@
 namespace {
 
 constexpr float ScreenSize   = 240.0F;
-constexpr float Top          = 38.0F;
+constexpr float Top          = 26.0F;
 constexpr float Radius       = 5.0F;
-constexpr float PaddleWidth  = 50.0F;
+constexpr float PaddleWidth  = 56.0F;
 constexpr float PaddleHeight = 10.0F;
-constexpr float PaddleY      = 218.0F;
+constexpr float PaddleY      = 236.0F;
 constexpr float PaddlePace   = 260.0F;
 constexpr float PaddleGain   = 1800.0F;
 
-constexpr int BrickWidth  = 28;
-constexpr int BrickHeight = 13;
+constexpr int BrickWidth  = 33;
+constexpr int BrickHeight = 15;
 constexpr int BrickGap    = 5;
 constexpr int BrickX      = (240 - bricks::Columns * (BrickWidth + BrickGap) + BrickGap) / 2;
-constexpr int BrickY      = 50;
+constexpr int BrickY      = 46;
 
 constexpr int StartingBalls  = 3;
 constexpr float StartingPace = 135.0F;
@@ -36,6 +37,13 @@ constexpr float MaximumPace  = 240.0F;
 constexpr float MaximumAngle = 1.05F;
 
 constexpr std::uint32_t RowColors[bricks::Rows] = {0xE58FA3, 0xF2B077, 0xF4D27A, 0x9FD3A0, 0x93BCE8};
+
+// How far from the middle the glass goes at this height.
+float halfWidth(float y)
+{
+    const float down = y - glass::Middle;
+    return std::sqrt(std::max(0.0F, glass::Radius * glass::Radius - down * down));
+}
 
 int rounded(float value)
 {
@@ -116,7 +124,8 @@ void BricksGame::movePaddle()
     const float change = PaddleGain * game::StepSeconds;
     _paddle_speed += std::clamp(wanted - _paddle_speed, -change, change);
     const float next = _paddle + _paddle_speed * game::StepSeconds;
-    _paddle          = std::clamp(next, PaddleWidth / 2.0F + 4.0F, ScreenSize - PaddleWidth / 2.0F - 4.0F);
+    const float room = halfWidth(PaddleY + PaddleHeight) - PaddleWidth / 2.0F;
+    _paddle          = std::clamp(next, glass::Middle - room, glass::Middle + room);
     if (_paddle != next) {
         _paddle_speed = 0.0F;
     }
@@ -132,9 +141,11 @@ void BricksGame::step()
 
     // One axis at a time: a step is shorter than the radius and than a brick.
     _ball_x += _speed_x * game::StepSeconds;
-    if (_ball_x < Radius || _ball_x > ScreenSize - Radius) {
-        _ball_x  = std::clamp(_ball_x, Radius, ScreenSize - Radius);
-        _speed_x = -_speed_x;
+    // The sides are the edge of the glass, but they send it back as if they were straight.
+    if (const float room = halfWidth(_ball_y) - Radius; std::abs(_ball_x - glass::Middle) > room) {
+        const float side = _ball_x < glass::Middle ? -1.0F : 1.0F;
+        _ball_x          = glass::Middle + side * room;
+        _speed_x         = -side * std::abs(_speed_x);
         audio::play_tone(300, 0.02F, 0.3F);
     }
     hitBricks(false);
@@ -151,7 +162,7 @@ void BricksGame::step()
         audio::play_tone(990, 0.15F);
         ++_level;
         buildLevel();
-    } else if (_ball_y > ScreenSize + Radius) {
+    } else if (_ball_y > glass::Last + Radius) {
         audio::play_tone(180, 0.18F);
         --_balls;
         placeBall();
@@ -213,7 +224,7 @@ void BricksGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
     }
     // Spare balls below the paddle.
     for (int ball = 0; ball < _balls - 1; ++ball) {
-        canvas.fillSmoothCircle(12 + ball * 12, 234, 3, Theme.accent);
+        canvas.fillSmoothCircle(120 + (2 * ball - _balls + 2) * 7, 264, 4, Theme.accent);
     }
     canvas.fillSmoothRoundRect(rounded(_paddle - PaddleWidth / 2.0F), rounded(PaddleY), rounded(PaddleWidth),
                                rounded(PaddleHeight), 5, Theme.text);

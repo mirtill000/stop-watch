@@ -24,7 +24,7 @@ class Water {
 public:
     static constexpr std::size_t Modes = 20;
     // Of the glass.
-    static constexpr float Width = 240.0F;
+    static constexpr float Width = 320.0F;
 
     Water();
 
@@ -53,8 +53,5 @@ private:
     // From 0, still, to 1, about to break: such waves lose more.
     float _steepness = 0.0F;
 };
-
-// Height of the surface at rest in a square glass turned by these degrees, always with the same water.
-float levelAt(float degrees, float upright);
 
 }  // namespace aquarium

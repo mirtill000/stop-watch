@@ -8,6 +8,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -76,7 +77,7 @@ void drawFace(lgfx::LGFX_Sprite& canvas, int x, int y, float radius, bool happy,
     const int inner = std::max(1, outer - std::max(1, rounded(radius * 0.1F)));
     const int mouth = y + rounded(radius * (happy ? 0.12F : 0.6F));
     // M5GFX cannot draw an arc that is wholly above or below the screen.
-    if (mouth + outer < 0 || mouth - outer >= ScreenSize) {
+    if (mouth + outer < glass::First || mouth - outer > glass::Last) {
         return;
     }
     if (happy) {
@@ -245,9 +246,9 @@ void PlanetGame::drawStars(lgfx::LGFX_Sprite& canvas) const
 {
     canvas.fillScreen(Space);
     constexpr int Cell    = 46;
-    constexpr int Columns = ScreenSize / Cell + 3;
-    const auto left       = static_cast<int>(std::floor(_sky.x / Cell)) - 1;
-    const auto top        = static_cast<int>(std::floor(_sky.y / Cell)) - 1;
+    constexpr int Columns = glass::Size / Cell + 3;
+    const auto left       = static_cast<int>(std::floor((_sky.x + glass::First) / Cell)) - 1;
+    const auto top        = static_cast<int>(std::floor((_sky.y + glass::First) / Cell)) - 1;
     for (int row = top; row < top + Columns; ++row) {
         for (int column = left; column < left + Columns; ++column) {
             const std::uint32_t kind = scatter(column, row);
@@ -272,7 +273,7 @@ void PlanetGame::drawBodies(lgfx::LGFX_Sprite& canvas, bool large) const
         const int y        = PlanetY + rounded(body.place.y * _scale);
         const float radius = body.radius * _scale;
         const int reach    = rounded(radius * 1.6F) + 5;
-        if (x > -reach && x < ScreenSize + reach && y > -reach && y < ScreenSize + reach) {
+        if (glass::showsAround(static_cast<float>(x), static_cast<float>(y), static_cast<float>(reach))) {
             drawBody(canvas, x, y, radius, body.look, !large);
         }
     }
@@ -334,9 +335,10 @@ void PlanetGame::drawTitlePage(lgfx::LGFX_Sprite& canvas, int page)
         _look = index;
     }
     canvas.fillScreen(Space);
-    for (int star = 0; star < 24; ++star) {
+    for (int star = 0; star < 48; ++star) {
         const std::uint32_t kind = scatter(star, page + 7);
-        canvas.fillSmoothCircle(static_cast<int>(kind % 240U), static_cast<int>((kind >> 8U) % 160U),
+        canvas.fillSmoothCircle(glass::First + static_cast<int>(kind % 340U),
+                                glass::First + static_cast<int>((kind >> 9U) % 340U),
                                 1 + static_cast<int>((kind >> 20U) % 2U), Star);
     }
     if (open) {

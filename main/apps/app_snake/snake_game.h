@@ -18,8 +18,8 @@ inline constexpr game::Theme Theme = {
     .accent     = 0x7CC578,
 };
 
-inline constexpr int Columns = 13;
-inline constexpr int Rows    = 12;
+inline constexpr int Columns = 19;
+inline constexpr int Rows    = 16;
 
 struct Cell {
     int x = 0;

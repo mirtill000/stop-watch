@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/flight/flight_view.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -186,15 +187,14 @@ void GliderGame::drawArrow(lgfx::LGFX_Sprite& canvas) const
     // Only when the ring cannot be seen.
     const auto& ring = _rules.rings()[0];
     const auto seen  = _camera.project({ring.x, ring.y, ring.height});
-    if (seen.visible && seen.position.x > 8.0F && seen.position.x < 232.0F && seen.position.y > 30.0F &&
-        seen.position.y < 236.0F) {
+    if (seen.visible && seen.position.y > 30.0F && glass::showsAround(seen.position.x, seen.position.y, -14.0F)) {
         return;
     }
     const auto& plane = _rules.plane();
     const float side  = turned(std::atan2(ring.x - plane.x, ring.y - plane.y) / Radians - _view_heading);
     const float up    = (ring.height - plane.height) * 0.6F;
     const float way   = std::atan2(side, up) / Radians;
-    const auto place  = motion_game::around(way, 78.0F, Middle, 122);
+    const auto place  = motion_game::around(way, 92.0F, Middle, 126);
     const auto tip    = motion_game::around(way, 15.0F, place.x, place.y);
     const auto left   = motion_game::around(way - 130.0F, 13.0F, place.x, place.y);
     const auto right  = motion_game::around(way + 130.0F, 13.0F, place.x, place.y);
@@ -211,11 +211,11 @@ void GliderGame::drawWind(lgfx::LGFX_Sprite& canvas) const
     }
     // Lines that cross the sky, longer when it is stronger.
     const int length = rounded(std::abs(side) * 5.0F);
-    for (int line = 0; line < 7; ++line) {
-        constexpr float Span = 300.0F;
+    for (int line = 0; line < 10; ++line) {
+        constexpr float Span = 420.0F;
         const float moved    = _streaks * (0.8F + 0.1F * static_cast<float>(line % 4)) + static_cast<float>(line * 97);
-        const int x          = rounded(moved - Span * std::floor(moved / Span)) - 30;
-        canvas.fillSmoothRoundRect(x, 48 + line * 25, length, 3, 1, White);
+        const int x          = rounded(moved - Span * std::floor(moved / Span)) + glass::First - 30;
+        canvas.fillSmoothRoundRect(x, -24 + line * 29, length, 3, 1, White);
     }
     // The same, where it can be read.
     const int half = std::min(26, 8 + rounded(std::abs(side) * 2.2F));

@@ -47,6 +47,7 @@ Minimum heap measured on the device; the simulator does not test it.
 | 0.36.1, Pocket Lock (`docs/pocket-lock.md`) | 2826448 | 5242880 (ota_0 / ota_1) | 53.9% | in Check-up: to report | to report |
 | 0.37.0, Settings reorganized, Sync Now (`docs/settings.md`) | 2831664 | 5242880 (ota_0 / ota_1) | 54.0% | in Check-up: to report | to report |
 | 0.37.0 for the StopWatch (`docs/stopwatch.md`) | 2834016 | 5242880 (ota_0 / ota_1) | 54.1% | in Check-up: to report | to report |
+| 0.38.0, the whole round glass (`docs/stopwatch.md`) | 2836464 | 5242880 (ota_0 / ota_1) | 54.1% | in Check-up: to report | to report |
 
 Since Phase 2 the firmware writes the minimum heap in the serial log 15 s after startup (`HAL-OTA: running ...`).
 When Wi-Fi Scan closes it writes the free internal heap, the largest block and the minimum (`HAL-WIFI-SCAN: stopped ...`): these

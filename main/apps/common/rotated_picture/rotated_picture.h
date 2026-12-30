@@ -12,11 +12,14 @@
 namespace rotated_picture {
 
 struct Picture {
+    // The one at 0, 0.
     std::uint16_t* pixels = nullptr;
     int width             = 0;
     int height            = 0;
     // The two bytes of each color are exchanged.
     bool swapped = false;
+    // Pixels all around the width and the height that are drawn too.
+    int margin = 0;
 };
 
 // Draws the whole source with its center at x, y, turned clockwise by some degrees. The two must have the same colors.

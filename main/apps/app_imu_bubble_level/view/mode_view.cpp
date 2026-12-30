@@ -6,6 +6,7 @@
 #include "mode_view.h"
 
 #include <algorithm>
+#include <apps/common/gfx/glass.h>
 #include <cmath>
 
 namespace {
@@ -35,8 +36,8 @@ FloatPoint rotateAroundScreenCenter(const FloatPoint& point, float angle)
 
 void fillHorizontalSpan(lgfx::LGFX_Sprite& canvas, int y, int startX, int endX, std::uint32_t color)
 {
-    const int clipped_start = std::clamp(startX, 0, view::LevelScreenSize);
-    const int clipped_end   = std::clamp(endX, 0, view::LevelScreenSize);
+    const int clipped_start = std::clamp(startX, glass::First, glass::Last + 1);
+    const int clipped_end   = std::clamp(endX, glass::First, glass::Last + 1);
     if (clipped_start < clipped_end) {
         canvas.fillRect(clipped_start, y, clipped_end - clipped_start, 1, color);
     }
@@ -44,8 +45,8 @@ void fillHorizontalSpan(lgfx::LGFX_Sprite& canvas, int y, int startX, int endX, 
 
 void fillVerticalSpan(lgfx::LGFX_Sprite& canvas, int x, int startY, int endY, std::uint32_t color)
 {
-    const int clipped_start = std::clamp(startY, 0, view::LevelScreenSize);
-    const int clipped_end   = std::clamp(endY, 0, view::LevelScreenSize);
+    const int clipped_start = std::clamp(startY, glass::First, glass::Last + 1);
+    const int clipped_end   = std::clamp(endY, glass::First, glass::Last + 1);
     if (clipped_start < clipped_end) {
         canvas.fillRect(x, clipped_start, 1, clipped_end - clipped_start, color);
     }
@@ -53,7 +54,7 @@ void fillVerticalSpan(lgfx::LGFX_Sprite& canvas, int x, int startY, int endY, st
 
 void fillBoundaryPixel(lgfx::LGFX_Sprite& canvas, int x, int y, float coverage, std::uint32_t color)
 {
-    if (x < 0 || x >= view::LevelScreenSize || y < 0 || y >= view::LevelScreenSize || coverage <= 0.0F) {
+    if (!glass::shows(x, y, 1, 1) || coverage <= 0.0F) {
         return;
     }
 
@@ -92,28 +93,28 @@ void drawLevelSurface(lgfx::LGFX_Sprite& canvas, float orientation, const LevelT
     // Scan along the dominant normal axis. Each scanline has one partially covered edge pixel, so the boundary stays
     // antialiased without the internal seams produced by a triangle fan.
     if (std::fabs(normal_x) >= std::fabs(normal_y)) {
-        for (int y = 0; y < LevelScreenSize; ++y) {
+        for (int y = glass::First; y <= glass::Last; ++y) {
             const float sample_y = static_cast<float>(y) + 0.5F;
             const float boundary = surface_pivot.x - normal_y * (sample_y - surface_pivot.y) / normal_x;
             const int edge       = static_cast<int>(std::floor(boundary));
             if (normal_x > 0.0F) {
                 fillBoundaryPixel(canvas, edge, y, static_cast<float>(edge + 1) - boundary, color);
-                fillHorizontalSpan(canvas, y, edge + 1, LevelScreenSize, color);
+                fillHorizontalSpan(canvas, y, edge + 1, glass::Last + 1, color);
             } else {
-                fillHorizontalSpan(canvas, y, 0, edge, color);
+                fillHorizontalSpan(canvas, y, glass::First, edge, color);
                 fillBoundaryPixel(canvas, edge, y, boundary - static_cast<float>(edge), color);
             }
         }
     } else {
-        for (int x = 0; x < LevelScreenSize; ++x) {
+        for (int x = glass::First; x <= glass::Last; ++x) {
             const float sample_x = static_cast<float>(x) + 0.5F;
             const float boundary = surface_pivot.y - normal_x * (sample_x - surface_pivot.x) / normal_y;
             const int edge       = static_cast<int>(std::floor(boundary));
             if (normal_y > 0.0F) {
                 fillBoundaryPixel(canvas, x, edge, static_cast<float>(edge + 1) - boundary, color);
-                fillVerticalSpan(canvas, x, edge + 1, LevelScreenSize, color);
+                fillVerticalSpan(canvas, x, edge + 1, glass::Last + 1, color);
             } else {
-                fillVerticalSpan(canvas, x, 0, edge, color);
+                fillVerticalSpan(canvas, x, glass::First, edge, color);
                 fillBoundaryPixel(canvas, x, edge, boundary - static_cast<float>(edge), color);
             }
         }

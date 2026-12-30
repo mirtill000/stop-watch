@@ -27,7 +27,6 @@ private:
     std::array<Unit, 12> _units{};
     std::array<bool, 3> _last_save_used{};
     std::array<std::array<bool, 12>, 12> _contacts{};
-    int _max_x = 222, _max_y = 222;
     std::uint32_t _last_frame = 0;
     std::uint32_t _win_time   = 0;
     bool _won                 = false;

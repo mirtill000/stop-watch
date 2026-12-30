@@ -25,8 +25,8 @@ constexpr int LineSpacing  = 28;
 constexpr std::uint32_t SuccessBackgroundColor = 0xD3FFCB;
 constexpr std::uint32_t SuccessTextColor       = 0x37672D;
 
-constexpr int HighlightPanelX      = 11;
-constexpr int HighlightPanelWidth  = 218;
+constexpr int HighlightPanelX      = -7;
+constexpr int HighlightPanelWidth  = 254;
 constexpr int HighlightPanelHeight = 30;
 constexpr int HighlightPanelRadius = 10;
 

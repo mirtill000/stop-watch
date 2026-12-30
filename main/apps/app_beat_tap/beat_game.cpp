@@ -16,13 +16,13 @@ using motion_game::write;
 
 namespace {
 
-constexpr int LaneWidth     = 66;
-constexpr int LaneGap       = 9;
+constexpr int LaneWidth     = 84;
+constexpr int LaneGap       = 8;
 constexpr int LaneX         = (240 - beat_tap::Lanes * LaneWidth - (beat_tap::Lanes - 1) * LaneGap) / 2;
-constexpr int LaneY         = 44;
-constexpr int LaneBottom    = 232;
-constexpr int LineY         = 196;
-constexpr int NoteWidth     = 50;
+constexpr int LaneY         = 38;
+constexpr int LaneBottom    = 310;
+constexpr int LineY         = 214;
+constexpr int NoteWidth     = 64;
 constexpr int NoteHeight    = 20;
 constexpr float FallSeconds = 1.7F;
 
@@ -133,7 +133,7 @@ void BeatGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
         const auto color = lit ? (_marks[lane] == Mark::Missed ? 0xD8CBD2U : PressColors[lane]) : White;
         canvas.fillSmoothRoundRect(x + 6 - grow, LineY - 14 - grow, LaneWidth - 12 + 2 * grow, 28 + 2 * grow, 14 + grow,
                                    color);
-        write(canvas, Labels[lane], x + LaneWidth / 2, 221, SmallFont, Theme.secondary, LaneColors[lane]);
+        write(canvas, Labels[lane], x + LaneWidth / 2, 244, SmallFont, Theme.secondary, LaneColors[lane]);
     }
     for (const auto& note : _rules.notes()) {
         const float left = note.time - now;
@@ -150,8 +150,8 @@ void BeatGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
         canvas.fillRoundRect(x + 10, y - 5, NoteWidth - 20, 4, 2, White);
     }
     // What is left before the music stops.
-    canvas.fillRoundRect(20, 34, 200, 6, 3, Theme.surface);
-    canvas.fillRoundRect(20, 34, std::max(6, _rules.life() * 2), 6, 3, _rules.life() <= 30 ? LowLifeColor : LifeColor);
+    canvas.fillRoundRect(20, 25, 200, 6, 3, Theme.surface);
+    canvas.fillRoundRect(20, 25, std::max(6, _rules.life() * 2), 6, 3, _rules.life() <= 30 ? LowLifeColor : LifeColor);
 }
 
 }  // namespace beat_tap
