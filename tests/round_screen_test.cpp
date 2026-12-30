@@ -122,6 +122,19 @@ void testPlaces()
     }
 }
 
+void testTouchPlaces()
+{
+    using round_screen::fromCanvas;
+    using round_screen::toCanvas;
+    CHECK(toCanvas({233, 233}).x == 120 && toCanvas({233, 233}).y == 120);
+    // The edges of the glass, in the margin of the canvas.
+    CHECK(toCanvas({0, 465}).x == -50 && toCanvas({0, 465}).y == 289);
+    for (int place = -40; place < 280; ++place) {
+        const auto back = toCanvas(fromCanvas({place, place}));
+        CHECK(std::abs(back.x - place) <= 1 && back.x == back.y);
+    }
+}
+
 void testSwapped()
 {
     const auto swap = [](Pixels pixels) {
@@ -145,5 +158,6 @@ int main()
     testWhole();
     testPlaces();
     testSwapped();
+    testTouchPlaces();
     return finish();
 }

@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "round_screen.h"
 #include "service_question.h"
 #include "touch_keys.h"
 #include "wake_guard.h"
@@ -172,6 +173,23 @@ enum class WifiSecurity : std::uint8_t {
     Wpa3,
     Enterprise,
     Other,
+};
+
+// A part of the canvas. Empty at first.
+struct TapArea {
+    int x      = 0;
+    int y      = 0;
+    int width  = 0;
+    int height = 0;
+};
+
+// What another device sent.
+struct LinkPacket {
+    static constexpr std::size_t MaximumSize = 250;
+
+    std::array<std::uint8_t, 6> from{};
+    std::array<std::uint8_t, MaximumSize> data{};
+    std::size_t size = 0;
 };
 
 struct WifiNetwork {
@@ -499,6 +517,11 @@ public:
     {
         _touch_keys.setImmediate(immediate);
     }
+    // A finger that presses here is not a button: takeTap() tells the place. Swipes, and the rest of the display, stay
+    // as they are. Without an area everything is a button again.
+    void useTapArea(const TapArea& area);
+    // Where a finger pressed since the last time, in the coordinates of the canvas.
+    std::optional<round_screen::Point> takeTap();
     // As of the last update, held back or not.
     bool anyButtonDown() const
     {
@@ -538,6 +561,17 @@ public:
     std::uint16_t getInputVoltage();
     PowerSource getPowerSource();
     bool isBatteryCharging();
+
+    /* ---------------------------------- Link ---------------------------------- */
+    // A radio between devices of this kind, without a network. Not together with Wi-Fi or Bluetooth.
+    // False while the radio is still busy with something else: to be tried again.
+    bool startLink();
+    void stopLink();
+    std::array<std::uint8_t, 6> linkAddress();
+    // To all of them when each byte of the address is 255.
+    bool sendLink(const std::array<std::uint8_t, 6>& to, const std::uint8_t* data, std::size_t size);
+    // Those that arrived, in order.
+    bool receiveLink(LinkPacket& packet);
 
     /* ---------------------------------- Wi-Fi --------------------------------- */
     bool startWifiStation();

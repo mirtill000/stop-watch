@@ -120,6 +120,36 @@ int main()
     finger.up(10);
     CHECK(finger.down == 0 && finger.take() == "o");
 
+    // A part that is touched for its place: no button there, buttons and swipes as always.
+    finger.keys.setImmediate(false);
+    finger.keys.setTapArea({100, 100}, {360, 360});
+    CHECK(!finger.keys.takeTap());
+    finger.stay(130, 200, 50);
+    finger.up();
+    auto tap = finger.keys.takeTap();
+    CHECK(tap && tap->x == 130 && tap->y == 200 && finger.take().empty() && !finger.keys.takeTap());
+    finger.stay(350, 110, 600);
+    CHECK(finger.down == 0);
+    finger.up();
+    tap = finger.keys.takeTap();
+    CHECK(tap && tap->x == 350 && tap->y == 110 && finger.take().empty());
+    finger.stay(60, 233, 50);
+    finger.up();
+    finger.stay(233, 420, 50);
+    finger.up();
+    CHECK(finger.take() == "po" && !finger.keys.takeTap());
+    finger.move(233, 233, 180, 233, 4);
+    finger.up();
+    CHECK(finger.take() == "n" && !finger.keys.takeTap());
+    // One that is not taken does not wait for the next time.
+    finger.stay(200, 200, 50);
+    finger.up();
+    finger.keys.setTapArea({0, 0}, {-1, -1});
+    CHECK(!finger.keys.takeTap());
+    finger.stay(200, 200, 50);
+    finger.up();
+    CHECK(finger.take() == "o" && !finger.keys.takeTap());
+
     // The display went to sleep under the finger.
     finger.keys.setImmediate(false);
     finger.stay(233, 233, 300);

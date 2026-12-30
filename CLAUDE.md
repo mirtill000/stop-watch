@@ -23,6 +23,7 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 | Phase | Content | Status | Notes |
 |---|---|---|---|
 | SW | Port to the StopWatch; the whole round glass (0.38.0) | first version started on the device (two photos of the user); 0.38.0 compiled and seen in the simulator | `docs/stopwatch.md`, `docs/ui/stopwatch/`; its tests are to do |
+| W2P | Games for two devices from the Captain (0.39.0): Duel, Sea Battle, Ring Pong, Safe Heist, Pet Visit, with ESP-NOW | compiled and seen in the simulator, also with a Captain; radio and motor never tried | `docs/two-player-games.md`, `docs/ui/two-players/` |
 | 0 | Original simulator | seen in the simulator | 8 screens in `docs/ui/original/` |
 | 0 | Original firmware | compiled | 2476912 bytes, `dependencies.lock` unchanged |
 | 0 | 16 MB backup and `docs/restore.md` | tried on the device | `Backup OK` reported by the user; SHA-256 not given; restore not tried |
@@ -65,13 +66,17 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 
 Update this section before every interruption: what is halfway, what blocks, next step.
 
-- **StopWatch, next step:** the user, who saw the old square in the photos, flashes 0.38.0 with their ok, then the tests of
+- **StopWatch, next step:** the user, who saw the old square in the photos, flashes 0.39.0 with their ok (it contains 0.38.0, outcome not reported), then the tests of
   `docs/stopwatch.md` in order, first of all the fps in Check-up.
 - The canvas is 240x240 with a margin of 50 pixels all around: draw from `glass::First` to `glass::Last` (`common/gfx/glass.h`), texts
   and buttons within 0-239, `glass::shows()` to skip what is out of sight. A sprite that is copied to the canvas byte by byte needs
   the same margin; pixels are reached only with `gfx::CanvasPixels`. `patches/M5GFX-margin.patch` must be made again when M5GFX changes.
 - `hal/round_screen` enlarges the canvas, `hal/touch_keys` turns the finger into buttons. A game that needs quick presses calls
   `Hal::useImmediateTouch()`.
+- `common/link`, the `*_rules` files and the messages of the games for two are the same as on the Captain: never change them here alone. A
+  changed message needs a new `ProtocolVersion` and the change on both: ask the user. Two simulators, also with that of the Captain:
+  `DUO_SECOND=/path/of/cap-chain tools/simu_duo.sh`. The Captain is at 0.38.0 (`e42b6ab`): the versions of the two are not the same number.
+- The place of the finger: `Hal::useTapArea()` and `Hal::takeTap()`; what is outside of the area stays a button.
 - Vibration only through `common/haptics`. The apps with infrared are installed only if `Hal::isIrUnitEnabled()`.
 - The pin expander is used by more tasks: always through `hal::internal::ioeSetOutput()` and its companions.
 - **Repository in English:** on request of the user, documents and this file were translated after 0.29.0. New ones are written in

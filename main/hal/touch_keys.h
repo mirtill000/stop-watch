@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <optional>
 
 // The touch screen as three more buttons: the left part is PREV, the middle OK, the right NEXT, as long as the finger
 // is there. A finger that moves turns the pages instead: to the left or up is NEXT, to the right or down PREV. No
@@ -34,6 +35,28 @@ public:
     static constexpr std::uint32_t PulseMs = 40;
     static constexpr int PulseUpdates      = 3;
 
+    struct Point {
+        int x = 0;
+        int y = 0;
+    };
+
+    // A press that begins inside is not a button: takeTap() tells where it was. Nothing is inside at first.
+    void setTapArea(Point first, Point last)
+    {
+        if (first.x == _area_first.x && first.y == _area_first.y && last.x == _area_last.x && last.y == _area_last.y) {
+            return;
+        }
+        _area_first = first;
+        _area_last  = last;
+        _tap.reset();
+    }
+    std::optional<Point> takeTap()
+    {
+        const auto tap = _tap;
+        _tap.reset();
+        return tap;
+    }
+
     // Without movements a press counts at once: for the games.
     void setImmediate(bool immediate)
     {
@@ -47,6 +70,7 @@ public:
         _waiting    = 0;
         _pulse      = 0;
         _pulse_gone = true;
+        _tap.reset();
     }
 
     // Takes the finger, in the picture as it is seen, and gives the buttons that are down.
@@ -54,7 +78,11 @@ public:
     {
         if (!touched) {
             if (_state == State::Deciding) {
-                push(keyAt(_start_x));
+                if (_on_area) {
+                    _tap = Point{_start_x, _start_y};
+                } else {
+                    push(keyAt(_start_x));
+                }
             }
             _state = State::Up;
             _held  = 0;
@@ -62,6 +90,7 @@ public:
             _start_x    = x;
             _start_y    = y;
             _started_at = now;
+            _on_area    = onArea(x, y);
             _state      = State::Deciding;
             if (_immediate) {
                 press();
@@ -86,6 +115,10 @@ private:
     {
         return x < MiddleStart ? Prev : (x < MiddleEnd ? Ok : Next);
     }
+    bool onArea(int x, int y) const
+    {
+        return x >= _area_first.x && x <= _area_last.x && y >= _area_first.y && y <= _area_last.y;
+    }
     int moved(int x, int y) const
     {
         const int across = std::abs(x - _start_x);
@@ -95,7 +128,11 @@ private:
     void press()
     {
         _state = State::Pressed;
-        _held  = keyAt(_start_x);
+        if (_on_area) {
+            _tap = Point{_start_x, _start_y};
+        } else {
+            _held = keyAt(_start_x);
+        }
     }
     void turn(int x, int y)
     {
@@ -139,11 +176,15 @@ private:
         return _pulse;
     }
 
-    State _state              = State::Up;
-    bool _immediate           = false;
-    int _start_x              = 0;
-    int _start_y              = 0;
-    std::uint8_t _held        = 0;
+    State _state       = State::Up;
+    bool _immediate    = false;
+    int _start_x       = 0;
+    int _start_y       = 0;
+    std::uint8_t _held = 0;
+    Point _area_first  = {0, 0};
+    Point _area_last   = {-1, -1};
+    bool _on_area      = false;
+    std::optional<Point> _tap;
     std::uint32_t _started_at = 0;
     std::array<std::uint8_t, 4> _queue{};
     std::size_t _waiting    = 0;

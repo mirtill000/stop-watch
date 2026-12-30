@@ -44,6 +44,9 @@ struct Point {
 
 // Where a point of the panel is for who looks at the picture turned by this rotation.
 Point toPicture(Point panel, int rotation);
+// The same place in the coordinates of the canvas, and back.
+Point toCanvas(Point picture);
+Point fromCanvas(Point canvas);
 
 class Renderer {
 public:

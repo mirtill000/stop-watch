@@ -74,3 +74,23 @@ void Hal::updateButtonStates()
     btnB.update(now, b, _buttons_held_back);
     btnC.update(now, c, _buttons_held_back);
 }
+
+void Hal::useTapArea(const TapArea& area)
+{
+    if (area.width <= 0 || area.height <= 0) {
+        _touch_keys.setTapArea({0, 0}, {-1, -1});
+        return;
+    }
+    const auto first = round_screen::fromCanvas({area.x, area.y});
+    const auto last  = round_screen::fromCanvas({area.x + area.width, area.y + area.height});
+    _touch_keys.setTapArea({first.x, first.y}, {last.x - 1, last.y - 1});
+}
+
+std::optional<round_screen::Point> Hal::takeTap()
+{
+    const auto tap = _touch_keys.takeTap();
+    if (!tap || _wake_guard.guarding()) {
+        return std::nullopt;
+    }
+    return round_screen::toCanvas({tap->x, tap->y});
+}

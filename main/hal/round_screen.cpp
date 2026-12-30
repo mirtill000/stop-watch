@@ -52,6 +52,22 @@ Point toPicture(Point panel, int rotation)
     }
 }
 
+Point toCanvas(Point picture)
+{
+    // Rounded down also below zero.
+    const auto place = [](int value) {
+        const int number = (2 * value + 1 - PanelSize) * CanvasSize + CanvasSize * PictureSize;
+        return number >= 0 ? number / (2 * PictureSize) : -((-number + 2 * PictureSize - 1) / (2 * PictureSize));
+    };
+    return {place(picture.x), place(picture.y)};
+}
+
+Point fromCanvas(Point canvas)
+{
+    const auto place = [](int value) { return PanelSize / 2 + (value - CanvasSize / 2) * PictureSize / CanvasSize; };
+    return {place(canvas.x), place(canvas.y)};
+}
+
 Renderer::Renderer(bool swapped) : _swapped(swapped)
 {
     // From the middle of a pixel to the middle of another one, in 1/64 of a pixel. The middle of the canvas stays

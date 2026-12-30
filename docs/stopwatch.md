@@ -51,6 +51,13 @@ field. Marble Maze and 2048 stay square, slightly larger.
   of OK held works with the display on, not in standby.
 - The page Touch Guide explains this at the first start, and again from Settings, Home & Buttons.
 
+A game may want the place of the finger instead: `Hal::useTapArea()` takes a part of the canvas away from the buttons and
+`Hal::takeTap()` tells where it was pressed, in the coordinates of the canvas (Sea Battle).
+
+## Two devices
+
+Five games with another Capitano, StopWatch or Chain Captain, by radio: `docs/two-player-games.md`, with their tests.
+
 ## Infrared
 
 Remotes, Quick Keys, Universal, IR Copy and IR Analyzer need the Unit IR on the port. Turn on Settings, Device check, Infrared Unit, then
