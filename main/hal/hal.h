@@ -6,6 +6,7 @@
 #pragma once
 
 #include "service_question.h"
+#include "touch_keys.h"
 #include "wake_guard.h"
 
 #include <apps/common/debug/display_fps.h>
@@ -72,12 +73,6 @@ struct ImuData {
     float gyroX  = 0.0f;
     float gyroY  = 0.0f;
     float gyroZ  = 0.0f;
-};
-
-struct RgbColor {
-    std::uint8_t red   = 0;
-    std::uint8_t green = 0;
-    std::uint8_t blue  = 0;
 };
 
 // Of a captured signal, then of one to send or to save.
@@ -442,6 +437,12 @@ public:
     }
     lgfx::LGFX_Sprite& gfxCanvas();
     void presentGfx();
+    // What is seen beside the canvas, at the left (0) and at the right (1), as tall as it. Nothing without memory.
+    // presentGfx() fills it with the colors of the edge instead.
+    lgfx::LGFX_Sprite* gfxSideCanvas(int side);
+    void presentWideGfx();
+    // The last picture again, as it was.
+    void presentAgain();
     void setGfxPresentSuppressed(bool suppressed);
     void showBootSplash();
     // These are no-ops in normal builds; enable CHAIN_CAPTAIN_DISPLAY_FPS_DEBUG to profile display output.
@@ -468,12 +469,9 @@ public:
         return _display_rotation;
     }
 
-    /* ----------------------------------- RGB ---------------------------------- */
-    bool setRgbColor(std::uint8_t red, std::uint8_t green, std::uint8_t blue);
-    const RgbColor& getRgbColor() const
-    {
-        return _rgb_color;
-    }
+    /* -------------------------------- Vibration ------------------------------- */
+    // Turns the motor on for a moment, at most two seconds. It goes on by itself.
+    bool vibrate(std::uint32_t ms);
 
     /* --------------------------------- Button --------------------------------- */
     Button btnPwr;
@@ -494,6 +492,11 @@ public:
     bool wasPressIgnored()
     {
         return _wake_guard.ignored(millis());
+    }
+    // A finger counts as soon as it touches, without looking for a swipe: for what must answer at once.
+    void useImmediateTouch(bool immediate)
+    {
+        _touch_keys.setImmediate(immediate);
     }
     // As of the last update, held back or not.
     bool anyButtonDown() const
@@ -649,12 +652,25 @@ public:
     bool radioIsOn();
     // Turns the device off, as the red button does. False when it stays on.
     bool powerOff();
-    // Turns off the panel behind the light and both LEDs, and stops sending pictures.
+    // Turns off the panel, the touch screen and the LED, and stops sending pictures.
     void setDisplayAsleep(bool asleep);
     bool setPowerButtonDoubleClickEnabled(bool enabled);
     bool isPowerButtonDoubleClickEnabled() const
     {
         return _power_button_double_click_enabled;
+    }
+    // The StopWatch has no infrared of its own: this is the unit on its port. A change needs a restart.
+    bool isIrUnitEnabled() const
+    {
+        return _ir_unit_enabled;
+    }
+    bool saveIrUnit(bool enabled)
+    {
+        return saveAppText(IrUnitKey, enabled ? "on" : "");
+    }
+    bool isIrUnitSaved() const
+    {
+        return loadAppText(IrUnitKey) == "on";
     }
     bool setIrPowerEnabled(bool enabled);
     bool isIrPowerEnabled() const
@@ -725,13 +741,11 @@ public:
 
 private:
     bool initFileSystem();
-    void migrateOldStorage();
     bool loadDeviceSettings();
 
     DeviceSettings _device_settings;
     std::uint32_t _clock_changes = 0;
     ImuData _imu_data;
-    RgbColor _rgb_color;
     int _backlight_brightness               = 60;
     int _display_rotation                   = 0;
     bool _gfx_present_suppressed            = false;
@@ -746,7 +760,11 @@ private:
     bool _file_system_ready                 = false;
     bool _buttons_held_back                 = false;
     bool _any_button_down                   = false;
+    bool _wide_picture                      = false;
     WakeGuard _wake_guard;
+    TouchKeys _touch_keys;
+    static constexpr const char* IrUnitKey = "ir_unit";
+    bool _ir_unit_enabled                  = false;
     // Of the last picture, button or movement. The main loop hurries only for a while after it.
     static constexpr std::uint32_t IdleAfterMs = 500;
     static constexpr std::uint32_t IdleCycleMs = 8;

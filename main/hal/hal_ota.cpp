@@ -8,7 +8,6 @@
 #include "hal_internal.h"
 #include "ota_public_key.h"
 #include "ota_receiver.h"
-#include "storage_migration.h"
 
 #include <atomic>
 #include <cstring>
@@ -26,9 +25,9 @@ namespace {
 using hal::internal::OtaPackageInfo;
 using hal::internal::OtaResult;
 
-constexpr char Tag[]                  = "HAL-OTA";
-constexpr char PackageUrl[]           = "https://github.com/mirtill000/cap-chain/releases/latest/download/capitano.ota";
-constexpr std::uint32_t TaskStackSize = 10240;
+constexpr char Tag[]        = "HAL-OTA";
+constexpr char PackageUrl[] = "https://github.com/mirtill000/stop-watch/releases/latest/download/capitano.ota";
+constexpr std::uint32_t TaskStackSize  = 10240;
 constexpr std::uint32_t HealthyAfterMs = 15000;
 
 std::mutex status_mutex;
@@ -195,9 +194,7 @@ bool Hal::startOtaCheck()
 
 bool Hal::startOtaInstall()
 {
-    // The update overwrites the V0.2 storage area: wait until its data has been copied.
-    return otaStatus().state == OtaState::Available && !hal::internal::storageMigrationPending() &&
-           startTask(&taskEntry<install>, OtaState::Installing);
+    return otaStatus().state == OtaState::Available && startTask(&taskEntry<install>, OtaState::Installing);
 }
 
 void Hal::cancelOta()

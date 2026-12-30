@@ -90,6 +90,7 @@ private:
     std::unique_ptr<lgfx::LGFX_Sprite> _canvas;
     std::uint32_t _started_at = 0;
     std::uint32_t _drawn_at   = 0;
+    std::uint32_t _buzzed_at  = 0;
 };
 
 }  // namespace alarms

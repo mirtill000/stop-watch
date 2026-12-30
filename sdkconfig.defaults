@@ -1,4 +1,4 @@
-# ESP-IDF 5.5 configuration for C160 Chain Captain.
+# ESP-IDF 5.5 configuration for the M5Stack StopWatch (C152).
 CONFIG_IDF_TARGET="esp32s3"
 # The default is made for a debugger: this is smaller and faster.
 CONFIG_COMPILER_OPTIMIZATION_SIZE=y

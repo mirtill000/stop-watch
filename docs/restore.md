@@ -1,12 +1,12 @@
 # Backup and restore
 
-Status: backup done on the device (reported by the user); **restore not tried yet**.
+Status: **neither backup nor restore was tried on a StopWatch**. The backup was done on a Chain Captain (reported by the user).
 
 The backup contains the saved Wi-Fi passwords: keep it private and outside the repository.
 
 ## Backup (read only)
 
-Connect the Chain Captain to the computer via USB-C, then from the root of the repository:
+Connect the StopWatch to the computer via USB-C, then from the root of the repository:
 
 ```bash
 python3 -m pip install esptool==4.14.0
@@ -17,21 +17,14 @@ python3 tools/backup_flash.py --port PORT
 `capitano-backup` in the home folder; `--output` chooses another one.
 
 The script stops if `esptool` fails, then checks that the file is 16777216 bytes long and that it contains the bootloader and
-the partition table, and saves the SHA-256 next to the file. It must end with `Backup OK`. If a `WARNING` about the partitions
-appears, do not go on with the flash: the saved data would be lost.
+the partition table, and saves the SHA-256 next to the file. It must end with `Backup OK`. With the original firmware a `NOTE` says that
+the first flash of Capitano loses the data on the device: they are in the backup.
 
 | Date | Bytes | SHA-256 |
 |---|---|---|
 | to do | | |
 
 Keep a second copy on another disk.
-
-## Saved data and Phase 2
-
-Phase 2 moves `storage` from 0x590000 to 0xA20000. The first flash via USB does not touch the old area: at the first startup IR
-signals and recordings are copied to the new one ("Moving your data, keep it on"), without changing the original files. If the
-copy is interrupted it resumes at the next startup, for three attempts in all. The old area is overwritten by the first update
-installed from the Update app, which stays blocked until the copy is complete.
 
 ## Full restore
 

@@ -23,12 +23,14 @@
 #include <array>
 #include <cstdio>
 #include <apps/common/audio/audio.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion/motion_sensor.h>
 #include <apps/common/night/night.h>
 #include <apps/common/power_save/power_save.h>
 #include <apps/common/screen_off/screen_off.h>
 #include <apps/common/screensaver/screensaver.h>
 #include <apps/common/toast/toast.h>
+#include <apps/common/touch_guide/touch_guide.h>
 #include <assets/assets.h>
 #include <hal/hal.h>
 #include <mooncake_log.h>
@@ -287,9 +289,6 @@ void AppSettings::handleRequests()
         close();
         return;
     }
-    if (_open_rgb_test_requested) {
-        openRgbTestPage();
-    }
 }
 
 void AppSettings::onClose()
@@ -311,7 +310,6 @@ void AppSettings::onClose()
     _open_date_time_editor_requested = false;
     _open_about_requested            = false;
     _open_app_requested              = nullptr;
-    _open_rgb_test_requested         = false;
     if (_power_button_double_click_guard_active) {
         if (!GetHAL().setPowerButtonDoubleClickEnabled(_power_button_double_click_was_enabled)) {
             mclog::tagWarn(getAppInfo().name, "failed to restore power button double-click shutdown");
@@ -670,6 +668,11 @@ void AppSettings::buildSound(Sections& sections)
         }
         return true;
     });
+    sound.addItem<SwitchItem>("Vibration", haptics::enabled(), [this](bool enabled) {
+        const bool done = saved(haptics::setEnabled(enabled), "the vibration");
+        haptics::buzz(200);
+        return done;
+    });
 }
 
 void AppSettings::buildDateTime(Sections& sections)
@@ -745,6 +748,7 @@ void AppSettings::buildHome(Sections& sections)
     addPage(home, "Favorites", DevicePage::Favorites,
             []() { return counted(launcher::loadFavorites().size(), "app"); });
     addPage(home, "Shortcuts", DevicePage::Shortcuts, []() { return std::string("Buttons held down"); });
+    home.addItem<ActionItem>("Touch Guide", []() { touch_guide::show(); }).setValue("Where OK is");
 }
 
 void AppSettings::buildDashboard(Sections& sections)
@@ -889,9 +893,22 @@ void AppSettings::buildSystem(Sections& sections)
 {
     auto& system = sections.emplace_back("Device check");
     addPage(system, "Check-up", DevicePage::Checkup, []() { return std::string("Memory, fps, crashes"); });
-    system.addItem<ActionItem>("LED Test", [this]() { _open_rgb_test_requested = true; }).setValue("Colors");
-    system.addItem<ActionItem>("I2C Scan", [this]() { openApp("I2C Scan", DevicePage::System); })
-        .setValue("Grove port");
+    system.addItem<ActionItem>("Motor Test", []() { GetHAL().vibrate(400); }).setValue("Vibrates now");
+    // They use the same two pins.
+    if (GetHAL().isIrUnitEnabled()) {
+        system.addItem<ActionItem>("I2C Scan").setValue("IR unit in use");
+    } else {
+        system.addItem<ActionItem>("I2C Scan", [this]() { openApp("I2C Scan", DevicePage::System); })
+            .setValue("Grove port");
+    }
+    // The apps are chosen at the start.
+    system.addItem<SwitchItem>("Infrared Unit", GetHAL().isIrUnitSaved(), [this](bool enabled) {
+        const bool done = saved(GetHAL().saveIrUnit(enabled), "the infrared unit");
+        if (done && enabled != GetHAL().isIrUnitEnabled()) {
+            ::view::pop_a_toast("From the next start", ::view::ToastType::Warning);
+        }
+        return done;
+    });
     // The original page begins with the joke of a crash: it stays hidden behind five presses in a row.
     system
         .addItem<ActionItem>("Version",
@@ -982,10 +999,4 @@ void AppSettings::openAboutPage()
 {
     _open_about_requested = false;
     pushPage(std::make_unique<settings::AboutPage>());
-}
-
-void AppSettings::openRgbTestPage()
-{
-    _open_rgb_test_requested = false;
-    pushPage(std::make_unique<settings::RgbTestPage>());
 }

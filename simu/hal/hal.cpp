@@ -6,6 +6,7 @@
 #include "hal.h"
 #include "debugger/debugger_receiver.h"
 #include "hal_internal.h"
+#include "round_screen.h"
 
 #include <atomic>
 #include <algorithm>
@@ -29,6 +30,7 @@ constexpr std::string_view Tag = "HAL";
 std::unique_ptr<Hal> hal_instance;
 M5GFX display;
 std::unique_ptr<lgfx::LGFX_Sprite> gfx_canvas;
+round_screen::Renderer renderer(false);
 
 bool isLeapYear(std::uint16_t year)
 {
@@ -59,6 +61,18 @@ std::uint32_t simulatedSpeed()
 }  // namespace
 
 namespace hal::internal {
+
+bool touchRead(int& x, int& y)
+{
+    std::int32_t raw_x = 0;
+    std::int32_t raw_y = 0;
+    if (display.getTouch(&raw_x, &raw_y) == 0) {
+        return false;
+    }
+    x = raw_x;
+    y = raw_y;
+    return true;
+}
 
 bool audioInit();
 void audioShutdown();
@@ -95,12 +109,14 @@ void Hal::init()
     if (!setTimezone(_device_settings.timezone)) {
         mclog::tagWarn(Tag, "failed to apply timezone: {}", _device_settings.timezone);
     }
+    // CHAIN_CAPTAIN_SIMU_IR_UNIT=1 has the infrared unit, whatever was saved.
+    _ir_unit_enabled = isIrUnitSaved() || std::getenv("CHAIN_CAPTAIN_SIMU_IR_UNIT") != nullptr;
     if (!initFileSystem()) {
         mclog::tagWarn(Tag, "simulator file system unavailable; file-backed apps may be disabled");
     }
 
-    constexpr int DisplayWidth  = 240;
-    constexpr int DisplayHeight = 240;
+    constexpr int DisplayWidth  = round_screen::PanelSize;
+    constexpr int DisplayHeight = round_screen::PanelSize;
 
     auto* panel          = new lgfx::Panel_sdl();
     auto config          = panel->config();
@@ -110,16 +126,15 @@ void Hal::init()
     config.panel_height  = DisplayHeight;
     config.bus_shared    = false;
     panel->config(config);
-    panel->setWindowTitle("Chain Captain Simulator");
+    panel->setWindowTitle("Capitano for StopWatch");
     panel->setScaling(1, 1);
 
     display.init(panel);
-    display.setRotation(_display_rotation);
     display.fillScreen(TFT_BLACK);
 
     gfx_canvas = std::make_unique<lgfx::LGFX_Sprite>(&display);
     gfx_canvas->setColorDepth(lgfx::color_depth_t::rgb565_nonswapped);
-    if (gfx_canvas->createSprite(DisplayWidth, DisplayHeight) == nullptr) {
+    if (gfx_canvas->createSprite(round_screen::CanvasSize, round_screen::CanvasSize) == nullptr) {
         mclog::tagError(Tag, "failed to allocate the shared display surface");
         std::abort();
     }
@@ -289,7 +304,31 @@ lgfx::LGFX_Sprite& Hal::gfxCanvas()
     return *gfx_canvas;
 }
 
+lgfx::LGFX_Sprite* Hal::gfxSideCanvas(int side)
+{
+    static std::array<std::unique_ptr<lgfx::LGFX_Sprite>, 2> sides;
+    auto& sprite = sides[static_cast<std::size_t>(side)];
+    if (sprite == nullptr) {
+        sprite = std::make_unique<lgfx::LGFX_Sprite>(&display);
+        sprite->setColorDepth(gfx_canvas->getColorDepth());
+        sprite->createSprite(round_screen::SideWidth, round_screen::CanvasSize);
+    }
+    return sprite.get();
+}
+
 void Hal::presentGfx()
+{
+    _wide_picture = false;
+    presentAgain();
+}
+
+void Hal::presentWideGfx()
+{
+    _wide_picture = true;
+    presentAgain();
+}
+
+void Hal::presentAgain()
 {
     if (!_display_initialized || _display_renderer != DisplayRenderer::Gfx || _gfx_present_suppressed) {
         return;
@@ -299,7 +338,22 @@ void Hal::presentGfx()
         return;
     }
     _busy_at = millis();
-    gfx_canvas->pushSprite(&display, 0, 0);
+    // The same parts that go to the panel of the device.
+    static std::array<std::uint16_t, round_screen::StripPixels> pixels;
+    round_screen::Strip strip;
+    const auto* canvas = static_cast<const std::uint16_t*>(gfx_canvas->getBuffer());
+    if (_wide_picture) {
+        renderer.beginWide(canvas, static_cast<const std::uint16_t*>(gfxSideCanvas(0)->getBuffer()),
+                           static_cast<const std::uint16_t*>(gfxSideCanvas(1)->getBuffer()), _display_rotation);
+    } else {
+        renderer.begin(canvas, _display_rotation);
+    }
+    display.startWrite();
+    while (renderer.next(pixels.data(), strip)) {
+        display.pushImage(strip.x, strip.y, strip.width, strip.height,
+                          reinterpret_cast<const lgfx::rgb565_t*>(pixels.data()));
+    }
+    display.endWrite();
 
 #if CHAIN_CAPTAIN_DISPLAY_FPS_DEBUG
     GetHAL().recordDisplayFrame();
@@ -309,6 +363,7 @@ void Hal::presentGfx()
 void Hal::setDisplayAsleep(bool asleep)
 {
     _display_asleep = asleep;
+    _touch_keys.reset();
     if (asleep) {
         fast_since = std::max<std::uint32_t>(SDL_GetTicks(), 1U);
     } else if (fast_since != 0) {
@@ -317,7 +372,7 @@ void Hal::setDisplayAsleep(bool asleep)
     }
     if (!asleep && _picture_waiting) {
         _picture_waiting = false;
-        presentGfx();
+        presentAgain();
     }
 }
 
@@ -377,7 +432,7 @@ bool Hal::startWifiConfigAp()
     _wifi_status.rssi   = 0;
     _wifi_status.ssid.clear();
     _wifi_status.ipAddress.clear();
-    _wifi_status.apSsid   = "Chain-Captain-Setup";
+    _wifi_status.apSsid   = "Capitano-Setup";
     _wifi_status.apWebUrl = "http://192.168.4.1";
     mclog::tagInfo(Tag, "simulator Wi-Fi config AP requested");
     return true;
@@ -446,7 +501,7 @@ bool Hal::setDisplayRotation(int rotation)
     if (!_display_initialized || rotation < 0 || rotation > 3) {
         return false;
     }
-    display.setRotation(rotation);
+    // The picture is turned while it is sent.
     _display_rotation = rotation;
     return true;
 }

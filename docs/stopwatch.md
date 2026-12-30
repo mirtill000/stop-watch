@@ -1,0 +1,87 @@
+# Capitano on the M5Stack StopWatch
+
+Port of Capitano 0.37.0, made for the Chain Captain (C160), to the [StopWatch](https://docs.m5stack.com/en/core/StopWatch)
+(C152). Status: **compiled and seen in the simulator, never run on a device**.
+
+The pins and the commands of the chips come from the official sources, never from guesses: M5StopWatch-UserDemo,
+M5StopWatch-PowerDemo, M5GFX, M5Unified, and the libraries M5IOE1 and M5PM1.
+
+## What is different
+
+| | Chain Captain | StopWatch | In Capitano |
+|---|---|---|---|
+| Display | 240x240, square | 466x466 AMOLED, round | the apps still draw 240x240: see below |
+| OK | button | none | the middle of the touch screen |
+| PREV, NEXT | buttons | yellow (G2) and blue (G1) buttons | also the left and right part of the touch screen |
+| Home | red button | power button | one press; two presses turn off |
+| Infrared | built in | none | optional Unit IR (U002) on the port |
+| Color LED | yes | none | Light uses the display; Motion Guard vibrates |
+| Motor | none | yes | alarms, timers, Motion Guard; Settings, Sound, Vibration |
+| Battery | 800 mAh | 450 mAh | expect a shorter life than in `battery.md` |
+
+Clock, motion sensor, codec, power chip, 16 MB of flash and 8 MB of PSRAM are of the same kind.
+
+## Round display
+
+`main/hal/round_screen.cpp`, without hardware, tested in `tests/round_screen_test.cpp`:
+
+- The canvas of 240x240 is enlarged to 330x330, the largest square inside the circle: no app loses a corner.
+- The colors of its edges go on up to the glass. Small shapes that only touch the edge are left out.
+- The bands around it are sent only when their colors change.
+- The menu also draws what is at its sides (`Hal::gfxSideCanvas()` and `Hal::presentWideGfx()`), so that the cards reach the
+  glass. Any other app can do the same.
+- Text is larger than on the Captain, but it has the detail of 240x240.
+
+## Touch
+
+`main/hal/touch_keys.h`, tested in `tests/touch_keys_test.cpp`: the finger becomes one of the three buttons, so every app works.
+
+- Left part: PREV. Middle: OK. Right: NEXT. They can be held, as for the lists and the macros.
+- A swipe to the left or up is NEXT, to the right or down is PREV; a long one turns more pages.
+- A press counts after 0.1 s without movement, because it could be a swipe. While a game is played it counts at once, without swipes.
+- With the display off the touch screen has no current: only the two buttons and the power button wake the device. So the shortcut
+  of OK held works with the display on, not in standby.
+- The page Touch Guide explains this at the first start, and again from Settings, Home & Buttons.
+
+## Infrared
+
+Remotes, Quick Keys, Universal, IR Copy and IR Analyzer need the Unit IR on the port. Turn on Settings, Device check, Infrared Unit, then
+restart: only then are they in the menu. The unit uses the two pins of the port, so I2C Scan is off meanwhile.
+The unit sends from G10 and receives on G11.
+
+## Updates
+
+The project is named `Capitano-StopWatch` and looks for releases in `mirtill000/stop-watch`. The firmware of the Captain is refused, and
+that of the StopWatch is refused by a Captain, also with the same signing key.
+
+## First flash
+
+The original firmware keeps its data elsewhere: they are lost. Make the backup first (`docs/restore.md`), it brings everything back.
+
+```bash
+python3 tools/backup_flash.py --port PORT
+python3 ./fetch_repos.py && pio run -t upload
+```
+
+If the port does not appear, hold the power button with the USB cable connected until the green light blinks, then release it, as in the guide of M5Stack.
+
+## To try on the device
+
+Nothing below is known yet. In this order, because each needs the ones before:
+
+| # | Test | If it fails |
+|---|---|---|
+| 1 | The picture appears, centered, with right colors, without stripes | `Co5300Panel` in `hal_display.cpp`; try 40 MHz in `LcdWriteFrequencyHz` |
+| 2 | Yellow is PREV, blue is NEXT, the power button is Home | pins in `hal_button.cpp` |
+| 3 | The guide closes with OK; the zones are where they are drawn; swipes turn the pages | the log says `HAL-TOUCH: CST820` or `CST9217` |
+| 4 | Touch works again after the display was off, for 1 and for 10 minutes | `touchSetAsleep()` |
+| 5 | Sounds, volume, no noise at the start; a voice memo is loud enough | amplifier and `RecorderInputGainDb` in `hal_audio.cpp` |
+| 6 | Settings, Device check, Motor Test; a timer rings and vibrates | `hal_vibration.cpp` |
+| 7 | Motion Test: Tilt and Turn go the right way | axes in `hal_imu.cpp` |
+| 8 | The clock is right after turning off and on | `ldoSetPowerHold()` |
+| 9 | An alarm turns the device on from off | limits in `docs/alarm.md` |
+| 10 | Charging is shown with the cable | `ChargeStatusPin` in `hal_power.cpp` |
+| 11 | fps of a motion game, in Settings, Check-up | the picture is 3.8 times larger than on the Captain |
+| 12 | Free memory in Check-up after BLE Scan and Wi-Fi Scan | `docs/size.md` |
+| 13 | A night in standby: Settings, Battery, last standby | `hal_rest.cpp` |
+| 14 | With a Unit IR: copy and send a signal | `hal_ir.cpp` |

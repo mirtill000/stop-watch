@@ -10,6 +10,7 @@
 #include <apps/app_alarms/alarm_service.h>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/image.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <apps/common/power_save/power_save.h>
 #include <apps/common/screen_off/screen_off.h>
@@ -83,7 +84,6 @@ void AppMotionGuard::onClose()
 {
     mclog::tagInfo(getAppInfo().name, "on close");
     _guard.disarm();
-    setLed(false);
     restoreVolume();
     audio::stop();
 }
@@ -187,7 +187,6 @@ void AppMotionGuard::enter(State state, std::uint32_t now)
     _shown_second = 0;
     if (state != State::Alarm) {
         audio::stop();
-        setLed(false);
         restoreVolume();
     }
     if (state == State::Alarm) {
@@ -224,14 +223,8 @@ void AppMotionGuard::sound(std::uint32_t now)
     _high       = !_high;
     audio::play_effect({audio::EffectShape::Square, _high ? 1250.0F : 880.0F, _high ? 1500.0F : 760.0F,
                         static_cast<float>(SirenMs) / 1000.0F, 0.7F});
-    setLed(_high);
-}
-
-void AppMotionGuard::setLed(bool on)
-{
-    if (on != _led) {
-        _led = on;
-        GetHAL().setRgbColor(on ? 255 : 0, 0, 0);
+    if (_high) {
+        haptics::buzz(SirenMs);
     }
 }
 

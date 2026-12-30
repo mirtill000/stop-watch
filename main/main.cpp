@@ -5,6 +5,7 @@
  */
 #include <apps/apps.h>
 #include <apps/common/main_loop/main_loop.h>
+#include <apps/common/touch_guide/touch_guide.h>
 #include <cstdint>
 #include <hal/hal.h>
 #include <mooncake.h>
@@ -37,12 +38,15 @@ extern "C" void app_main(void)
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppVoiceMemos>());
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppQr>());
     // Everything that commands other devices.
-    launcher::installInFolder(launcher::Folder::Control, std::make_unique<AppRemotes>());
-    launcher::installInFolder(launcher::Folder::Control, std::make_unique<AppQuickKeys>());
-    launcher::installInFolder(launcher::Folder::Control, std::make_unique<AppUniversal>());
     launcher::installInFolder(launcher::Folder::Control, std::make_unique<AppBleRemote>());
-    launcher::installInFolder(launcher::Folder::Control, std::make_unique<AppIrCopy>());
-    launcher::installInFolder(launcher::Folder::Control, std::make_unique<AppIrAnalyzer>());
+    // The StopWatch has no infrared: these need the unit on the port, chosen in Settings.
+    if (GetHAL().isIrUnitEnabled()) {
+        launcher::installInFolder(launcher::Folder::Control, std::make_unique<AppRemotes>());
+        launcher::installInFolder(launcher::Folder::Control, std::make_unique<AppQuickKeys>());
+        launcher::installInFolder(launcher::Folder::Control, std::make_unique<AppUniversal>());
+        launcher::installInFolder(launcher::Folder::Control, std::make_unique<AppIrCopy>());
+        launcher::installInFolder(launcher::Folder::Control, std::make_unique<AppIrAnalyzer>());
+    }
     // Wi-Fi, the local network, then Bluetooth.
     launcher::installInFolder(launcher::Folder::Lab, std::make_unique<AppWifiScan>());
     launcher::installInFolder(launcher::Folder::Lab, std::make_unique<AppWifiSignal>());
@@ -94,6 +98,8 @@ extern "C" void app_main(void)
     launcher::installInFolder(launcher::Folder::Settings, std::make_unique<AppUpdate>());
     launcher::installInFolder(launcher::Folder::Settings, std::make_unique<AppMotionTest>());
     launcher::installInFolder(launcher::Folder::Settings, std::make_unique<AppI2cScan>());
+
+    touch_guide::showOnce();
 
     while (true) {
         GetHAL().feedTheDog();

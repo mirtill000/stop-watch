@@ -28,20 +28,16 @@ struct LightColor {
     const char* name;
     std::uint32_t screen;
     std::uint32_t text;
-    // The LED needs other values to look the same.
-    std::uint8_t red;
-    std::uint8_t green;
-    std::uint8_t blue;
 };
 
 constexpr std::array<LightColor, 7> Colors = {{
-    {"White", 0xFFFFFF, 0x8C93A6, 255, 255, 255},
-    {"Warm", 0xFFD9A0, 0x9A6A2C, 255, 140, 40},
-    {"Red", 0xFF2A1F, 0xFFC4BE, 255, 0, 0},
-    {"Orange", 0xFF9A2E, 0x8A4A05, 255, 70, 0},
-    {"Green", 0x3BE070, 0x0F6A30, 0, 255, 0},
-    {"Blue", 0x3F7BFF, 0xCFDDFF, 0, 0, 255},
-    {"Pink", 0xFF7FC0, 0x8A2559, 255, 20, 90},
+    {"White", 0xFFFFFF, 0x8C93A6},
+    {"Warm", 0xFFD9A0, 0x9A6A2C},
+    {"Red", 0xFF2A1F, 0xFFC4BE},
+    {"Orange", 0xFF9A2E, 0x8A4A05},
+    {"Green", 0x3BE070, 0x0F6A30},
+    {"Blue", 0x3F7BFF, 0xCFDDFF},
+    {"Pink", 0xFF7FC0, 0x8A2559},
 }};
 
 const lgfx::LVGLFont SmallFont{&font_noto_sans_semibold_16};
@@ -119,7 +115,6 @@ void AppLight::onRunning()
 void AppLight::onClose()
 {
     mclog::tagInfo(getAppInfo().name, "on close");
-    GetHAL().setRgbColor(0, 0, 0);
     if (_brightness > 0) {
         GetHAL().setBackLightBrightness(_brightness);
     }
@@ -138,7 +133,4 @@ void AppLight::show(std::uint32_t)
         write(canvas, _sos ? "OK for a steady light" : "OK for SOS", Middle, 142, SmallFont, text, background);
     }
     GetHAL().presentGfx();
-    if (!GetHAL().setRgbColor(_lit ? color.red : 0, _lit ? color.green : 0, _lit ? color.blue : 0)) {
-        mclog::tagWarn(getAppInfo().name, "the LED does not answer");
-    }
 }

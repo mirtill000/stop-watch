@@ -1,6 +1,6 @@
 # Signed updates
 
-The Update app (Settings, System) downloads `capitano.ota` from the latest GitHub release of `mirtill000/cap-chain`. It looks for it
+The Update app (Settings, System) downloads `capitano.ota` from the latest GitHub release of `mirtill000/stop-watch`. It looks for it
 only when Check is pressed, using the Wi-Fi network already saved.
 
 Status: installed on the device and tried in QEMU ESP32-S3 emulation (see below). An update downloaded from a real release and
@@ -8,7 +8,7 @@ Status: installed on the device and tried in QEMU ESP32-S3 emulation (see below)
 
 ## Publishing a version
 
-On your own computer, in the copy of the repository with an up-to-date `capitano` branch:
+On your own computer, in the copy of the repository with an up-to-date `main` branch:
 
 ```bash
 ~/.platformio/penv/bin/python tools/release.py     # Windows: %USERPROFILE%\.platformio\penv\Scripts\python tools\release.py
@@ -45,7 +45,7 @@ The same steps by hand: `tools/ota.py keygen`, commit and push of `main/hal/ota_
 
 ## Tests in QEMU
 
-With the real sources `ota_receiver.cpp` and `storage_migration.cpp`, a test app, temporary keys and a local server:
+On the Chain Captain, with the real sources `ota_receiver.cpp` and `storage_migration.cpp` (not in the StopWatch), a test app, temporary keys and a local server:
 
 | Test | Outcome |
 |---|---|

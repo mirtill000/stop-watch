@@ -70,6 +70,7 @@ set_source_files_properties(
     "apps/common/screensaver/effects/fish_picture.cpp"
     "apps/common/screensaver/effects/water.cpp"
     "apps/common/screensaver/effects/water_picture.cpp"
+    "hal/round_screen.cpp"
     PROPERTIES COMPILE_OPTIONS "-O2"
 )
 

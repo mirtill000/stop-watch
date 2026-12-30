@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <mooncake.h>
 
-// The display and the LED as a torch, with some colors and an SOS signal.
+// The display as a torch, with some colors and an SOS signal.
 class AppLight : public mooncake::AppAbility {
 public:
     AppLight();

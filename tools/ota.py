@@ -27,7 +27,7 @@ DEFAULT_KEY = Path.home() / ".capitano" / "ota_private.pem"
 MAGIC = b"CAPOTA01"
 HEADER_SIZE = 160
 SLOT_SIZE = 0x500000
-PROJECT = "ChainCaptain-UserDemo"
+PROJECT = "Capitano-StopWatch"
 DECLARATION = re.compile(r"inline constexpr char OtaPublicKey\[\] =.*?;", re.S)
 
 

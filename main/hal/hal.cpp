@@ -6,7 +6,6 @@
 #include "hal.h"
 
 #include "hal_internal.h"
-#include "storage_migration.h"
 
 #include <apps/common/audio/audio.h>
 #include <atomic>
@@ -94,16 +93,16 @@ void Hal::init()
     ESP_ERROR_CHECK(hal::internal::buttonInit());
     startOptional("clock", hal::internal::rtcInit());
     startOptional("motion sensor", hal::internal::imuInit());
-    startOptional("LED", hal::internal::rgbInit());
-    startOptional("infrared", hal::internal::irInit());
+    startOptional("motor", hal::internal::vibrationInit());
+    _ir_unit_enabled = loadAppText(IrUnitKey) == "on";
+    if (_ir_unit_enabled) {
+        startOptional("infrared", hal::internal::irInit());
+    }
     ESP_ERROR_CHECK(hal::internal::displayInit());
 
     _display_initialized = true;
     showBootSplash();
-    if (_file_system_ready && hal::internal::storageMigrationPending()) {
-        migrateOldStorage();
-    }
-
+    startOptional("touch screen", hal::internal::touchInit());
     startOptional("audio", hal::internal::audioInit());
     hal::internal::checkupInit();
 }

@@ -174,11 +174,11 @@ bool Hal::updateImuData()
 
     _busy_at = imu_read_at;
     // Match the simulator's screen-space support-force convention.
-    _imu_data.accelX = -data.acc.y / AccelScale;
+    _imu_data.accelX = data.acc.y / AccelScale;
     _imu_data.accelY = data.acc.x / AccelScale;
-    _imu_data.accelZ = -data.acc.z / AccelScale;
-    _imu_data.gyroX  = -data.gyr.y / GyroScale;
+    _imu_data.accelZ = data.acc.z / AccelScale;
+    _imu_data.gyroX  = data.gyr.y / GyroScale;
     _imu_data.gyroY  = data.gyr.x / GyroScale;
-    _imu_data.gyroZ  = -data.gyr.z / GyroScale;
+    _imu_data.gyroZ  = data.gyr.z / GyroScale;
     return true;
 }

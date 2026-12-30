@@ -11,7 +11,8 @@ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 # 44 is the comma: PlatformIO loses the quotes of a character.
 idf_build_set_property(COMPILE_DEFINITIONS "FMT_STATIC_THOUSANDS_SEPARATOR=44" APPEND)
 
-project(ChainCaptain-UserDemo)
+# The updater accepts only this name: the firmware of the Chain Captain is for other hardware.
+project(Capitano-StopWatch)
 
 # Everything is built for size, except what draws each frame.
 idf_component_get_property(m5gfx_library M5GFX COMPONENT_LIB)

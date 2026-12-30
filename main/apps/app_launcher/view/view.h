@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <M5GFX.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <apps/common/status_bar/status_bar.h>
 #include <cstdint>
@@ -107,6 +108,8 @@ private:
     bool navigationAnimationArrived();
     void beginNavigationInputLock(bool resumeHeldNavigation = false);
     std::uint32_t selectedThemeColor() const;
+    void drawCards(lgfx::LGFX_Sprite& canvas, int offset) const;
+    bool drawSides() const;
     void draw() const;
 
     void onRender() override;

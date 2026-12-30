@@ -25,9 +25,10 @@
 
 namespace {
 
-constexpr char Tag[]                      = "HAL-IR";
-constexpr gpio_num_t IrTxPin              = GPIO_NUM_48;
-constexpr gpio_num_t IrRxPin              = GPIO_NUM_47;
+constexpr char Tag[] = "HAL-IR";
+// The infrared unit (U002) on the port: the yellow wire sends, the white one receives.
+constexpr gpio_num_t IrTxPin              = GPIO_NUM_10;
+constexpr gpio_num_t IrRxPin              = GPIO_NUM_11;
 constexpr std::uint32_t Resolution        = 1000000;
 constexpr std::uint32_t CarrierHz         = 38000;
 constexpr std::size_t NecBitCount         = 32;
@@ -411,7 +412,7 @@ bool Hal::beginIrRaw()
     channelConfig.clk_src                 = RMT_CLK_SRC_DEFAULT;
     channelConfig.resolution_hz           = Resolution;
     channelConfig.mem_block_symbols       = 64;
-    // The board's XL-IRM0038D demodulator is active-low; expose carrier marks as high pulses.
+    // The demodulator of the unit is active-low; expose carrier marks as high pulses.
     channelConfig.flags.invert_in = true;
     esp_err_t result              = rmt_new_rx_channel(&channelConfig, &rx_channel);
     if (result != ESP_OK) {

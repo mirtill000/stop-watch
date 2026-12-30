@@ -33,7 +33,7 @@ void drawHint(lgfx::LGFX_Sprite& canvas)
     canvas.setFont(&HintFont);
     canvas.setTextColor(0xFFFFFFU);
     canvas.setBaseColor(Background);
-    canvas.drawString("Press OK twice", 120, 211);
+    canvas.drawString("Press twice", 120, 211);
 }
 }  // namespace
 

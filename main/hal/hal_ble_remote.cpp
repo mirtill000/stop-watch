@@ -23,7 +23,7 @@ extern "C" void ble_store_config_init(void);
 namespace {
 
 constexpr char Tag[]               = "HAL-BLE-REMOTE";
-constexpr char DeviceName[]        = "Captain";
+constexpr char DeviceName[]        = "StopWatch";
 constexpr std::uint16_t HidService = 0x1812;
 constexpr std::uint16_t Appearance = 0x03C0;
 constexpr int MaximumBonds         = CONFIG_BT_NIMBLE_MAX_BONDS;

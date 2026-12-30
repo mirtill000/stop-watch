@@ -23,12 +23,21 @@ esp_err_t rtcInit();
 esp_err_t imuInit();
 // Turns the motion sensor off when nobody reads it. The next reading turns it on.
 void imuUpdate(std::uint32_t now);
-esp_err_t rgbInit();
-// In standby both LEDs, the colored one and the green one of the power chip, are off whatever the apps ask.
+// In standby the green LED of the power chip is off.
 void ledsSetDark(bool dark);
-// Looks at them every few seconds of standby.
+// Looks at it every few seconds of standby.
 void ledsCheck();
+// Only with the infrared unit on the port.
 esp_err_t irInit();
+// Without it the two buttons still work.
+esp_err_t touchInit();
+// Asleep it does not look for fingers.
+void touchSetAsleep(bool asleep);
+// The finger on the panel, or nothing.
+bool touchRead(int& x, int& y, std::uint32_t now);
+esp_err_t vibrationInit();
+// The processor must not sleep: the motor would go on.
+bool vibrationIsOn();
 esp_err_t displayBlankBacklight();
 esp_err_t displayInit();
 esp_err_t audioInit();
@@ -83,5 +92,12 @@ void buttonsEnableWake();
 i2c_master_bus_handle_t i2cBus();
 M5PM1* pmic();
 M5IOE1* ioe();
+// More than one task uses the pins of the expander: only through these.
+bool ioeSetOutput(std::uint8_t pin, bool on);
+// What the pin gives. False also when it does not answer.
+bool ioeReadOutput(std::uint8_t pin);
+// Gives nothing any more: a pull-up of the board would take current from a pin that stays low.
+bool ioeRelease(std::uint8_t pin);
+bool ioeSetPwm(std::uint8_t channel, std::uint8_t percent);
 
 }  // namespace hal::internal

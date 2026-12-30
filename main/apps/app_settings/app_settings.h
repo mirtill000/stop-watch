@@ -10,7 +10,6 @@
 #include "pages/checkup.h"
 #include "pages/clock_sync.h"
 #include "pages/menu_page.h"
-#include "pages/rgb_test_page.h"
 #include "pages/saved_networks_page.h"
 #include "pages/wifi_page.h"
 #include "view/menu/action_item.h"
@@ -105,7 +104,6 @@ private:
     bool saveTile(std::size_t tile, int choice);
     void openDateTimeEditorPage();
     void openAboutPage();
-    void openRgbTestPage();
 
     std::uint32_t _theme_color = settings::view::DefaultTheme.background;
     input::KeyManager _key_manager;
@@ -140,7 +138,6 @@ private:
     std::vector<std::string> _shortcut_labels;
     std::vector<std::string> _app_names;
     std::vector<std::optional<launcher::Shortcut>> _tiles;
-    bool _open_rgb_test_requested = false;
     // An app that has its place here instead of in the menu.
     const char* _open_app_requested              = nullptr;
     bool _power_button_double_click_was_enabled  = true;

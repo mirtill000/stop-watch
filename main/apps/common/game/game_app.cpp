@@ -137,6 +137,8 @@ void GameApp::onRunning()
         }
     }
 
+    GetHAL().useImmediateTouch(_state == State::Playing);
+
     _card.update(static_cast<float>(now) / 1000.0F);
     const bool card_moving = _state != State::Playing && !_card.done();
     const bool moving      = _state == State::Playing && _game->animating();
@@ -159,6 +161,7 @@ void GameApp::onRunning()
 void GameApp::onClose()
 {
     mclog::tagInfo(_info.name, "on close");
+    GetHAL().useImmediateTouch(false);
     if (_frame_time > 0) {
         frame_log::add(_info.name, _frames, _frame_time, _worst_frame);
         mclog::tagInfo(_info.name, "{} frames, {} fps, slowest {} ms", _frames, _frames * 1000U / _frame_time,

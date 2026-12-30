@@ -140,7 +140,8 @@ void MotionGameApp::onRunning()
 
     _card.update(static_cast<float>(now) / 1000.0F);
     const bool playing = _state == State::Playing;
-    const bool moving  = playing || _state == State::Hint || _state == State::Calibrating;
+    GetHAL().useImmediateTouch(playing);
+    const bool moving = playing || _state == State::Hint || _state == State::Calibrating;
     if (_dirty || moving || !_card.done()) {
         _dirty = !_card.done();
         draw(now);
@@ -159,6 +160,7 @@ void MotionGameApp::onRunning()
 void MotionGameApp::onClose()
 {
     mclog::tagInfo(_info.name, "on close");
+    GetHAL().useImmediateTouch(false);
     if (_frame_time > 0) {
         frame_log::add(_info.name, _frames, _frame_time, _worst_frame);
         mclog::tagInfo(_info.name, "{} frames, {} fps, slowest {} ms", _frames, framesPerSecond(), _worst_frame);

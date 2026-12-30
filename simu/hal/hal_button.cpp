@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 #include "hal.h"
+#include "hal_internal.h"
+#include "round_screen.h"
 
 #include <cstdio>
 #include <M5GFX.h>
@@ -46,9 +48,13 @@ void Hal::updateButtonStates()
 {
     const std::uint32_t now = millis();
     const auto bit          = [](bool pressed, unsigned place) { return pressed ? 1U << place : 0U; };
-    const unsigned down     = bit(_debug_btn_a_pressed || !lgfx::gpio_in(0), 0) |
-                          bit(_debug_btn_b_pressed || !lgfx::gpio_in(1), 1) |
-                          bit(_debug_btn_c_pressed || !lgfx::gpio_in(2), 2);
+    round_screen::Point finger;
+    // The mouse. Asleep the touch screen is off.
+    const bool touched = !_display_asleep && hal::internal::touchRead(finger.x, finger.y);
+    finger             = round_screen::toPicture(finger, _display_rotation);
+    const unsigned down =
+        _touch_keys.update(touched, finger.x, finger.y, now) | bit(_debug_btn_a_pressed || !lgfx::gpio_in(0), 0) |
+        bit(_debug_btn_b_pressed || !lgfx::gpio_in(1), 1) | bit(_debug_btn_c_pressed || !lgfx::gpio_in(2), 2);
     const unsigned valid = _wake_guard.filter(static_cast<std::uint8_t>(down), now);
     const bool a         = (valid & 1U) != 0;
     const bool b         = (valid & 2U) != 0;

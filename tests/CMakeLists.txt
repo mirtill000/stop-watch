@@ -180,3 +180,7 @@ capitano_test(synth_test
     "${ROOT}/main/apps/app_sound_maker/synth.cpp"
 )
 capitano_test(wake_guard_test)
+capitano_test(round_screen_test
+    "${ROOT}/main/hal/round_screen.cpp"
+)
+capitano_test(touch_keys_test)

@@ -39,7 +39,8 @@ std::int64_t red_polled_at = 0;
 
 // The panel and the codec: without current in a deep rest, when their pins must be disconnected.
 constexpr gpio_num_t PoweredPins[] = {
-    GPIO_NUM_15, GPIO_NUM_16, GPIO_NUM_45, GPIO_NUM_46, GPIO_NUM_38, GPIO_NUM_39, GPIO_NUM_40, GPIO_NUM_41, GPIO_NUM_42,
+    GPIO_NUM_39, GPIO_NUM_40, GPIO_NUM_41, GPIO_NUM_42, GPIO_NUM_45, GPIO_NUM_46,
+    GPIO_NUM_15, GPIO_NUM_16, GPIO_NUM_17, GPIO_NUM_18, GPIO_NUM_21,
 };
 
 void keepPoweredPins(bool keep)
@@ -50,12 +51,15 @@ void keepPoweredPins(bool keep)
 }
 
 // In light sleep ESP-IDF disconnects every pin that is not told otherwise: the display would see false commands, the
-// amplifier and the infrared LED would be free to turn on.
+// amplifier and an infrared unit would be free to turn on.
 void keepPins()
 {
     constexpr gpio_num_t Pins[] = {
-        // I2C, amplifier and infrared.
-        GPIO_NUM_2, GPIO_NUM_3, GPIO_NUM_21, GPIO_NUM_47, GPIO_NUM_48,
+        // I2C, amplifier and the output of the infrared unit.
+        GPIO_NUM_47,
+        GPIO_NUM_48,
+        GPIO_NUM_14,
+        GPIO_NUM_10,
     };
     for (const auto pin : Pins) {
         gpio_sleep_sel_dis(pin);
@@ -182,7 +186,7 @@ void Hal::rest(bool allowed)
 {
     allowed = allowed && !_any_button_down && audio::quiet() && !hal::internal::audioIsCapturing() &&
               hal::internal::wifiIsReleased() && !hal::internal::bleIsRunning() && !hal::internal::backgroundIsBusy() &&
-              !_ir_power_enabled && esp_timer_get_time() >= blocked_until &&
+              !_ir_power_enabled && !hal::internal::vibrationIsOn() && esp_timer_get_time() >= blocked_until &&
               // Sleeping would cut the USB port off.
               getPowerSource() == PowerSource::Battery;
     if (!allowed) {

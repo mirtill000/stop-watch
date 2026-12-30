@@ -522,7 +522,11 @@ void LauncherView::onRender()
     _render_state_valid = true;
     _render_requested   = false;
     draw();
-    GetHAL().presentGfx();
+    if (drawSides()) {
+        GetHAL().presentWideGfx();
+    } else {
+        GetHAL().presentGfx();
+    }
 }
 
 void LauncherView::onUpdate(std::uint32_t currentTime)
@@ -649,6 +653,43 @@ void LauncherView::_update_camera_keyframe()
     _data.camera_offset.move(selected.x - IconX, 0.0F);
 }
 
+// The canvas may be one of those at the sides: the offset is where the main one begins in it.
+void LauncherView::drawCards(lgfx::LGFX_Sprite& canvas, int offset) const
+{
+    for (std::size_t index = 0; index < _app_props.size(); ++index) {
+        const int card_x = _render_state.contentX + static_cast<int>(index) * IconStep + offset;
+        const int card_y = _render_state.contentY;
+        if (!isVisible(card_x, card_y, IconSize, IconSize)) {
+            continue;
+        }
+
+        drawRectangle(canvas, card_x, card_y, IconSize, IconSize, night::palette().tile, IconRadius);
+        drawImage(canvas, static_cast<const gfx_image_dsc_t*>(_app_props[index].info.icon), card_x + IconImageInset,
+                  card_y + IconImageInset);
+    }
+}
+
+// The cards go on until the edge of the glass. False when the opening card already covers the canvas.
+bool LauncherView::drawSides() const
+{
+    if (_render_state.selectorX <= 0 || _render_state.selectorX + _render_state.selectorWidth >= ScreenWidth) {
+        return false;
+    }
+    // The panel is round at its ends, that are beyond the canvas.
+    constexpr int PanelEdge = 7;
+    for (int side = 0; side < 2; ++side) {
+        auto* canvas = GetHAL().gfxSideCanvas(side);
+        if (canvas == nullptr) {
+            return false;
+        }
+        canvas->clear(night::palette().background);
+        drawCards(*canvas, side == 0 ? canvas->width() : -ScreenWidth);
+        const int panel_y = _render_state.panelY + PanelEdge;
+        canvas->fillRect(0, panel_y, canvas->width(), ScreenHeight - panel_y, night::palette().panel);
+    }
+    return true;
+}
+
 void LauncherView::draw() const
 {
     auto& canvas = GetHAL().gfxCanvas();
@@ -666,17 +707,7 @@ void LauncherView::draw() const
         draw_selector();
     }
 
-    for (std::size_t index = 0; index < _app_props.size(); ++index) {
-        const int card_x = _render_state.contentX + static_cast<int>(index) * IconStep;
-        const int card_y = _render_state.contentY;
-        if (!isVisible(card_x, card_y, IconSize, IconSize)) {
-            continue;
-        }
-
-        drawRectangle(canvas, card_x, card_y, IconSize, IconSize, night::palette().tile, IconRadius);
-        drawImage(canvas, static_cast<const gfx_image_dsc_t*>(_app_props[index].info.icon), card_x + IconImageInset,
-                  card_y + IconImageInset);
-    }
+    drawCards(canvas, 0);
 
     drawRectangle(canvas, PanelX, _render_state.panelY, PanelWidth, PanelHeight, night::palette().panel, PanelRadius);
     if (_render_state.nameVisible && _panel_selected_index >= 0 &&

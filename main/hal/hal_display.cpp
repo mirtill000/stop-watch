@@ -6,13 +6,12 @@
 #include "hal.h"
 
 #include "hal_internal.h"
-#include "storage_migration.h"
+#include "round_screen.h"
 
 #include <M5GFX.h>
 #include <apps/common/splash/splash.h>
 #include <assets/assets.h>
 #include <M5IOE1.h>
-#include <M5PM1.h>
 #include <driver/gpio.h>
 #include <driver/spi_master.h>
 #include <esp_err.h>
@@ -20,11 +19,14 @@
 #include <esp_log.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
-#include <lgfx/v1/panel/Panel_LCD.hpp>
+#include <lgfx/v1/panel/Panel_AMOLED.hpp>
 #include <lvgl.h>
 #include <sdkconfig.h>
 #include <algorithm>
+#include <array>
 #include <cassert>
+#include <memory>
+#include <new>
 
 #if !CONFIG_COMPILER_OPTIMIZATION_SIZE || !CONFIG_PM_ENABLE
 #error \
@@ -33,245 +35,94 @@
 
 namespace {
 
-constexpr char Tag[]                    = "HAL-DISP";
-constexpr gpio_num_t LcdClockPin        = GPIO_NUM_15;
-constexpr gpio_num_t LcdMosiPin         = GPIO_NUM_16;
-constexpr gpio_num_t LcdChipSelectPin   = GPIO_NUM_45;
-constexpr gpio_num_t LcdDataCommandPin  = GPIO_NUM_46;
-constexpr std::uint8_t LcdResetPin      = M5IOE1_PIN_1;
-constexpr std::uint8_t LcdPowerPin      = M5IOE1_PIN_12;
-constexpr std::uint8_t BacklightPin     = M5IOE1_PIN_11;
-constexpr std::uint8_t BacklightPwm     = M5IOE1_PWM_CH3;
-constexpr int DisplayWidth              = 240;
-constexpr int DisplayHeight             = 240;
-constexpr int LcdWriteFrequencyHz       = 80 * 1000 * 1000;
-constexpr std::size_t FrameBufferPixels = DisplayWidth * DisplayHeight;
-// As in the first commands: from sleep to a steady picture, and between two changes.
+constexpr char Tag[]                   = "HAL-DISP";
+constexpr gpio_num_t LcdClockPin       = GPIO_NUM_40;
+constexpr gpio_num_t LcdData0Pin       = GPIO_NUM_41;
+constexpr gpio_num_t LcdData1Pin       = GPIO_NUM_42;
+constexpr gpio_num_t LcdData2Pin       = GPIO_NUM_46;
+constexpr gpio_num_t LcdData3Pin       = GPIO_NUM_45;
+constexpr gpio_num_t LcdChipSelectPin  = GPIO_NUM_39;
+constexpr std::uint8_t LcdResetPin     = M5IOE1_PIN_5;
+constexpr std::uint8_t LcdPowerPin     = M5IOE1_PIN_8;
+constexpr int LcdWriteFrequencyHz      = 80 * 1000 * 1000;
+constexpr int CanvasSize               = round_screen::CanvasSize;
+constexpr std::size_t FrameBufferBytes = CanvasSize * CanvasSize * sizeof(std::uint16_t);
+constexpr std::size_t StripBytes       = round_screen::StripPixels * sizeof(std::uint16_t);
+// From sleep to a steady picture, and between two changes.
 constexpr std::uint32_t PanelSleepMs   = 120;
 constexpr std::uint32_t PanelCommandMs = 5;
-constexpr std::size_t FrameBufferBytes = FrameBufferPixels * sizeof(std::uint16_t);
+// The dimmest light that is still a light: zero is off.
+constexpr int DimmestLevel = 6;
 
-class Jd9853Panel final : public lgfx::Panel_LCD {
+// The same commands as in the original firmware of the StopWatch, but dark until there is a picture.
+class Co5300Panel final : public lgfx::Panel_AMOLED {
 public:
-    void restart()
+    Co5300Panel()
     {
-        startWrite(true);
-        command_list(getInitCommands(0));
-        endWrite();
+        _write_depth = lgfx::color_depth_t::rgb565_2Byte;
+        _read_depth  = lgfx::color_depth_t::rgb565_2Byte;
     }
 
-protected:
     const std::uint8_t* getInitCommands(std::uint8_t list_number) const override
     {
-        static constexpr std::uint8_t InitCommands[] = {
-            0x01,
-            0 + CMD_INIT_DELAY,
-            20,
-            0xDF,
-            2,
-            0x98,
-            0x53,
-            0xDE,
-            1,
-            0x00,
-            0xB2,
-            1,
-            0x38,
-            0xB7,
-            4,
-            0x00,
-            0x29,
-            0x00,
-            0x51,
-            0xBB,
-            6,
-            0x28,
-            0x2F,
-            0x55,
-            0x73,
-            0x63,
-            0xF0,
-            0xC0,
-            2,
-            0x22,
-            0xA2,
-            0xC1,
-            1,
-            0x12,
-            0xC3,
-            8,
-            0x7D,
-            0x08,
-            0x08,
-            0x0C,
-            0xC2,
-            0x72,
-            0x22,
-            0x88,
-            0xC4,
-            12,
-            0x00,
-            0x00,
-            0xA0,
-            0x79,
-            0x0A,
-            0x0B,
-            0x16,
-            0x79,
-            0x0A,
-            0x0B,
-            0x16,
-            0x82,
-            0xC8,
-            32,
-            0x3F,
-            0x29,
-            0x23,
-            0x20,
-            0x27,
-            0x2D,
-            0x2A,
-            0x2B,
-            0x2A,
-            0x28,
-            0x25,
-            0x17,
-            0x12,
-            0x0D,
-            0x07,
-            0x02,
-            0x3F,
-            0x29,
-            0x23,
-            0x20,
-            0x27,
-            0x2D,
-            0x2A,
-            0x2B,
-            0x2A,
-            0x28,
-            0x25,
-            0x17,
-            0x12,
-            0x0D,
-            0x07,
-            0x02,
-            0xD0,
-            5,
-            0x04,
-            0x04,
-            0x6A,
-            0x1C,
-            0x03,
-            0xD7,
-            2,
-            0x00,
-            0x20,
-            0xE6,
-            1,
-            0x10,
-            0xDE,
-            1,
-            0x01,
-            0xBB,
-            1,
-            0x04,
-            0xD7,
-            1,
-            0x12,
-            0xB7,
-            5,
-            0x03,
-            0x13,
-            0xE5,
-            0x38,
-            0x38,
-            0xC1,
-            3,
-            0x14,
-            0x15,
-            0xC0,
-            0xC2,
-            2,
-            0x06,
-            0x3A,
-            0xC4,
-            2,
-            0x72,
-            0x12,
-            0xBE,
-            1,
-            0x00,
-            0xDE,
-            1,
-            0x00,
-            0x35,
-            1,
-            0x00,
-            0x36,
-            1,
-            0x00,
-            0x3A,
-            1,
-            0x05,
-            0x2A,
-            4,
-            0x00,
-            0x00,
-            0x00,
-            0xEF,
-            0x2B,
-            4,
-            0x00,
-            0x00,
-            0x00,
-            0xEF,
-            0x11,
-            0 + CMD_INIT_DELAY,
-            120,
-            0x29,
-            0 + CMD_INIT_DELAY,
-            10,
-            0xFF,
-            0xFF,
-        };
+        static constexpr std::uint8_t InitCommands[] = {// Out of sleep.
+                                                        0x11, 0 + CMD_INIT_DELAY, 150,
+                                                        // Pictures through the four lines.
+                                                        0xC4, 1, 0x80,
+                                                        // The signal of each picture, on GPIO38.
+                                                        0x35, 1, 0x80, 0x44, 2, 0x01, 0xD2,
+                                                        // Light set by 0x51.
+                                                        0x53, 1, 0x20, 0x20, 0, 0x36, 1, 0x00, 0x51, 1, 0x00, 0x29, 0,
+                                                        0xFF, 0xFF};
         return list_number == 0 ? InitCommands : nullptr;
     }
 
-    std::uint8_t getColMod(std::uint8_t bits_per_pixel) const override
+    // Without the pause of the library: whoever wakes the panel waits for it.
+    void sleep(bool asleep)
     {
-        return bits_per_pixel > 16 ? 0x06 : 0x05;
+        startWrite();
+        write_cmd(asleep ? 0x10 : 0x11);
+        _bus->wait();
+        cs_control(true);
+        endWrite();
     }
 };
 
-class ChainCaptainDisplay final : public lgfx::LGFX_Device {
+class StopWatchDisplay final : public lgfx::LGFX_Device {
 public:
-    void setSleep(bool asleep)
+    void sleep(bool asleep)
     {
-        _panel.setSleep(asleep);
+        _panel.sleep(asleep);
     }
 
     // The registers again, after the panel was without current. The bus is still there.
     void restart()
     {
-        _panel.restart();
-        invertDisplay(getInvert());
-        setRotation(getRotation());
+        startWrite();
+        _panel.command_list(_panel.getInitCommands(0));
+        endWrite();
+        setColorDepth(lgfx::color_depth_t::rgb565_2Byte);
+        setRotation(0);
     }
 
-    ChainCaptainDisplay()
+    StopWatchDisplay()
     {
-        auto bus_config       = _bus.config();
-        bus_config.spi_host   = SPI2_HOST;
-        bus_config.spi_mode   = 0;
-        bus_config.freq_write = LcdWriteFrequencyHz;
-        bus_config.freq_read  = 16 * 1000 * 1000;
-        bus_config.pin_sclk   = LcdClockPin;
-        bus_config.pin_mosi   = LcdMosiPin;
-        bus_config.pin_miso   = GPIO_NUM_NC;
-        bus_config.pin_dc     = LcdDataCommandPin;
-        bus_config.spi_3wire  = true;
-        // SPI2 is display-exclusive, and an asynchronous flush may finish from another task.
+        auto bus_config        = _bus.config();
+        bus_config.spi_host    = SPI2_HOST;
+        bus_config.spi_mode    = 0;
+        bus_config.freq_write  = LcdWriteFrequencyHz;
+        bus_config.freq_read   = 1000 * 1000;
+        bus_config.pin_sclk    = LcdClockPin;
+        bus_config.pin_mosi    = GPIO_NUM_NC;
+        bus_config.pin_miso    = GPIO_NUM_NC;
+        bus_config.pin_dc      = GPIO_NUM_NC;
+        bus_config.pin_io0     = LcdData0Pin;
+        bus_config.pin_io1     = LcdData1Pin;
+        bus_config.pin_io2     = LcdData2Pin;
+        bus_config.pin_io3     = LcdData3Pin;
+        bus_config.spi_3wire   = true;
+        bus_config.dma_channel = SPI_DMA_CH_AUTO;
+        // SPI2 is only for the display.
         bus_config.use_lock = false;
         _bus.config(bus_config);
         _panel.setBus(&_bus);
@@ -280,70 +131,40 @@ public:
         panel_config.pin_cs          = LcdChipSelectPin;
         panel_config.pin_rst         = GPIO_NUM_NC;
         panel_config.pin_busy        = GPIO_NUM_NC;
-        panel_config.memory_width    = DisplayWidth;
-        panel_config.memory_height   = 320;
-        panel_config.panel_width     = DisplayWidth;
-        panel_config.panel_height    = DisplayHeight;
-        panel_config.offset_x        = 0;
+        panel_config.memory_width    = 480;
+        panel_config.memory_height   = 480;
+        panel_config.panel_width     = round_screen::PanelSize;
+        panel_config.panel_height    = round_screen::PanelSize;
+        panel_config.offset_x        = 6;
         panel_config.offset_y        = 0;
-        panel_config.offset_rotation = 2;
+        panel_config.offset_rotation = 0;
         panel_config.readable        = false;
         panel_config.invert          = false;
-        panel_config.rgb_order       = true;
         panel_config.bus_shared      = false;
         _panel.config(panel_config);
 
         setPanel(&_panel);
     }
 
-    void startPixelsTransfer(const std::uint8_t* data, std::size_t size)
-    {
-        waitPixelsTransfer();
-        startWrite();
-        setWindow(0, 0, DisplayWidth - 1, DisplayHeight - 1);
-
-        // The queue path keeps the S3's mandatory 32 KB SPI segments adjacent,
-        // without the task delays used by M5GFX's regular large-DMA path.
-        _bus.addDMAQueue(data, static_cast<std::uint32_t>(size));
-        _bus.execDMAQueue();
-        _transfer_pending = true;
-    }
-
-    void waitPixelsTransfer()
-    {
-        if (!_transfer_pending) {
-            return;
-        }
-        waitDMA();
-        endWrite();
-        _transfer_pending = false;
-    }
-
 private:
-    Jd9853Panel _panel;
+    Co5300Panel _panel;
     lgfx::Bus_SPI _bus;
-    bool _transfer_pending = false;
 };
 
-ChainCaptainDisplay LcdDisplay;
+StopWatchDisplay LcdDisplay;
 lgfx::LGFX_Sprite LcdCanvas{&LcdDisplay};
 void* LcdFrameBuffer = nullptr;
-bool panel_powered   = true;
-
-bool setIoeOutput(M5IOE1* device, std::uint8_t pin, bool enabled)
-{
-    m5ioe1_err_t error = M5IOE1_OK;
-    device->pinModeWithRes(pin, OUTPUT, &error);
-    if (error != M5IOE1_OK || device->setDriveMode(pin, M5IOE1_DRIVE_PUSHPULL) != M5IOE1_OK) {
-        return false;
-    }
-    device->digitalWriteWithRes(pin, enabled ? HIGH : LOW, &error);
-    return error == M5IOE1_OK;
-}
+// One is filled while the other one is sent.
+std::array<std::uint16_t*, 2> LcdStrips{};
+std::unique_ptr<round_screen::Renderer> LcdRenderer;
+// Beside the canvas, made when they are asked for.
+std::array<std::unique_ptr<lgfx::LGFX_Sprite>, 2> LcdSides;
+bool panel_powered = true;
 
 esp_err_t setDisplayDriveStrength()
 {
-    constexpr gpio_num_t DisplayPins[] = {LcdClockPin, LcdMosiPin, LcdChipSelectPin, LcdDataCommandPin};
+    constexpr gpio_num_t DisplayPins[] = {LcdClockPin, LcdData0Pin, LcdData1Pin,
+                                          LcdData2Pin, LcdData3Pin, LcdChipSelectPin};
     for (const auto pin : DisplayPins) {
         const auto error = gpio_set_drive_capability(pin, GPIO_DRIVE_CAP_3);
         if (error != ESP_OK) {
@@ -353,50 +174,96 @@ esp_err_t setDisplayDriveStrength()
     return ESP_OK;
 }
 
-// The whole screen, in internal memory: it is sent by DMA.
+// The canvas of the apps, and the parts of the panel that are sent by DMA. All in internal memory, that is faster.
 bool createCanvas()
 {
-    LcdFrameBuffer =
-        heap_caps_aligned_alloc(CONFIG_LV_DRAW_BUF_ALIGN, FrameBufferBytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
-    if (LcdFrameBuffer == nullptr) {
-        ESP_LOGE(Tag, "display framebuffer needs %zu contiguous internal DMA bytes; largest block=%zu",
-                 FrameBufferBytes, heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA));
+    LcdFrameBuffer = heap_caps_aligned_alloc(CONFIG_LV_DRAW_BUF_ALIGN, FrameBufferBytes, MALLOC_CAP_INTERNAL);
+    for (auto& strip : LcdStrips) {
+        strip =
+            static_cast<std::uint16_t*>(heap_caps_aligned_alloc(4, StripBytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA));
+    }
+    LcdRenderer.reset(new (std::nothrow) round_screen::Renderer(true));
+    if (LcdFrameBuffer == nullptr || LcdStrips[0] == nullptr || LcdStrips[1] == nullptr || LcdRenderer == nullptr) {
+        ESP_LOGE(Tag, "the display needs %zu contiguous internal bytes; largest block=%zu", FrameBufferBytes,
+                 heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA));
         return false;
     }
     LcdCanvas.setColorDepth(lgfx::color_depth_t::rgb565_2Byte);
-    LcdCanvas.setBuffer(LcdFrameBuffer, DisplayWidth, DisplayHeight);
+    LcdCanvas.setBuffer(LcdFrameBuffer, CanvasSize, CanvasSize);
     LcdCanvas.fillScreen(TFT_BLACK);
     return true;
+}
+
+void sendCanvas(bool wide)
+{
+    round_screen::Strip strip;
+    std::size_t turn   = 0;
+    const auto* canvas = static_cast<const std::uint16_t*>(LcdCanvas.getBuffer());
+    if (wide) {
+        LcdRenderer->beginWide(canvas, static_cast<const std::uint16_t*>(LcdSides[0]->getBuffer()),
+                               static_cast<const std::uint16_t*>(LcdSides[1]->getBuffer()),
+                               GetHAL().getDisplayRotation());
+    } else {
+        LcdRenderer->begin(canvas, GetHAL().getDisplayRotation());
+    }
+    LcdDisplay.startWrite();
+    while (LcdRenderer->next(LcdStrips[turn], strip)) {
+        // It waits for the part before this one, so that the other memory is free again.
+        LcdDisplay.pushImageDMA(strip.x, strip.y, strip.width, strip.height,
+                                reinterpret_cast<const lgfx::swap565_t*>(LcdStrips[turn]));
+        turn = 1 - turn;
+    }
+    LcdDisplay.waitDMA();
+    LcdDisplay.endWrite();
 }
 
 }  // namespace
 
 namespace hal::internal {
 
+// The panel has no light behind it: it is dark without current. The pin expander may have kept it on through a restart.
 esp_err_t displayBlankBacklight()
 {
-    auto* ioe_device = ioe();
-    if (ioe_device == nullptr || !setIoeOutput(ioe_device, BacklightPin, false) ||
-        ioe_device->setPwmDuty(BacklightPwm, 0, false, false) != M5IOE1_OK) {
-        ESP_LOGE(Tag, "failed to blank backlight before display init");
-        return ESP_FAIL;
+    if (LcdRenderer == nullptr) {
+        gpio_reset_pin(LcdChipSelectPin);
+        gpio_set_direction(LcdChipSelectPin, GPIO_MODE_OUTPUT);
+        gpio_set_level(LcdChipSelectPin, 1);
+        if (!ioeSetOutput(LcdPowerPin, false)) {
+            ESP_LOGE(Tag, "failed to turn the panel off before its start");
+            return ESP_FAIL;
+        }
+        return ESP_OK;
+    }
+    if (panel_powered) {
+        LcdDisplay.setBrightness(0);
     }
     return ESP_OK;
 }
 
-static bool panelPowerOn(M5IOE1* device)
+static bool panelPowerOn()
 {
-    vTaskDelay(pdMS_TO_TICKS(10));
-    if (!setIoeOutput(device, LcdPowerPin, true)) {
-        ESP_LOGE(Tag, "failed to enable LCD power");
+    // The steps of the original firmware. The switch may not turn on at once: it is read again.
+    ioeSetOutput(LcdResetPin, true);
+    bool powered = false;
+    for (int count = 0; !powered && count < 5; ++count) {
+        ioeSetOutput(LcdPowerPin, true);
+        vTaskDelay(pdMS_TO_TICKS(count == 0 ? 10 : 80));
+        powered = ioeReadOutput(LcdPowerPin);
+    }
+    if (!powered) {
+        ESP_LOGE(Tag, "failed to turn the panel on");
+        return false;
+    }
+    if (!ioeSetOutput(LcdResetPin, false)) {
+        ESP_LOGE(Tag, "failed to reset the panel");
         return false;
     }
     vTaskDelay(pdMS_TO_TICKS(10));
-    if (!setIoeOutput(device, LcdResetPin, true)) {
-        ESP_LOGE(Tag, "failed to release LCD reset");
+    if (!ioeSetOutput(LcdResetPin, true)) {
+        ESP_LOGE(Tag, "failed to release the reset of the panel");
         return false;
     }
-    vTaskDelay(pdMS_TO_TICKS(20));
+    vTaskDelay(pdMS_TO_TICKS(10));
     return true;
 }
 
@@ -405,20 +272,16 @@ bool displaySetPower(bool on)
     if (on == panel_powered) {
         return true;
     }
-    auto* device = ioe();
-    if (device == nullptr) {
-        return false;
-    }
     if (!on) {
         // Low, or the pins would give current to a panel that has none.
         gpio_set_level(LcdChipSelectPin, 0);
-        gpio_set_level(LcdDataCommandPin, 0);
         panel_powered = false;
-        return setIoeOutput(device, LcdResetPin, false) && setIoeOutput(device, LcdPowerPin, false);
+        LcdRenderer->forget();
+        // As in the low consumption example of M5Stack, the pins are then left alone.
+        return ioeSetOutput(LcdPowerPin, false) && ioeRelease(LcdPowerPin) && ioeRelease(LcdResetPin);
     }
     gpio_set_level(LcdChipSelectPin, 1);
-    gpio_set_level(LcdDataCommandPin, 1);
-    if (!panelPowerOn(device)) {
+    if (!panelPowerOn()) {
         return false;
     }
     LcdDisplay.restart();
@@ -428,28 +291,21 @@ bool displaySetPower(bool on)
 
 esp_err_t displayInit()
 {
-    auto* ioe_device = ioe();
-    if (ioe_device == nullptr || !setIoeOutput(ioe_device, LcdPowerPin, false) ||
-        !setIoeOutput(ioe_device, LcdResetPin, false)) {
-        ESP_LOGE(Tag, "failed to prepare LCD rails");
+    if (!panelPowerOn()) {
         return ESP_FAIL;
     }
-    if (!panelPowerOn(ioe_device)) {
-        return ESP_FAIL;
-    }
-
-    if (!LcdDisplay.init_without_reset(true)) {
-        ESP_LOGE(Tag, "failed to initialize JD9853 through M5GFX");
+    if (!LcdDisplay.init_without_reset(false)) {
+        ESP_LOGE(Tag, "failed to initialize the CO5300 through M5GFX");
         return ESP_FAIL;
     }
     if (const auto error = setDisplayDriveStrength(); error != ESP_OK) {
-        ESP_LOGE(Tag, "failed to configure LCD GPIO drive strength: %s", esp_err_to_name(error));
+        ESP_LOGE(Tag, "failed to configure the pins of the display: %s", esp_err_to_name(error));
         return error;
     }
-    LcdDisplay.setRotation(GetHAL().getDisplayRotation());
+    LcdDisplay.setColorDepth(lgfx::color_depth_t::rgb565_2Byte);
+    LcdDisplay.setSwapBytes(false);
 
     if (!createCanvas()) {
-        ESP_LOGE(Tag, "failed to create the display buffer");
         return ESP_FAIL;
     }
 
@@ -471,7 +327,34 @@ lgfx::LGFX_Sprite& Hal::gfxCanvas()
     return LcdCanvas;
 }
 
+lgfx::LGFX_Sprite* Hal::gfxSideCanvas(int side)
+{
+    auto& sprite = LcdSides[static_cast<std::size_t>(side)];
+    if (sprite == nullptr) {
+        auto created = std::make_unique<lgfx::LGFX_Sprite>(&LcdDisplay);
+        created->setColorDepth(LcdCanvas.getColorDepth());
+        created->setPsram(true);
+        if (created->createSprite(round_screen::SideWidth, CanvasSize) == nullptr) {
+            return nullptr;
+        }
+        sprite = std::move(created);
+    }
+    return sprite.get();
+}
+
 void Hal::presentGfx()
+{
+    _wide_picture = false;
+    presentAgain();
+}
+
+void Hal::presentWideGfx()
+{
+    _wide_picture = true;
+    presentAgain();
+}
+
+void Hal::presentAgain()
 {
     if (!_display_initialized || _display_renderer != DisplayRenderer::Gfx || _gfx_present_suppressed) {
         return;
@@ -482,8 +365,7 @@ void Hal::presentGfx()
         return;
     }
     _busy_at = millis();
-    LcdDisplay.startPixelsTransfer(static_cast<const std::uint8_t*>(LcdCanvas.getBuffer()), FrameBufferBytes);
-    LcdDisplay.waitPixelsTransfer();
+    sendCanvas(_wide_picture);
 #if CHAIN_CAPTAIN_DISPLAY_FPS_DEBUG
     GetHAL().recordDisplayFrame();
 #endif
@@ -498,7 +380,8 @@ bool Hal::setBackLightBrightness(int brightness)
 {
     const int previous    = _backlight_brightness;
     _backlight_brightness = std::clamp(brightness, 0, 100);
-    if (_light_waiting || applyBackLight()) {
+    // Asleep, it is applied with the first picture.
+    if (_light_waiting || _display_asleep || applyBackLight()) {
         return true;
     }
     _backlight_brightness = previous;
@@ -507,10 +390,12 @@ bool Hal::setBackLightBrightness(int brightness)
 
 bool Hal::applyBackLight()
 {
-    auto* device = hal::internal::ioe();
-    // Without PWM the pin stays low, and the pin expander can sleep.
-    return device != nullptr && device->setPwmDuty(BacklightPwm, static_cast<std::uint8_t>(_backlight_brightness),
-                                                   false, _backlight_brightness > 0) == M5IOE1_OK;
+    if (LcdRenderer == nullptr || !panel_powered) {
+        return false;
+    }
+    const int level = _backlight_brightness * 255 / 100;
+    LcdDisplay.setBrightness(_backlight_brightness == 0 ? 0 : static_cast<std::uint8_t>(std::max(level, DimmestLevel)));
+    return true;
 }
 
 void Hal::setDisplayAsleep(bool asleep)
@@ -520,14 +405,15 @@ void Hal::setDisplayAsleep(bool asleep)
     }
     hal::internal::endDeepRest();
     _display_asleep = asleep;
-    // They would be seen in the dark.
+    _touch_keys.reset();
+    // It would be seen in the dark.
     hal::internal::ledsSetDark(asleep);
     if (asleep) {
         // Dark before the panel loses its picture.
         _light_waiting = false;
         hal::internal::displayBlankBacklight();
-        LcdDisplay.waitPixelsTransfer();
-        LcdDisplay.setSleep(true);
+        LcdDisplay.sleep(true);
+        hal::internal::touchSetAsleep(true);
         _display_slept_at = millis();
         return;
     }
@@ -542,14 +428,15 @@ void Hal::setDisplayAsleep(bool asleep)
         if (const std::uint32_t slept = millis() - _display_slept_at; slept < PanelSleepMs) {
             vTaskDelay(pdMS_TO_TICKS(PanelSleepMs - slept));
         }
-        LcdDisplay.setSleep(false);
+        LcdDisplay.sleep(false);
         vTaskDelay(pdMS_TO_TICKS(PanelCommandMs));
         _display_woke_at = millis();
     }
+    hal::internal::touchSetAsleep(false);
     _light_waiting = true;
     if (_picture_waiting) {
         _picture_waiting = false;
-        presentGfx();
+        presentAgain();
     }
 }
 
@@ -575,29 +462,9 @@ bool Hal::setDisplayRotation(int rotation)
         return false;
     }
 
-    LcdDisplay.waitPixelsTransfer();
-    LcdDisplay.setRotation(rotation);
+    // The picture is turned while it is sent.
     _display_rotation = rotation;
     return true;
-}
-
-void Hal::migrateOldStorage()
-{
-    bool shown = false;
-    hal::internal::migrateStorage(fileSystemPath().c_str(), [this, &shown](int percent) {
-        // The splash is drawn with the backlight off and must not be interrupted here.
-        if (!shown) {
-            shown = true;
-            setBackLightBrightness(_device_settings.backlightBrightness);
-        }
-        splash::drawProgress(gfxCanvas(), "Moving your data, keep it on", percent);
-        presentGfx();
-    });
-    if (shown) {
-        // Keep the configured brightness: the launcher fades up to it.
-        hal::internal::displayBlankBacklight();
-        showBootSplash();
-    }
 }
 
 void Hal::showBootSplash()

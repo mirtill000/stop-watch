@@ -1,6 +1,6 @@
-# Chain Captain Simulator
+# Simulator
 
-Desktop simulator for Chain Captain User Demo. It reuses `../main/apps` and
+Desktop simulator of Capitano on the round display of the StopWatch. It reuses `../main/apps` and
 `../main/assets`.
 
 ## Build
@@ -36,7 +36,11 @@ cmake --build build -j
 |---|---|
 | A, D | PREV, NEXT |
 | E | OK |
-| Q | Red button |
+| Q | Power button: Home |
+
+The mouse is a finger on the touch screen: left is PREV, middle OK, right NEXT, and a swipe turns the pages.
+The touch guide comes at the first start. `CHAIN_CAPTAIN_SIMU_IR_UNIT=1` has the infrared unit, `CHAIN_CAPTAIN_SIMU_MOTOR_LOG=1` writes in
+the log what the motor would do.
 
 | Key | Movement |
 |---|---|

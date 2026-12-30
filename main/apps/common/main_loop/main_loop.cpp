@@ -8,6 +8,7 @@
 #include <apps/app_alarms/alarm_service.h>
 #include <apps/common/power_save/power_save.h>
 #include <apps/common/screen_off/screen_off.h>
+#include <apps/common/touch_guide/touch_guide.h>
 #include <hal/hal.h>
 #include <mooncake.h>
 
@@ -15,7 +16,7 @@ namespace main_loop {
 
 void update()
 {
-    if (!alarms::service().update(GetHAL().millis())) {
+    if (!alarms::service().update(GetHAL().millis()) && !touch_guide::update()) {
         mooncake::GetMooncake().update();
     }
     screen_off::update(GetHAL().millis());

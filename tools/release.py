@@ -25,8 +25,8 @@ except ImportError:
     raise SystemExit("The cryptography package is missing: use the Python of PlatformIO, as shown in docs/update.md")
 
 ROOT = ota.ROOT
-REPOSITORY = "mirtill000/cap-chain"
-BRANCH = "capitano"
+REPOSITORY = "mirtill000/stop-watch"
+BRANCH = "main"
 BUILD = ROOT / ".pio/build/capitano"
 LATEST = f"https://github.com/{REPOSITORY}/releases/latest/download/capitano.ota"
 

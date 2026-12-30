@@ -1,6 +1,8 @@
 # Capitano
 
-Extension of the original firmware of the M5Stack Chain Captain (C160), with the same graphics.
+Port to the **M5Stack StopWatch (C152)** of Capitano, the extension of the original firmware of the M5Stack Chain Captain (C160), with the
+same graphics. The original is in `mirtill000/cap-chain`. Hardware, limits and tests of the port: `docs/stopwatch.md`, to read first.
+What the other documents tell as tried on the device was tried on the Captain, **never on a StopWatch**.
 This file has rules, features, phases and progress: **if a session is interrupted, start again from here**.
 Speak Italian with the user. Everything in the repository is in English: UI texts, code, comments, documents and this file.
 
@@ -9,8 +11,8 @@ Speak Italian with the user. Everything in the repository is in English: UI text
 - Upstream: <https://github.com/m5stack/M5Chain-Captain-UserDemo> (MIT, V0.2, commit `50260e6`), remote `upstream`.
 - Local working branch: `capitano`.
 - Stack: ESP-IDF v5.5.5, C++, LVGL 9.5.0, M5GFX 0.2.28, Mooncake 2.3.3, smooth_ui_toolkit 2.14.0 (versions in `repos.json`).
-- Hardware: ESP32-S3, 16 MB flash, 8 MB PSRAM, 240x240 LCD without touch, 3 buttons plus the red button, IMU, RTC,
-  IR TX/RX, microphone, speaker, 800 mAh.
+- Hardware: ESP32-S3, 16 MB flash, 8 MB PSRAM, round 466x466 AMOLED with touch, 2 buttons (yellow PREV, blue NEXT) plus the power
+  button (Home, called red button below), IMU, RTC, motor, microphone, speaker, 450 mAh. No infrared (optional Unit IR), no color LED.
 - To read before writing code: `README.md`, `simu/README.md`, `main/assets/README.md`, `main/main.cpp`,
   `main/hal/hal.h` and the existing apps.
 
@@ -20,6 +22,7 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 
 | Phase | Content | Status | Notes |
 |---|---|---|---|
+| SW | Port to the StopWatch | compiled and seen in the simulator | `docs/stopwatch.md`, `docs/ui/stopwatch/`; every test on the device is to do |
 | 0 | Original simulator | seen in the simulator | 8 screens in `docs/ui/original/` |
 | 0 | Original firmware | compiled | 2476912 bytes, `dependencies.lock` unchanged |
 | 0 | 16 MB backup and `docs/restore.md` | tried on the device | `Backup OK` reported by the user; SHA-256 not given; restore not tried |
@@ -62,6 +65,11 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 
 Update this section before every interruption: what is halfway, what blocks, next step.
 
+- **StopWatch, next step:** first flash by the user, after a backup and with their ok, then the tests of `docs/stopwatch.md` in order.
+- The apps draw 240x240: `hal/round_screen` enlarges and fills the glass, `hal/touch_keys` turns the finger into buttons. A game that needs
+  quick presses calls `Hal::useImmediateTouch()`; who draws beyond the canvas uses `gfxSideCanvas()` and `presentWideGfx()`.
+- Vibration only through `common/haptics`. The apps with infrared are installed only if `Hal::isIrUnitEnabled()`.
+- The pin expander is used by more tasks: always through `hal::internal::ioeSetOutput()` and its companions.
 - **Repository in English:** on request of the user, documents and this file were translated after 0.29.0. New ones are written in
   English; screenshots with sample data in English.
 - **AI assistant:** steps 1-3 done in 0.25.0, tests in `docs/ai-assistant.md`. Next, on request: Note taker and voice.
@@ -122,18 +130,18 @@ Update this section before every interruption: what is halfway, what blocks, nex
 - Buttons with the display asleep pass through `main/hal/wake_guard.h`; whoever draws in the dark and wants them calls
   `screen_off::useWakingPress()`.
 - A new setting goes in the `build...()` of its page in `app_settings.cpp`, saved with `change()` or `saved()`: `docs/settings.md`.
-- LEDs: only through `Hal::setRgbColor()`; in standby `hal::internal::ledsSetDark()` keeps them off. The red one of the charge is not ours.
+- LED: only the green one of the power chip; in standby `hal::internal::ledsSetDark()` keeps it off.
 - Pocket tools, Assistant steps and defensive ideas proposed in chat (codes C, M and X) wait for the user: `docs/ideas.md`, third series.
 - Clock: `Hal::clockChanges()` tells a clock that was set from daylight saving time. Between two local times use
   `alarms::realSecondsBetween()`, never a subtraction, if it becomes a real wait. Zones in `app_settings/time_zones.h`.
 - Settings memory (NVS) is 24 KB: a text longer than about 500 bytes goes in the storage, with `common/text_file`.
 - What must be read on the device goes in Check-up (`app_settings/pages/checkup.cpp`); the frames of the games in `common/frame_log`.
 - Dashboard tiles: `app_launcher/shortcut.h`; macros are sent with `remotes::MacroPlayer`.
-- The OTA public key is on `origin/capitano`, created by the user on their computer: do not generate it again or change it.
+- The OTA public key is that of the Captain (the project name keeps the two firmwares apart), created by the user on their computer: do not generate it again or change it.
   `tools/release.py`, run by the user, compiles, signs and publishes the release. Without a key Update is disabled.
 - Remotes reuses the menu of Settings and the IR files of IR Copy, which stays unchanged. `common::Worker` runs files and network
   outside the main loop: use it in the next apps too. The simulator is compiled in C++17.
-- The migration from 0x590000 is in `main/hal/storage_migration.cpp`; FAT is without long names: only 8.3 names.
+- FAT is without long names: only 8.3 names.
 - OTA: `main/hal/ota_receiver.cpp` (package and download), `hal_ota.cpp` (task and state), `tools/ota.py` (keys and signature).
   In the simulator `CHAIN_CAPTAIN_SIMU_OTA` chooses the outcome. The real key is generated only on the computer of the user.
 - About still shows "V0.2" (original screen); the version of Capitano is `PROJECT_VER`, visible at startup, in Update and in
@@ -143,7 +151,7 @@ Update this section before every interruption: what is halfway, what blocks, nex
 - PlatformIO does not notice new source files in a build already configured: after adding some, delete `.pio`.
 - The build of the firmware needs `dl.espressif.com`, `components.espressif.com` and `components-file.espressif.com`,
   already enabled in the Default cloud environment.
-- Cloud containers are temporary: always publish the work on `origin/capitano` (authorized by the user).
+- Cloud containers are temporary: always publish the work on `origin`, on the branch of the session.
 - `pio run -t upload` writes only 0x0, 0x8000, 0x10000 (otadata) and 0x20000 and leaves NVS and storage. With a new
   `partitions.csv` review `platformio.ini` and, if `sdkconfig.defaults` changes, delete `sdkconfig` and `sdkconfig.capitano`. Never
   `-t erase`.
@@ -228,7 +236,7 @@ Games: shared engine, records in NVS, original names and graphics.
   | ota_1 | 0x520000 | 0x500000 |
   | storage | 0xA20000 | 0x5E0000 |
 
-  **Moving storage again would erase IR signals and recordings: warn the user first.** `hal_fs.cpp` mounts with
+  **Moving storage would erase IR signals and recordings: warn the user first.** `hal_fs.cpp` mounts with
   `format_if_mount_failed = true`, so a new partition is formatted at the first startup without asking.
 
 ## Security

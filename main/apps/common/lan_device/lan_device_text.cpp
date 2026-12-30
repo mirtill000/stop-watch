@@ -25,7 +25,7 @@ std::string kindOf(const LanDevice& device)
 std::string titleOf(const LanDevice& device)
 {
     if (device.self) {
-        return "Captain";
+        return "StopWatch";
     }
     if (!device.name.empty()) {
         return device.name;

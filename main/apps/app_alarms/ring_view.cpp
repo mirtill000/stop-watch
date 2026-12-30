@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <apps/common/audio/adpcm_clip.h>
 #include <apps/common/audio/audio.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/screen_off/idle_timer.h>
 #include <apps/common/screen_off/screen_off.h>
 #include <apps/common/text_view/text_view.h>
@@ -23,11 +24,13 @@
 
 namespace {
 
-constexpr int ScreenSize           = 240;
-constexpr std::uint32_t FrameMs    = 33;
-constexpr std::uint32_t DurationMs = 2 * 60 * 1000;
-constexpr int MinimumVolume        = 40;
-constexpr std::uint32_t GentleMs   = 60 * 1000;
+constexpr int ScreenSize            = 240;
+constexpr std::uint32_t FrameMs     = 33;
+constexpr std::uint32_t DurationMs  = 2 * 60 * 1000;
+constexpr int MinimumVolume         = 40;
+constexpr std::uint32_t GentleMs    = 60 * 1000;
+constexpr std::uint32_t BuzzMs      = 400;
+constexpr std::uint32_t BuzzEveryMs = 1200;
 // At the start of a gentle one.
 constexpr int FirstVolume = 8;
 constexpr int FirstLight  = 4;
@@ -73,7 +76,8 @@ RingView::RingView(std::string title, std::string subtitle, const Style& style, 
       _title(std::move(title)),
       _subtitle(std::move(subtitle)),
       _started_at(now),
-      _drawn_at(now - FrameMs)
+      _drawn_at(now - FrameMs),
+      _buzzed_at(now - BuzzEveryMs)
 {
     // Without memory it only plays.
     _behind = createSprite();
@@ -209,6 +213,11 @@ RingView::Answer RingView::update(std::uint32_t now)
     }
     if (!_playing) {
         _sound.update(now);
+        // It would look like a movement to who has to shake or turn the device. A gentle alarm begins without it.
+        if (!_task && now - _buzzed_at >= BuzzEveryMs && (!_style.gentle || now - _started_at >= GentleMs)) {
+            _buzzed_at = now;
+            haptics::buzz(BuzzMs);
+        }
     }
     switch (_key_manager.update()) {
         case input::KeyEvent::OkPressed:

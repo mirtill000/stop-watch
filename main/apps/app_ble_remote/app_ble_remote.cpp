@@ -141,13 +141,12 @@ void AppBleRemote::refresh()
         for (const auto& set : KeySets) {
             rows.push_back({set.name, set.hint, -1});
         }
-        rows.push_back(
-            {"Pair new", GetHAL().isBleRemotePairing() ? "Choose \"Captain\" there" : "Phone or computer", -1});
+        rows.push_back({"Pair new", GetHAL().isBleRemotePairing() ? "Choose \"StopWatch\"" : "Phone or computer", -1});
         rows.push_back({"Forget all", "Paired devices", -1});
     }
     _list->setHeader(!_message.empty()               ? "BLE Remote"
                      : connected                     ? "Connected"
-                     : GetHAL().isBleRemotePairing() ? "Pair with \"Captain\""
+                     : GetHAL().isBleRemotePairing() ? "Pair with \"StopWatch\""
                                                      : "Waiting...",
                      _message.empty() && !connected);
     _list->setMessage(_message);

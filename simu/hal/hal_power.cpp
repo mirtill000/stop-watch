@@ -101,6 +101,9 @@ bool Hal::setPowerButtonDoubleClickEnabled(bool enabled)
 
 bool Hal::setIrPowerEnabled(bool enabled)
 {
+    if (enabled && !_ir_unit_enabled) {
+        return false;
+    }
     if (!enabled) {
         endIrRaw();
     }

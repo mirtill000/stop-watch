@@ -44,7 +44,6 @@ private:
     void changeAlertness(int change);
     void enter(motion_guard::State state, std::uint32_t now);
     void sound(std::uint32_t now);
-    void setLed(bool on);
     void restoreVolume();
     // How long OK has been held to turn it off, from 0 to 1.
     float held(std::uint32_t now) const;
@@ -64,7 +63,6 @@ private:
     int _shown_second         = 0;
     // Time of the last alarm, for who comes back.
     std::string _last_alarm;
-    bool _led   = false;
     bool _high  = false;
     bool _still = false;
 };

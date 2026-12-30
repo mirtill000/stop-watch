@@ -48,11 +48,11 @@ std::string makeHostname()
 {
     std::uint8_t mac[6] = {};
     if (esp_read_mac(mac, ESP_MAC_WIFI_STA) != ESP_OK) {
-        return "chain-captain";
+        return "capitano";
     }
 
     char hostname[32] = {};
-    std::snprintf(hostname, sizeof(hostname), "chain-captain-%02x%02x%02x", mac[3], mac[4], mac[5]);
+    std::snprintf(hostname, sizeof(hostname), "capitano-%02x%02x%02x", mac[3], mac[4], mac[5]);
     return hostname;
 }
 
@@ -98,7 +98,7 @@ public:
         }
 
         WifiManagerConfig config;
-        config.ssid_prefix               = "Chain-Captain";
+        config.ssid_prefix               = "Capitano";
         config.language                  = "en-US";
         config.station_hostname          = makeHostname();
         config.station_failure_retry_cnt = 3;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Back up the whole Chain Captain flash. Read-only: nothing is written to the device.
+"""Back up the whole StopWatch flash. Read-only: nothing is written to the device.
 
     python3 -m pip install esptool==4.14.0
     python3 tools/backup_flash.py --port PORT --output FOLDER
@@ -19,9 +19,8 @@ from pathlib import Path
 FLASH_SIZE = 16 * 1024 * 1024
 TABLE_OFFSET = 0x8000
 TABLE_SIZE = 0xC00
-# User data in the V0.2 layout and in the 16 MB one. Capitano keeps the data of both.
+# User data of Capitano. That of the original firmware is elsewhere, and is lost with the first flash.
 KNOWN_DATA = (
-    {"nvs": (0x9000, 0x6000), "storage": (0x590000, 0x270000)},
     {"nvs": (0x9000, 0x6000), "storage": (0xA20000, 0x5E0000)},
 )
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,7 +54,7 @@ def check(path: Path) -> bool:
     for label, (offset, size) in table.items():
         print(f"  {label:<10} 0x{offset:06X}  0x{size:06X}")
     if not any(all(table.get(label) == place for label, place in layout.items()) for layout in KNOWN_DATA):
-        print("WARNING: unknown data layout: flashing Capitano would lose the saved data")
+        print("NOTE: not the layout of Capitano: flashing it loses the data saved on the device, but not this backup")
     path.with_name(path.name + ".sha256").write_text(f"{digest}  {path.name}\n", encoding="ascii")
     print("Backup OK")
     return True
@@ -76,7 +75,7 @@ def main() -> int:
     if (ROOT / ".git").exists() and (output == ROOT or ROOT in output.parents):
         parser.error("choose a folder outside the repository: the backup holds Wi-Fi passwords")
     output.mkdir(parents=True, exist_ok=True)
-    path = output / f"chain-captain-{datetime.now():%Y%m%d-%H%M%S}.bin"
+    path = output / f"stopwatch-{datetime.now():%Y%m%d-%H%M%S}.bin"
 
     esptool = [sys.executable, "-m", "esptool", "--chip", "esp32s3", "--port", args.port]
     subprocess.run([*esptool, "flash_id"], check=True)

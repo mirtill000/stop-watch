@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Drive the simulator headless and save 240x240 screenshots.
+"""Drive the simulator headless and save 466x466 screenshots of the round display.
 
 Usage (from the repository root, with pyzmq, mss and pillow installed):
     xvfb-run -a -s "-screen 0 800x600x24" .venv/bin/python tools/simu_shot.py OUT_DIR STEP...
 
 Steps: shot:NAME  log:NAME  wait:SECONDS  home  ok  prev  next  hold:BUTTON:SECONDS  imu:X:Y:Z (g)
        key:NAME:SECONDS  keydown:NAME  keyup:NAME (movements of simu/README.md)
+       touch:X:Y:SECONDS (a finger, 0-465)  swipe:X1:Y1:X2:Y2
        wifi:SIGNAL (off, low, medium, high, failed)
 SIMU_SHOT_STORAGE names a folder with files to start from, such as nvs_KEY.txt. It is not changed.
+SIMU_SHOT_GUIDE=1 starts from the touch guide of the first start.
 SIMU_BINARY is another build of the simulator to run.
 Buttons are pressed through the simulator's ZeroMQ debugger endpoint.
 The simulator does not exercise radio, IR, heap or power consumption.
@@ -28,7 +30,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 BUTTONS = {"home": "power", "ok": "a", "prev": "b", "next": "c"}
-SIZE = 240
+SIZE = 466
 
 
 class Simulator:
@@ -36,6 +38,8 @@ class Simulator:
         self.dir = tempfile.TemporaryDirectory()
         if "SIMU_SHOT_STORAGE" in os.environ:
             shutil.copytree(os.environ["SIMU_SHOT_STORAGE"], storage, dirs_exist_ok=True)
+        if "SIMU_SHOT_GUIDE" not in os.environ:
+            (Path(storage) / "nvs_touch_guide.txt").write_text("seen")
         endpoint = f"ipc://{self.dir.name}/debugger"
         env = dict(
             os.environ,
@@ -103,6 +107,50 @@ class Keyboard:
         self.display.sync()
 
 
+class Finger:
+    """The mouse in the window, that SDL puts in the middle. Needs python-xlib."""
+
+    def __init__(self) -> None:
+        from Xlib import display
+
+        self.display = display.Display()
+        screen = self.display.screen()
+        self.left = (screen.width_in_pixels - SIZE) // 2
+        self.top = (screen.height_in_pixels - SIZE) // 2
+
+    def move(self, x: int, y: int) -> None:
+        from Xlib import X
+        from Xlib.ext import xtest
+
+        xtest.fake_input(self.display, X.MotionNotify, x=self.left + x, y=self.top + y)
+        self.display.sync()
+
+    def down(self, pressed: bool) -> None:
+        from Xlib import X
+        from Xlib.ext import xtest
+
+        xtest.fake_input(self.display, X.ButtonPress if pressed else X.ButtonRelease, 1)
+        self.display.sync()
+
+    def touch(self, x: int, y: int, seconds: float) -> None:
+        self.move(x, y)
+        time.sleep(0.05)
+        self.down(True)
+        time.sleep(seconds)
+        self.down(False)
+        time.sleep(0.12)
+
+    def swipe(self, x1: int, y1: int, x2: int, y2: int) -> None:
+        self.move(x1, y1)
+        time.sleep(0.05)
+        self.down(True)
+        for step in range(1, 9):
+            self.move(x1 + (x2 - x1) * step // 8, y1 + (y2 - y1) * step // 8)
+            time.sleep(0.015)
+        self.down(False)
+        time.sleep(0.12)
+
+
 def screenshot(path: Path) -> None:
     with mss.MSS() as screen:
         frame = screen.grab(screen.monitors[0])
@@ -128,6 +176,7 @@ def main() -> None:
         try:
             time.sleep(1.5)
             keyboard = None
+            finger = None
             for step in sys.argv[2:]:
                 name, *args = step.split(":")
                 if name == "shot":
@@ -151,6 +200,12 @@ def main() -> None:
                         time.sleep(float(args[1]))
                     if name != "keydown":
                         keyboard.change(args[0], False)
+                elif name in ("touch", "swipe"):
+                    finger = finger or Finger()
+                    if name == "touch":
+                        finger.touch(int(args[0]), int(args[1]), float(args[2]))
+                    else:
+                        finger.swipe(*map(int, args))
                 elif name == "wifi":
                     simulator.send("status", {"level": 80, "voltage_mv": 3950, "input_voltage_mv": 5000,
                                               "power_source": "type_c", "charging": True,

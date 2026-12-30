@@ -6,6 +6,7 @@
 #include "hal.h"
 
 #include "hal_internal.h"
+#include "round_screen.h"
 
 #include <M5PM1.h>
 #include <driver/gpio.h>
@@ -15,9 +16,9 @@ namespace {
 
 constexpr std::uint32_t DebounceMs = 10;
 constexpr std::uint32_t PwrPollMs  = 10;
-constexpr gpio_num_t ButtonAPin    = GPIO_NUM_1;
-constexpr gpio_num_t ButtonBPin    = GPIO_NUM_4;
-constexpr gpio_num_t ButtonCPin    = GPIO_NUM_5;
+// The yellow and the blue one. OK is on the touch screen.
+constexpr gpio_num_t PreviousPin = GPIO_NUM_2;
+constexpr gpio_num_t NextPin     = GPIO_NUM_1;
 
 std::uint32_t last_pwr_poll = 0;
 bool pwr_pressed            = false;
@@ -30,7 +31,7 @@ namespace hal::internal {
 esp_err_t buttonInit()
 {
     gpio_config_t config = {};
-    config.pin_bit_mask  = (1ULL << ButtonAPin) | (1ULL << ButtonBPin) | (1ULL << ButtonCPin);
+    config.pin_bit_mask  = (1ULL << PreviousPin) | (1ULL << NextPin);
     config.mode          = GPIO_MODE_INPUT;
     config.pull_up_en    = GPIO_PULLUP_ENABLE;
     config.pull_down_en  = GPIO_PULLDOWN_DISABLE;
@@ -46,7 +47,7 @@ void powerButtonWoke()
 void buttonsEnableWake()
 {
     // One that is down ends the sleep when it goes up: something that keeps it pressed must not keep the device awake.
-    for (const auto pin : {ButtonAPin, ButtonBPin, ButtonCPin}) {
+    for (const auto pin : {PreviousPin, NextPin}) {
         gpio_wakeup_enable(pin, gpio_get_level(pin) == 0 ? GPIO_INTR_HIGH_LEVEL : GPIO_INTR_LOW_LEVEL);
     }
 }
@@ -98,8 +99,12 @@ void Hal::updateButtonStates()
         }
     }
 
-    const auto bit       = [](gpio_num_t pin, unsigned place) { return gpio_get_level(pin) == 0 ? 1U << place : 0U; };
-    const unsigned down  = bit(ButtonAPin, 0) | bit(ButtonBPin, 1) | bit(ButtonCPin, 2);
+    round_screen::Point finger;
+    const bool touched = hal::internal::touchRead(finger.x, finger.y, now);
+    finger             = round_screen::toPicture(finger, _display_rotation);
+    unsigned down      = _touch_keys.update(touched, finger.x, finger.y, now);
+    down |= gpio_get_level(PreviousPin) == 0 ? TouchKeys::Prev : 0U;
+    down |= gpio_get_level(NextPin) == 0 ? TouchKeys::Next : 0U;
     const unsigned valid = _wake_guard.filter(static_cast<std::uint8_t>(down), now);
     const bool a         = (valid & 1U) != 0;
     const bool b         = (valid & 2U) != 0;

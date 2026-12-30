@@ -16,7 +16,6 @@
 #include <esp_codec_dev.h>
 #include <esp_codec_dev_defaults.h>
 #include <esp_log.h>
-#include <esp_rom_sys.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
@@ -31,15 +30,17 @@
 namespace {
 
 constexpr char Tag[]                   = "HAL-AUDIO";
-constexpr std::uint8_t AudioPowerPin   = M5IOE1_PIN_5;
-constexpr gpio_num_t AudioMclkPin      = GPIO_NUM_40;
-constexpr gpio_num_t AudioBclkPin      = GPIO_NUM_38;
-constexpr gpio_num_t AudioWordClockPin = GPIO_NUM_41;
-constexpr gpio_num_t AudioDataOutPin   = GPIO_NUM_42;
-constexpr gpio_num_t AudioDataInPin    = GPIO_NUM_39;
-constexpr gpio_num_t AudioPaPin        = GPIO_NUM_21;
+constexpr std::uint8_t AudioPowerPin   = M5IOE1_PIN_3;
+constexpr gpio_num_t AudioMclkPin      = GPIO_NUM_18;
+constexpr gpio_num_t AudioBclkPin      = GPIO_NUM_17;
+constexpr gpio_num_t AudioWordClockPin = GPIO_NUM_15;
+constexpr gpio_num_t AudioDataOutPin   = GPIO_NUM_21;
+constexpr gpio_num_t AudioDataInPin    = GPIO_NUM_16;
+// The amplifier is on the pin expander. The original firmware also drives this pin the same way.
+constexpr std::uint8_t AmplifierPin    = M5IOE1_PIN_10;
+constexpr gpio_num_t AmplifierSparePin = GPIO_NUM_14;
 constexpr std::size_t AudioChunkFrames = 256;
-constexpr float RecorderInputGainDb    = 12.0F;
+constexpr float RecorderInputGainDb    = 30.0F;
 
 i2s_chan_handle_t tx_channel               = nullptr;
 i2s_chan_handle_t rx_channel               = nullptr;
@@ -60,7 +61,8 @@ bool amplifier_silent = false;
 bool setAmplifier(bool on, bool silent)
 {
     amplifier_silent = silent;
-    return gpio_set_level(AudioPaPin, on ? 1 : 0) == ESP_OK;
+    gpio_set_level(AmplifierSparePin, on ? 1 : 0);
+    return hal::internal::ioeSetOutput(AmplifierPin, on);
 }
 
 class AudioOutput {
@@ -178,29 +180,7 @@ AudioOutput& audioOutput()
 
 bool setAudioPower(bool enabled)
 {
-    auto* device = hal::internal::ioe();
-    if (device == nullptr) {
-        return false;
-    }
-    m5ioe1_err_t error = M5IOE1_OK;
-    device->pinModeWithRes(AudioPowerPin, OUTPUT, &error);
-    if (error != M5IOE1_OK || device->setDriveMode(AudioPowerPin, M5IOE1_DRIVE_PUSHPULL) != M5IOE1_OK) {
-        return false;
-    }
-    device->digitalWriteWithRes(AudioPowerPin, enabled ? HIGH : LOW, &error);
-    return error == M5IOE1_OK;
-}
-
-void setPaMode()
-{
-    gpio_set_level(AudioPaPin, 0);
-    vTaskDelay(pdMS_TO_TICKS(2));
-    for (int pulse = 0; pulse < 4; ++pulse) {
-        gpio_set_level(AudioPaPin, 1);
-        esp_rom_delay_us(5);
-        gpio_set_level(AudioPaPin, 0);
-        esp_rom_delay_us(5);
-    }
+    return hal::internal::ioeSetOutput(AudioPowerPin, enabled);
 }
 
 int codecVolumeForLinearGain(int volume)
@@ -229,13 +209,16 @@ static esp_err_t codecInit()
     }
 
     gpio_config_t pa_config = {};
-    pa_config.pin_bit_mask  = 1ULL << AudioPaPin;
+    pa_config.pin_bit_mask  = 1ULL << AmplifierSparePin;
     pa_config.mode          = GPIO_MODE_OUTPUT;
     pa_config.pull_up_en    = GPIO_PULLUP_DISABLE;
     pa_config.pull_down_en  = GPIO_PULLDOWN_DISABLE;
     pa_config.intr_type     = GPIO_INTR_DISABLE;
     ESP_RETURN_ON_ERROR(gpio_config(&pa_config), Tag, "failed to configure PA");
-    setPaMode();
+    // On from here, as the amplifier of a codec that turns it on by itself.
+    if (!setAmplifier(true, false)) {
+        ESP_LOGW(Tag, "the amplifier does not answer");
+    }
 
     i2s_chan_config_t channel_config = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
     channel_config.auto_clear        = true;
@@ -280,7 +263,7 @@ static esp_err_t codecInit()
     codec_config.ctrl_if         = control_if;
     codec_config.gpio_if         = gpio_if;
     codec_config.codec_mode      = ESP_CODEC_DEV_WORK_MODE_BOTH;
-    codec_config.pa_pin          = AudioPaPin;
+    codec_config.pa_pin          = GPIO_NUM_NC;
     codec_config.pa_reverted     = false;
     codec_config.master_mode     = false;
     codec_config.use_mclk        = true;
@@ -398,9 +381,8 @@ bool audioSetPower(bool on)
         return esp_codec_dev_close(codec_device) == ESP_CODEC_DEV_OK && setAudioPower(false);
     }
     bool done = setAudioPower(true);
-    // The current settles, and the amplifier learns its mode again.
+    // The current settles.
     vTaskDelay(pdMS_TO_TICKS(AmplifierMs));
-    setPaMode();
     // The codec forgot everything: the steps of codecInit().
     done = codec_interface->open(codec_interface, &codec_config, sizeof(codec_config)) == ESP_CODEC_DEV_OK && done;
     done = hal.setAudioSampleRate(hal.getAudioSampleRate()) && done;

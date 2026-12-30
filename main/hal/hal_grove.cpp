@@ -17,8 +17,8 @@ namespace {
 
 constexpr char Tag[] = "HAL-GROVE";
 // Yellow and white wires of the port. SDA is on the yellow one in the units of M5Stack.
-constexpr gpio_num_t YellowPin       = GPIO_NUM_6;
-constexpr gpio_num_t WhitePin        = GPIO_NUM_7;
+constexpr gpio_num_t YellowPin       = GPIO_NUM_10;
+constexpr gpio_num_t WhitePin        = GPIO_NUM_11;
 constexpr std::uint8_t FirstAddress  = 0x08;
 constexpr std::uint8_t LastAddress   = 0x77;
 constexpr int ProbeTimeoutMs         = 25;
@@ -86,6 +86,10 @@ bool Hal::beginGroveI2c()
     std::lock_guard<std::mutex> lock(bus_mutex);
     if (active) {
         return true;
+    }
+    // The infrared unit has the same two pins.
+    if (isIrUnitEnabled()) {
+        return false;
     }
     // Turning the output on against an external supply would join the two.
     powered = getPowerSource() != PowerSource::Chain;

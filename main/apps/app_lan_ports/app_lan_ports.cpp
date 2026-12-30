@@ -320,7 +320,7 @@ void AppLanPorts::showDetails()
     _list.reset();
     _page = Page::Details;
     _text = std::make_unique<::view::TextView>(Theme);
-    _text->show(common::plainText(title, false), text, "Red key to go back");
+    _text->show(common::plainText(title, false), text, "Home key to go back");
 }
 
 void AppLanPorts::refreshPorts()
