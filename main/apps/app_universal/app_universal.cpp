@@ -270,7 +270,7 @@ void AppUniversal::showDownload()
     } else if (!_error.empty()) {
         content.sign   = ProgressContent::Sign::Failed;
         content.title  = _error;
-        content.detail = "OK to retry";
+        content.detail = "Tap to retry";
         content.hint   = "Codes: Unleashed";
     } else {
         std::size_t size = 0;
@@ -278,7 +278,7 @@ void AppUniversal::showDownload()
             size += Categories[index].size;
         }
         content.title  = "Get the codes";
-        content.detail = "OK to download " + std::to_string((size + 999) / 1000) + " kB";
+        content.detail = "Tap to download " + std::to_string((size + 999) / 1000) + " kB";
         content.hint   = "Codes: Unleashed";
     }
     _progress->setContent(std::move(content));
@@ -404,7 +404,7 @@ void AppUniversal::showSending()
     content.sign   = _paused ? ProgressContent::Sign::Paused : ProgressContent::Sign::Sending;
     content.title  = _finished ? "All sent" : buttonLabel();
     content.detail = std::to_string(_code + 1) + " of " + std::to_string(codeCount());
-    content.hint   = _paused ? "PREV / NEXT to find it" : "OK when it answers";
+    content.hint   = _paused ? "PREV / NEXT to find it" : "Tap when it answers";
     content.step   = static_cast<int>(_code) + 1;
     content.steps  = static_cast<int>(codeCount());
     _progress->setContent(std::move(content));

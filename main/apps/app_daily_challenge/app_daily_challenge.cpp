@@ -107,7 +107,7 @@ void AppDailyChallenge::draw() const
     card.title   = game.app;
     card.goal    = scores::goalText(game, goal.target);
     card.note    = best ? "Best today " + scores::scoreText(game, *best) : "";
-    card.button  = done ? "Done! Back tomorrow" : "OK to play";
+    card.button  = done ? "Done! Back tomorrow" : "Tap to play";
     card.done    = done;
     auto& canvas = GetHAL().gfxCanvas();
     canvas.setTextSize(1);

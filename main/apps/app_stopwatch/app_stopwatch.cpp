@@ -146,5 +146,5 @@ void AppStopwatch::draw(std::uint32_t now) const
             row(static_cast<int>(line) + 1, index + 1, _stopwatch.lapTime(index), color);
         }
     }
-    write(canvas, running ? "OK to stop" : "OK to start", Middle, 220, SmallFont, TextColor, BackgroundColor);
+    write(canvas, running ? "Tap to stop" : "Tap to start", Middle, 220, SmallFont, TextColor, BackgroundColor);
 }

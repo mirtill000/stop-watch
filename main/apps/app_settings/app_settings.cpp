@@ -762,7 +762,7 @@ void AppSettings::buildHome(Sections& sections)
     addPage(home, "Favorites", DevicePage::Favorites,
             []() { return counted(launcher::loadFavorites().size(), "app"); });
     addPage(home, "Shortcuts", DevicePage::Shortcuts, []() { return std::string("Buttons held down"); });
-    home.addItem<ActionItem>("Touch Guide", []() { touch_guide::show(); }).setValue("Where OK is");
+    home.addItem<ActionItem>("Touch Guide", []() { touch_guide::show(); }).setValue("Where to tap");
 }
 
 void AppSettings::buildDashboard(Sections& sections)
@@ -821,7 +821,7 @@ void AppSettings::buildFavorites(Sections& sections)
 
 void AppSettings::buildShortcuts(Sections& sections)
 {
-    constexpr std::array<std::string_view, launcher::HeldKeyCount> Labels = {"Hold PREV", "Hold OK", "Hold NEXT"};
+    constexpr std::array<std::string_view, launcher::HeldKeyCount> Labels = {"Hold PREV", "Hold Middle", "Hold NEXT"};
 
     auto& shortcuts = sections.emplace_back("Shortcuts");
     const auto held = launcher::loadHeldApps();

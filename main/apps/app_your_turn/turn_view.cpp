@@ -128,7 +128,7 @@ void drawSetup(const char* title, const std::vector<Field>& fields, std::size_t 
         write(canvas, fields[index].value.c_str(), Middle, y + 20, TitleFont,
               index == selected ? 0xFFFFFFU : Theme.text, color);
     }
-    write(canvas, last ? "OK to start" : "Arrows change, OK goes on", Middle, 216, SmallFont, Theme.secondary,
+    write(canvas, last ? "Tap to start" : "Arrows change, tap goes on", Middle, 216, SmallFont, Theme.secondary,
           Theme.background);
 }
 
@@ -181,7 +181,7 @@ void drawPlayers(int players, int lit, bool stopped)
         write(canvas, "players", Middle, CenterY + 16, SmallFont, Theme.secondary, background);
     }
     if (lit < 0 || stopped) {
-        write(canvas, lit < 0 ? "Arrows change, OK draws" : "OK to draw again", Middle, 226, SmallFont,
+        write(canvas, lit < 0 ? "Arrows change, tap draws" : "Tap to draw again", Middle, 226, SmallFont,
               lit < 0 ? Theme.secondary : InkColor, background);
     }
 }
@@ -211,7 +211,7 @@ void drawTeams(const std::vector<std::vector<int>>& teams, int shown)
             }
         }
     }
-    write(canvas, "OK to mix again", Middle, 222, SmallFont, Theme.secondary, Theme.background);
+    write(canvas, "Tap to mix again", Middle, 222, SmallFont, Theme.secondary, Theme.background);
 }
 
 void drawClock(const TurnClock& clock)
@@ -243,7 +243,7 @@ void drawClock(const TurnClock& clock)
         }
     }
     const int next = (clock.player() + 1) % clock.players();
-    write(canvas, ("OK for player " + std::to_string(next + 1)).c_str(), Middle, 197, SmallFont, InkColor, background);
+    write(canvas, ("Tap for player " + std::to_string(next + 1)).c_str(), Middle, 197, SmallFont, InkColor, background);
     write(canvas, "PREV back, NEXT pause", Middle, 220, SmallFont, mix(InkColor, background, 0.3F), background);
 }
 
@@ -264,7 +264,7 @@ void drawTotals(const TurnClock& clock)
         write(canvas, timeText(clock.total(player), false).c_str(), x + 68, y + 19, TitleFont,
               player == clock.player() ? Theme.text : Theme.secondary, Theme.surface);
     }
-    write(canvas, "OK to go on", Middle, 222, SmallFont, Theme.secondary, Theme.background);
+    write(canvas, "Tap to go on", Middle, 222, SmallFont, Theme.secondary, Theme.background);
 }
 
 }  // namespace your_turn

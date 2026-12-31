@@ -134,7 +134,7 @@ void AppLight::show(std::uint32_t)
     if (_label) {
         const auto text = _lit ? color.text : 0x606060U;
         write(canvas, _sos ? "SOS" : color.name, Middle, 104, TitleFont, text, background);
-        write(canvas, _sos ? "OK for a steady light" : "OK for SOS", Middle, 142, SmallFont, text, background);
+        write(canvas, _sos ? "Tap for a steady light" : "Tap for SOS", Middle, 142, SmallFont, text, background);
     }
     GetHAL().presentGfx();
 }

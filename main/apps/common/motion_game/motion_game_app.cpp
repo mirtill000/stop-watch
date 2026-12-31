@@ -34,6 +34,8 @@ constexpr float LongestFrame = 0.1F;
 // Longer than this something else was on the screen, such as an alarm.
 constexpr std::uint32_t InterruptedMs = 600;
 constexpr std::uint32_t PauseHoldMs   = 1000;
+// PREV and NEXT together: longer than passing from one to the other.
+constexpr std::uint32_t PauseBothMs = 300;
 // Keeps the last presses of a game from starting the next one.
 constexpr std::uint32_t RestartAfterMs = 600;
 constexpr std::uint32_t CalibrationMs  = 500;
@@ -251,8 +253,10 @@ void MotionGameApp::play(std::uint32_t now, input::KeyEvent event)
     }
     _previous        = _previous || event == input::KeyEvent::Previous;
     _next            = _next || event == input::KeyEvent::Next;
-    const bool pause = _info.pauseWithArrows ? GetHAL().btnB.isPressed() && GetHAL().btnC.isPressed()
-                                             : _held_since && now - *_held_since >= PauseHoldMs;
+    const bool either = GetHAL().btnB.isPressed() || GetHAL().btnC.isPressed();
+    const bool pause  = _info.pauseWithArrows
+                            ? GetHAL().btnB.pressedFor(PauseBothMs) && GetHAL().btnC.pressedFor(PauseBothMs)
+                            : _held_since && now - *_held_since >= PauseHoldMs;
     if (elapsed >= InterruptedMs || pause) {
         audio::play_ui_sfx(audio::UiSfx::Confirm);
         show(State::Paused, now);
@@ -262,7 +266,7 @@ void MotionGameApp::play(std::uint32_t now, input::KeyEvent event)
     _pending += std::min(static_cast<float>(elapsed) / 1000.0F, LongestFrame);
     while (_pending >= StepSeconds && !_game->over()) {
         _pending -= StepSeconds;
-        _game->step({_sensor.input(), _ok, _previous, _next, _tapped, held, _inverted_pitch});
+        _game->step({_sensor.input(), _ok, _previous, _next, _tapped, held, held || either, _inverted_pitch});
         _ok       = false;
         _tapped   = false;
         _previous = false;
@@ -357,7 +361,7 @@ void MotionGameApp::drawTitle(gfx::Canvas& canvas) const
         // There is something more on the right.
         canvas.fillTriangle(222, 66, 222, 90, 234, 78, theme.accent);
     }
-    write(canvas, "OK to play", 214, SmallFont, theme.text, theme.background);
+    write(canvas, "Tap to play", 214, SmallFont, theme.text, theme.background);
 }
 
 void MotionGameApp::drawHint(gfx::Canvas& canvas, std::uint32_t now)
@@ -369,7 +373,7 @@ void MotionGameApp::drawHint(gfx::Canvas& canvas, std::uint32_t now)
         drawPitch(canvas);
     }
     write(canvas, _info.hint, 190, SmallFont, theme.text, theme.background);
-    write(canvas, "OK to start", 216, SmallFont, theme.secondary, theme.background);
+    write(canvas, "Tap to start", 216, SmallFont, theme.secondary, theme.background);
 }
 
 void MotionGameApp::drawPitch(gfx::Canvas& canvas) const

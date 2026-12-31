@@ -249,7 +249,7 @@ void AppWifiScan::refresh()
                               {"Access points", std::to_string(network.accessPoints)},
                               {"BSSID", bssid}},
                              {},
-                             refusal != nullptr ? refusal : (saved ? "OK for a new password" : "OK to connect"),
+                             refusal != nullptr ? refusal : (saved ? "Tap for a new password" : "Tap to connect"),
                              refusal == nullptr});
     }
 }

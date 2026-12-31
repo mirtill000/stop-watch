@@ -14,7 +14,7 @@ AppReflex::AppReflex()
           .name          = "Reflex",
           .icon          = &image_app_reflex,
           .recordKey     = "rec_reflex",
-          .hint          = "Press OK on green",
+          .hint          = "Tap on green",
           .lowerIsBetter = true,
           .ownHeader     = true,
           .theme         = reflex::Theme,

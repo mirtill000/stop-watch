@@ -195,5 +195,5 @@ void AppSpectrum::draw(std::uint32_t)
         write(canvas, "10 kHz", PanelX + PanelWidth - 8, 200, SmallFont, SecondaryColor, BackgroundColor,
               lgfx::textdatum_t::middle_right);
     }
-    write(canvas, _still ? "OK to go on" : "OK to hold", Middle, 223, SmallFont, TextColor, BackgroundColor);
+    write(canvas, _still ? "Tap to go on" : "Tap to hold", Middle, 223, SmallFont, TextColor, BackgroundColor);
 }

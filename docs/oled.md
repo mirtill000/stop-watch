@@ -32,6 +32,8 @@ simulator (`docs/ui/oled/`). **Not tried on the device**: colors, light, smoothn
 
 ## Watch
 
+Since 0.42.0 there is a fourth face, Station, on white: `docs/touch-and-buttons.md`.
+
 - PREV and NEXT change the face, and the choice is kept: Analog, Digital (the seconds go around the glass) and Rings.
 - Rings, from the outside: hours, battery, the next alarm (fills up in its last twelve hours) and the timer that ends first. The
   last two are there only when there is something to show.

@@ -392,7 +392,7 @@ void AppLauncher::_update_folder()
         _create_view(launcher::coverColor(-1, launcher::folderColor(folder)));
         if (!filled) {
             audio::play_ui_sfx(audio::UiSfx::Boundary);
-            view::pop_a_toast(folder == launcher::Folder::Favorites ? "Hold OK on an app" : "No apps yet");
+            view::pop_a_toast(folder == launcher::Folder::Favorites ? "Hold an app" : "No apps yet");
         }
     } else if (_folder_to_leave) {
         const auto color = launcher::coverColor(-1, launcher::folderColor(*_folder));

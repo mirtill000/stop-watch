@@ -251,7 +251,7 @@ void GliderGame::drawTop(gfx::Canvas& canvas) const
     if (ready < 1.0F) {
         canvas.fillSmoothRoundRect(188, 10, std::max(20, rounded(42.0F * ready)), 20, 10, LateRing);
     }
-    write(canvas, "OK", 209, 20, SmallFont, ready >= 1.0F ? White : Theme.secondary, ready >= 1.0F ? NextRing : Off);
+    write(canvas, "TAP", 209, 20, SmallFont, ready >= 1.0F ? White : Theme.secondary, ready >= 1.0F ? NextRing : Off);
 }
 
 void GliderGame::draw(gfx::Canvas& canvas)

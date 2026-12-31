@@ -217,7 +217,7 @@ void AppLists::choose()
         _page       = Page::Note;
         _confirming = false;
         _text       = std::make_unique<::view::TextView>(Theme);
-        _text->show("Note", _lists.notes[_note], "OK to delete");
+        _text->show("Note", _lists.notes[_note], "Tap to delete");
     }
 }
 
@@ -258,10 +258,10 @@ void AppLists::updateNote(std::uint32_t now, input::KeyEvent event)
             return;
         }
         _confirming = true;
-        _text->setHint("OK again to delete");
+        _text->setHint("Tap again to delete");
     } else if (event == input::KeyEvent::Previous || event == input::KeyEvent::Next) {
         _confirming = false;
-        _text->setHint("OK to delete");
+        _text->setHint("Tap to delete");
         _text->handleInput(event);
     } else {
         _text->handleInput(event);
@@ -353,7 +353,7 @@ void AppLists::updateEditing(std::uint32_t now, input::KeyEvent event)
     }
     if (::view::getToastManager().update(now) || std::exchange(_dirty, false)) {
         ::view::drawQrPage(Theme, _address, _address.empty() ? _connection.message() : "Scan to write",
-                           _address.empty() ? (stopped ? "OK to retry" : "") : "Same Wi-Fi as this device");
+                           _address.empty() ? (stopped ? "Tap to retry" : "") : "Same Wi-Fi as this device");
         ::view::getToastManager().draw(GetHAL().gfxCanvas(), Theme.background);
         GetHAL().presentGfx();
     }

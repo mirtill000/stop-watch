@@ -238,7 +238,7 @@ bool AppYourTurn::updateCoin(std::uint32_t now, input::KeyEvent event)
     _dirty           = false;
     const bool first = _heads_count + _tails_count == 0;
     _coin->draw(_tails ? 1.0F : 0.0F, 0.0F, first ? "Ready?" : (_tails ? "Tails" : "Heads"),
-                first ? "OK or a shake to flip"
+                first ? "Tap or a shake to flip"
                       : "Heads " + std::to_string(_heads_count) + ", tails " + std::to_string(_tails_count));
     return true;
 }

@@ -83,7 +83,7 @@ std::string HeistGame::hint() const
     if (numb()) {
         return "Vibration is off: turn it on";
     }
-    return _turns ? "Turn slowly, OK when told" : "Strong click? Say stop!";
+    return _turns ? "Turn slowly, tap when told" : "Strong click? Say stop!";
 }
 
 void HeistGame::start(const duo::Round&, std::uint32_t)
@@ -258,7 +258,7 @@ void HeistGame::drawListener(gfx::Canvas& canvas) const
         _stop_left > 0.0F
             ? "Stop!"
             : (_news_left > 0.0F ? _news
-                                 : (haptics::enabled() || !duo::HasMotor ? "OK says stop" : "Vibration is off"));
+                                 : (haptics::enabled() || !duo::HasMotor ? "Tap to say stop" : "Vibration is off"));
     write(canvas, text, Middle, 218, SmallFont, _stop_left > 0.0F ? Alert : Theme.text, Theme.background);
     write(canvas, std::to_string(_seconds).c_str(), 30, 120, HeaderFont,
           _seconds <= LastSeconds ? Alert : Theme.secondary, Theme.background);

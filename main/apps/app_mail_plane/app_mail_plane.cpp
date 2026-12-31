@@ -14,7 +14,7 @@ AppMailPlane::AppMailPlane()
           .name      = "Mail Plane",
           .icon      = &image_app_mail_plane,
           .recordKey = "rec_mail",
-          .hint      = "Tilt to turn, OK to drop",
+          .hint      = "Tilt to turn, tap to drop",
           .theme     = mail_plane::Theme,
       })
 {

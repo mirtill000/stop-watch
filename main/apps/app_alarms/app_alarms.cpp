@@ -381,7 +381,7 @@ void AppAlarms::drawStyle() const
     drawCard("Light and sound", wakeUpName(saved.wakeUp), 34, _style_field == StyleField::WakeUp);
     drawCard("To stop it", stopWithName(saved.stopWith), 104, _style_field == StyleField::StopWith);
     drawCard("", "Try it", 162, _style_field == StyleField::Try);
-    drawText(SmallFont, _style_field == StyleField::Try ? "OK to ring now" : "Arrows change, OK goes on", 222,
+    drawText(SmallFont, _style_field == StyleField::Try ? "Tap to ring now" : "Arrows change, tap goes on", 222,
              Theme.secondary, Theme.background);
 }
 
@@ -433,7 +433,7 @@ void AppAlarms::drawNewTimer() const
     drawText(TitleFont, "New timer", 24, Theme.secondary, Theme.background);
     drawCard("What for", TimerKinds[_timer_kind].name, 66, !_timer_named);
     drawCard("How long", (std::to_string(_timer_minutes) + " min").c_str(), 144, _timer_named);
-    drawText(SmallFont, _timer_named ? "OK to start" : "Arrows change, OK goes on", 216, Theme.secondary,
+    drawText(SmallFont, _timer_named ? "Tap to start" : "Arrows change, tap goes on", 216, Theme.secondary,
              Theme.background);
 }
 
@@ -535,7 +535,7 @@ void AppAlarms::drawTimer(std::uint32_t now, const Countdown& timer) const
     canvas.setBaseColor(Theme.background);
     canvas.setFont(&SmallFont);
     canvas.setTextColor(Theme.text);
-    canvas.drawString(paused ? "OK to go on" : "OK to pause", 120, 196);
+    canvas.drawString(paused ? "Tap to go on" : "Tap to pause", 120, 196);
     canvas.setTextColor(Theme.secondary);
     canvas.drawString(paused ? "Arrows to clear" : "Arrows change the minutes", 120, 220);
 }

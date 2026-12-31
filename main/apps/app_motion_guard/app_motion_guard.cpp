@@ -255,7 +255,7 @@ void AppMotionGuard::draw(std::uint32_t now) const
         } else if (!_last_alarm.empty() || _guard.alarms() > 0) {
             write(canvas, (many + (_guard.alarms() == 1 ? " alarm" : " alarms")).c_str(), Middle, 156, TitleFont,
                   AlarmDarkColor, background);
-            write(canvas, _last_alarm.empty() ? "OK to start again" : ("The last at " + _last_alarm).c_str(), Middle,
+            write(canvas, _last_alarm.empty() ? "Tap to start again" : ("The last at " + _last_alarm).c_str(), Middle,
                   186, SmallFont, weak, background);
         } else {
             write(canvas, motion_guard::nameOf(_alertness), Middle, 156, TitleFont, strong, background);
@@ -264,7 +264,7 @@ void AppMotionGuard::draw(std::uint32_t now) const
                                         dot <= static_cast<int>(_alertness) ? Theme.accent : Theme.track);
             }
         }
-        write(canvas, "OK to start", Middle, 216, SmallFont, weak, background);
+        write(canvas, "Tap to start", Middle, 216, SmallFont, weak, background);
         return;
     }
     if (_shown == State::Arming) {
@@ -287,6 +287,6 @@ void AppMotionGuard::draw(std::uint32_t now) const
         canvas.fillSmoothRoundRect(Middle - 80, 210, 160, 12, 6, alarm ? 0xFFB5ADU : Theme.track);
         canvas.fillSmoothRoundRect(Middle - 80, 210, width, 12, 6, alarm ? 0xFFFFFFU : Theme.accent);
     } else {
-        write(canvas, "Hold OK to stop", Middle, 216, SmallFont, weak, background);
+        write(canvas, "Hold to stop", Middle, 216, SmallFont, weak, background);
     }
 }

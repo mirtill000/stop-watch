@@ -197,7 +197,7 @@ void AppWifiGuard::refresh()
                 rows.push_back({bssidText(point.network.bssid), std::move(state), -1});
             }
         }
-        _detail->setHeader("OK to trust or not", _listening);
+        _detail->setHeader("Tap to trust or not", _listening);
         _detail->setMessage(_listening ? "Not in range" : "Wi-Fi is busy");
         _detail->setRows(std::move(rows));
         return;
@@ -219,7 +219,7 @@ void AppWifiGuard::refresh()
             if (points == 0) {
                 state = _swept ? "Not in range" : "Listening...";
             } else if (!network.learned) {
-                state = "Not checked yet, press OK";
+                state = "Not checked yet, tap";
             } else if (network.unknown > 0) {
                 state = countText(network.unknown, "new access point!", "new access points!");
             }

@@ -350,7 +350,7 @@ void PlanetGame::drawTitlePage(gfx::Canvas& canvas, int page)
     }
     write(canvas, open ? look.name : "A new world", Middle, 168, NameFont, White, Space);
     const std::string goal = "Reach " + scoreText(look.record);
-    write(canvas, open ? "OK to play with it" : goal.c_str(), Middle, 194, SmallFont, Theme.background, Space);
+    write(canvas, open ? "Tap to play with it" : goal.c_str(), Middle, 194, SmallFont, Theme.background, Space);
     for (int dot = 0; dot < titlePages(); ++dot) {
         canvas.fillSmoothCircle(Middle + (2 * dot - titlePages() + 1) * 8, 222, dot == page ? 5 : 3,
                                 unlocked(static_cast<std::size_t>(dot), _record) ? BrightStar : Locked);

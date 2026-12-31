@@ -127,7 +127,7 @@ void ReflexGame::draw(gfx::Canvas& canvas, float progress)
     canvas.setBaseColor(color);
     canvas.setTextColor(go ? GoTextColor : Theme.secondary);
     canvas.setFont(&HintFont);
-    const char* hint = go ? "Press OK" : "Wait for green";
+    const char* hint = go ? "Tap now!" : "Wait for green";
     if (_phase == Phase::Result) {
         hint = "ms";
     } else if (_phase == Phase::TooSoon) {

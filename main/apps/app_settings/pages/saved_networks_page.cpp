@@ -41,7 +41,7 @@ void SavedNetworksPage::refresh()
     std::vector<::view::ListRow> rows;
     for (std::size_t index = 0; index < _names.size(); ++index) {
         const bool asked = _confirming && index == _list.selected();
-        rows.push_back({_names[index], asked ? "OK again to remove" : "OK to remove", -1});
+        rows.push_back({_names[index], asked ? "Tap again to remove" : "Tap to remove", -1});
     }
     _list.setHeader("Saved networks", false);
     _list.setMessage("None yet");

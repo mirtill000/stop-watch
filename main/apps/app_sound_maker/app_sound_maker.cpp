@@ -354,7 +354,7 @@ void AppSoundMaker::drawDigits() const
         std::to_string(std::lround(range().lowest)) + " to " + std::to_string(std::lround(range().highest)) + " Hz";
     write(canvas, limits.c_str(), Middle, 158, SmallFont, allowed ? Theme.secondary : WarningColor, Theme.background);
     write(canvas, "Arrows change the digit", Middle, 192, SmallFont, Theme.secondary, Theme.background);
-    write(canvas, _digit + 1 == _digits.size() ? "OK to play" : "OK for the next one", Middle, 216, SmallFont,
+    write(canvas, _digit + 1 == _digits.size() ? "Tap to play" : "Tap for the next one", Middle, 216, SmallFont,
           Theme.text, Theme.background);
 }
 
@@ -529,7 +529,7 @@ void AppSoundMaker::draw(std::uint32_t now) const
         state = "You may not hear it, pets can";
     }
     write(canvas, state.c_str(), Middle, 172, SmallFont, Theme.text, Theme.background);
-    write(canvas, wanted ? "OK to stop, hold for more" : "OK to play, hold for more", Middle, 198, SmallFont,
+    write(canvas, wanted ? "Tap to stop, hold for more" : "Tap to play, hold for more", Middle, 198, SmallFont,
           Theme.secondary, Theme.background);
     write(canvas, isTone(sound()) ? "Arrows change the hertz" : "Arrows change the volume", Middle, 220, SmallFont,
           Theme.secondary, Theme.background);

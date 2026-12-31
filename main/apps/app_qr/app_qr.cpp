@@ -179,13 +179,13 @@ void AppQr::draw()
         const bool waiting = _connection.state() == common::Connection::State::Connecting ||
                              _connection.state() == common::Connection::State::Connected;
         drawCode(_address, _address.empty() ? _connection.message() : "Scan to edit",
-                 _address.empty() ? (waiting ? "" : "OK to retry") : "Same Wi-Fi as this device", -1);
+                 _address.empty() ? (waiting ? "" : "Tap to retry") : "Same Wi-Fi as this device", -1);
         return;
     }
     const std::string texts[CodeCount]  = {qr::wifiText(_codes), qr::contactText(_codes), qr::linkText(_codes)};
     const std::string* names[CodeCount] = {&_codes.wifiName, &_codes.contactName, &_codes.link};
     const bool empty                    = texts[_shown].empty();
-    drawCode(texts[_shown], empty ? Titles[_shown] : *names[_shown], empty ? "OK to add" : "", _shown);
+    drawCode(texts[_shown], empty ? Titles[_shown] : *names[_shown], empty ? "Tap to add" : "", _shown);
 }
 
 void AppQr::drawCode(const std::string& text, const std::string& title, const std::string& hint, int dot)

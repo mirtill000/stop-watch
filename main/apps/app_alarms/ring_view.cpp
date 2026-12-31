@@ -266,11 +266,11 @@ void RingView::draw(std::uint32_t elapsed)
         for (int line = 0; line < count; ++line) {
             text(NoteFont, Theme.text, lines[static_cast<std::size_t>(line)], (count == 1 ? 184 : 175) + line * 22);
         }
-        text(TextFont, Theme.secondary, "OK to stop, arrows for later", 222);
+        text(TextFont, Theme.secondary, "Tap to stop, arrows for later", 222);
         return;
     } else {
         text(TitleFont, Theme.secondary, _subtitle, 178);
-        text(TextFont, Theme.text, _style.note != NoNote && !_playing ? "OK to listen" : "OK to stop", 204);
+        text(TextFont, Theme.text, _style.note != NoNote && !_playing ? "Tap to listen" : "Tap to stop", 204);
     }
     text(TextFont, Theme.secondary, "Arrows for 5 more minutes", 224);
 }

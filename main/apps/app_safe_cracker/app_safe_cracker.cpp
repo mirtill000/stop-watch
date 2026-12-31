@@ -14,7 +14,7 @@ AppSafeCracker::AppSafeCracker()
           .name      = "Safe Cracker",
           .icon      = &image_app_safe_cracker,
           .recordKey = "rec_safe",
-          .hint      = "Turn, OK at the highest click",
+          .hint      = "Turn, tap at the highest click",
           .theme     = safe_cracker::Theme,
       })
 {

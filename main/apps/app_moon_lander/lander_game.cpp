@@ -123,7 +123,7 @@ void LanderGame::step(const motion_game::Controls& controls)
     _time += Seconds;
     _engine_pause     = std::max(0.0F, _engine_pause - Seconds);
     _alarm_pause      = std::max(0.0F, _alarm_pause - Seconds);
-    const auto events = _rules.step(controls.motion.tiltX(), controls.okHeld, Seconds);
+    const auto events = _rules.step(controls.motion.tiltX(), controls.anyHeld, Seconds);
     showEvents(events);
     if ((events & NewMoon) != 0) {
         _smoke.clear();

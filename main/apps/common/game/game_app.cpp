@@ -267,20 +267,20 @@ void GameApp::drawCard(gfx::Canvas& canvas)
 {
     std::string caption = _info.hint;
     std::string title   = _info.name;
-    std::string footer  = "OK to play";
+    std::string footer  = "Tap to play";
     bool large          = false;
     if (_state == State::Ready && _resumed) {
         caption = "Your last game";
-        footer  = "OK to go on";
+        footer  = "Tap to go on";
     } else if (_state == State::Paused) {
         caption = "Paused";
-        footer  = "OK to go on";
+        footer  = "Tap to go on";
     } else if (_state == State::Over) {
         caption = !_news.empty() ? _news
                   : _new_record  ? "New record!"
                                  : (_record ? "Best " + _game->scoreText(*_record) : "Game over");
         title   = _game->scoreText(_game->score());
-        footer  = "OK to retry";
+        footer  = "Tap to retry";
         large   = true;
     }
 

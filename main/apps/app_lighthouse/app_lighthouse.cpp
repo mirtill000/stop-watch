@@ -14,7 +14,7 @@ AppLighthouse::AppLighthouse()
           .name      = "Lighthouse",
           .icon      = &image_app_lighthouse,
           .recordKey = "rec_light",
-          .hint      = "Turn the light, OK widens it",
+          .hint      = "Turn the light, tap to widen",
           .theme     = lighthouse::Theme,
       })
 {

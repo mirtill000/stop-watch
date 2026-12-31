@@ -193,7 +193,7 @@ void AppWeather::showForecast()
         content.status  = "Updating...";
     } else if (!_error.empty()) {
         content.message = _error;
-        content.hint    = "OK for more";
+        content.hint    = "Tap for more";
         content.status  = _error + (_forecast ? ", " + _forecast->time : "");
     } else if (_forecast) {
         content.status = _place ? _place->region : "";
@@ -234,7 +234,7 @@ void AppWeather::fail(std::string message)
     if (_page == Page::Forecast) {
         showForecast();
     } else if (_page == Page::Places) {
-        _list->setHeader("OK to retry", false);
+        _list->setHeader("Tap to retry", false);
         _list->setMessage(_error);
     }
 }

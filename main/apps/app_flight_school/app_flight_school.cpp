@@ -110,7 +110,7 @@ void AppFlightSchool::draw() const
     card.app     = lesson.app;
     card.title   = std::to_string(_shown + 1) + ". " + lesson.title;
     card.goal    = game == nullptr ? "" : scores::goalText(*game, lesson.target);
-    card.button  = locked ? "Pass the others first" : (_shown < _passed ? "OK to fly again" : "OK to fly");
+    card.button  = locked ? "Pass the others first" : (_shown < _passed ? "Tap to fly again" : "Tap to fly");
     card.done    = _shown < _passed;
     auto& canvas = GetHAL().gfxCanvas();
     canvas.setTextSize(1);

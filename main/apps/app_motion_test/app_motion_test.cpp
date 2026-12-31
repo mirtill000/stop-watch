@@ -333,7 +333,7 @@ void AppMotionTest::draw()
             char text[40];
             std::snprintf(text, sizeof(text), "%d\u00B0  %d\u00B0", rounded(input.tiltDegreesX()),
                           rounded(input.tiltDegreesY()));
-            drawFrame("Tilt", input.calibrating() ? "Hold still" : "OK to set level");
+            drawFrame("Tilt", input.calibrating() ? "Hold still" : "Tap to set level");
             write(canvas, text, Center, 188, HeaderFont, TextColor, BackgroundColor);
             break;
         }
@@ -405,7 +405,7 @@ void AppMotionTest::drawTurn()
     write(canvas, text, Center, Y - 6, LargeFont, TextColor, SurfaceColor);
     std::snprintf(text, sizeof(text), "%d\u00B0/s", rounded(input.turnRate()));
     write(canvas, text, Center, Y + 22, TinyFont, SecondaryColor, SurfaceColor);
-    drawFrame("Turn", input.upright() ? "Upright, OK for zero" : "Flat, OK for zero");
+    drawFrame("Turn", input.upright() ? "Upright, tap for zero" : "Flat, tap for zero");
 }
 
 void AppMotionTest::drawFlick()
@@ -430,7 +430,7 @@ void AppMotionTest::drawFlick()
                                 Y + down * 6 + across * side * 14, 4.0F, AccentColor);
         }
     }
-    drawFrame("Flick", "OK to clear");
+    drawFrame("Flick", "Tap to clear");
     write(canvas, nameOf(_flick), Center, 168, HeaderFont, TextColor, BackgroundColor);
     if (_flicks > 0) {
         char text[40];
@@ -461,7 +461,7 @@ void AppMotionTest::drawFlight()
     std::snprintf(text, sizeof(text), "%d m/s, %d m%s", rounded(state.speed), rounded(state.height),
                   state.stalled ? ", stall" : "");
     write(canvas, text, Center, 201, SmallFont, TextColor, SurfaceColor);
-    write(canvas, _inverted_pitch ? "Pitch inverted, OK" : "Pitch normal, OK", Center, 220, TinyFont, SecondaryColor,
+    write(canvas, _inverted_pitch ? "Pitch inverted, tap" : "Pitch normal, tap", Center, 220, TinyFont, SecondaryColor,
           SurfaceColor);
 }
 
@@ -470,7 +470,7 @@ void AppMotionTest::drawCheck()
     auto& canvas      = GetHAL().gfxCanvas();
     const auto step   = _check.step();
     const char* title = "";
-    const char* hint  = "OK to start again";
+    const char* hint  = "Tap to start again";
     if (step == AxisCheck::Step::Done) {
         title = _check.good() ? "All good" : "Something is wrong";
     } else if (_check.waitingForFlat()) {
@@ -543,5 +543,5 @@ void AppMotionTest::drawSensitivity()
         write(canvas, nameOf(static_cast<Sensitivity>(index)), Center + (index - 1) * Width, 176, SmallFont,
               index == selected ? TextColor : SecondaryColor, index == selected ? SurfaceColor : TrackColor);
     }
-    drawFrame("Sensitivity", "OK to change");
+    drawFrame("Sensitivity", "Tap to change");
 }

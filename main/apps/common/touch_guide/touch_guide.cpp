@@ -57,7 +57,7 @@ void draw(gfx::Canvas& canvas)
     };
     // The parts of the glass, as in TouchKeys.
     for (const Zone& zone :
-         {Zone{"PREV", 6, 70, Yellow, "yellow"}, Zone{"OK", 82, 76, 0, ""}, Zone{"NEXT", 164, 70, Blue, "blue"}}) {
+         {Zone{"PREV", 6, 70, Yellow, "yellow"}, Zone{"TAP", 82, 76, 0, ""}, Zone{"NEXT", 164, 70, Blue, "blue"}}) {
         const int middle = zone.x + zone.width / 2;
         canvas.fillSmoothRoundRect(zone.x, 48, zone.width, 96, 18, Tile);
         write(canvas, zone.name, middle, zone.mark != 0 ? 78 : 96, TitleFont, Text, Tile);
@@ -69,7 +69,7 @@ void draw(gfx::Canvas& canvas)
     write(canvas, "Swipe to turn the pages", 120, 164, SmallFont, Text, Background);
     write(canvas, "Power button: Home", 120, 186, SmallFont, Text, Background);
     canvas.fillSmoothRoundRect(62, 202, 116, 30, 15, Bar);
-    write(canvas, "OK to start", 120, 217, SmallFont, 0xFFFFFF, Bar);
+    write(canvas, "Tap to start", 120, 217, SmallFont, 0xFFFFFF, Bar);
 }
 
 }  // namespace

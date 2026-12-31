@@ -521,7 +521,7 @@ void DuoGameApp::drawTitle(gfx::Canvas& canvas) const
     gfx::drawImage(canvas, icon, Center - icon.width / 2, 22 + (IconTile - icon.height) / 2);
     write(canvas, _info.name, Center, 156, TitleFont, theme.text, theme.background);
     write(canvas, _info.caption, Center, 184, SmallFont, theme.secondary, theme.background);
-    write(canvas, "OK to find the other", Center, 214, SmallFont, theme.text, theme.background);
+    write(canvas, "Tap to find the other", Center, 214, SmallFont, theme.text, theme.background);
 }
 
 void DuoGameApp::drawSearch(gfx::Canvas& canvas, std::uint32_t now) const
@@ -557,9 +557,9 @@ void DuoGameApp::drawSearch(gfx::Canvas& canvas, std::uint32_t now) const
         write(canvas, third.c_str(), Center, 202, SmallFont, theme.secondary, theme.background);
     };
     if (state == Session::State::Asking) {
-        lines(partnerName(), "Is it the one you want?", "OK to play together");
+        lines(partnerName(), "Is it the one you want?", "Tap to play together");
     } else if (state == Session::State::Waiting) {
-        lines(partnerName(), "Press OK there too", "");
+        lines(partnerName(), "Tap there too", "");
     } else if (_session.oldVersionNearby(now)) {
         lines("Another version", "Update Capitano", "on both devices");
     } else {
@@ -573,7 +573,7 @@ void DuoGameApp::drawHint(gfx::Canvas& canvas, std::uint32_t now) const
     canvas.fillScreen(theme.background);
     _game->drawHint(canvas, static_cast<float>(now - _since) / 1000.0F);
     write(canvas, _game->hint().c_str(), Center, 190, SmallFont, theme.text, theme.background);
-    write(canvas, _peer_ready ? "OK, the other is ready" : "OK to start", Center, 216, SmallFont, theme.secondary,
+    write(canvas, _peer_ready ? "Tap, the other is ready" : "Tap to start", Center, 216, SmallFont, theme.secondary,
           theme.background);
 }
 

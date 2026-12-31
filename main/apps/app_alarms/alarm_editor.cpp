@@ -158,7 +158,7 @@ void AlarmEditor::draw() const
     card(Field::Repeat, TitleFont, repeatName(_draft.repeat), 16, 122, 208, 40);
     card(Field::State, TitleFont, _state == State::On ? "On" : (_state == State::Off ? "Off" : "Delete"), 16, 170, 208,
          40);
-    text(SmallFont, _field == Field::State ? "OK to confirm" : "OK for the next", 120, 226, _theme.secondary,
+    text(SmallFont, _field == Field::State ? "Tap to confirm" : "Tap for the next", 120, 226, _theme.secondary,
          _theme.background);
 }
 

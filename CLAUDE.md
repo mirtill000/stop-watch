@@ -26,6 +26,7 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 | W2P | Games for two devices from the Captain (0.39.0): Duel, Sea Battle, Ring Pong, Safe Heist, Pet Visit, with ESP-NOW | compiled and seen in the simulator, also with a Captain; radio and motor never tried | `docs/two-player-games.md`, `docs/ui/two-players/` |
 | SP | Speed (0.40.0): only what changed goes to the panel, program in PSRAM, quicker buttons; on the device the games of 0.39.0 made 14-19 fps and the menu lagged | tried on the device: "it all works", Sky Glider and Safe Cracker 43 fps, Gyro Pong 37, Lighthouse 23; 0.40.1 with a faster Lighthouse compiled and seen in the simulator | `docs/speed.md` |
 | OL | OLED display (0.41.0): full sharpness, black theme, Watch, Always On, moving pixels, Edge Light (O1-O6 chosen by the user) | compiled and seen in the simulator; colors, smoothness and consumption never judged on the device | `docs/oled.md`, `docs/ui/oled/` |
+| TB | Touch and buttons (0.42.0), requested after trying 0.41.x: lists and menus follow the finger, buttons in Moon Lander and Meteor Field, "Tap" instead of "OK", face Station, faster edges and landscapes, Sand Art and Beat Tap removed | compiled and seen in the simulator | `docs/touch-and-buttons.md`, `docs/speed.md`, `docs/ui/touch/` |
 | 0 | Original simulator | seen in the simulator | 8 screens in `docs/ui/original/` |
 | 0 | Original firmware | compiled | 2476912 bytes, `dependencies.lock` unchanged |
 | 0 | 16 MB backup and `docs/restore.md` | tried on the device | `Backup OK` reported by the user; SHA-256 not given; restore not tried |
@@ -39,13 +40,13 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 | 7 | B features, without Home and Tools (request of the user) | compiled and seen in the simulator | `docs/phase-7.md`, `docs/ui/phase7/`; tests to do in the "Device" column |
 | 8 | C features: LAN Ports, IR Analyzer, Noise, I2C Scan, Pet | compiled and seen in the simulator | `docs/phase-8.md`, `docs/ui/phase8/`; tests to do in the "Device" column |
 | D | Dashboard as the first screen, Chain IoT hidden, then removed (requests of the user) | compiled and seen in the simulator | `docs/phase-8.md`, `docs/ui/dashboard/` |
-| M | Twelve games with the motion sensor | shared modules and Motion Test tried on the device ("works very well", without measurements); 1 Safe Cracker tried ("works well", without fps); 2 Gyro Pong, 3 Lighthouse, 4 Tea Time tried ("All ok. Perfect", without fps); 5 Sand Art, 6 Tiny Planet, 7 Gone Fishing, 8 Moon Lander, 9 Final Approach, 10 Paper Pilot, 11 Sky Glider, 12 Mail Plane compiled and seen in the simulator | rules, status of each game and stops in `docs/motion-games.md`, `docs/ui/motion/` |
+| M | Twelve games with the motion sensor | shared modules and Motion Test tried on the device ("works very well", without measurements); 1 Safe Cracker tried ("works well", without fps); 2 Gyro Pong, 3 Lighthouse, 4 Tea Time tried ("All ok. Perfect", without fps); 5 Sand Art (removed in 0.42.0), 6 Tiny Planet, 7 Gone Fishing, 8 Moon Lander, 9 Final Approach, 10 Paper Pilot, 11 Sky Glider, 12 Mail Plane compiled and seen in the simulator | rules, status of each game and stops in `docs/motion-games.md`, `docs/ui/motion/` |
 | W | Add network and Saved networks in Settings; connecting from Wi-Fi Scan (0.30.1) | compiled and seen in the simulator | `docs/wifi-networks.md`, `docs/ui/networks/`; real connection to try |
 | 9 | Improvements 0.12.0: display that turns off in the apps, dashboard of choice, weather from the dashboard, Alarm & Timer, 2048 resumed, new ones in LAN Devices, `tools/release.py` | compiled and seen in the simulator; 0.12.0 installed by the user, tests without details | `docs/phase-9.md`, `docs/ui/phase9/`; the user publishes the release |
 | U | Universal (universal remote) in Lab | compiled and seen in the simulator | `docs/universal.md`, `docs/ui/universal/`; the GPL database is downloaded, never in the repository |
 | O | Optimization 0.16.0: firmware from 73.0% to 44.6% of the partition | compiled and seen in the simulator | `docs/optimization.md`; to try on the device |
 | S | "Capitano" startup (since 0.24.1 a ship's wheel in the menu tile, without the captain), Aquarium screensaver, IR Copy in Tools (0.19.0) | compiled and seen in the simulator | `docs/system.md`, `docs/ui/system/` |
-| 10 | Twelve improvements 0.20.0: Stopwatch, Light, Tuner, Spectrum, protractor, Night Clock, Trophies, Daily Challenge, Flight School, Beat Tap, looks of Tiny Planet, caught fish in Aquarium | compiled and seen in the simulator | `docs/phase-10.md`, `docs/ui/phase10/` |
+| 10 | Twelve improvements 0.20.0: Stopwatch, Light, Tuner, Spectrum, protractor, Night Clock, Trophies, Daily Challenge, Flight School, Beat Tap (removed in 0.42.0), looks of Tiny Planet, caught fish in Aquarium | compiled and seen in the simulator | `docs/phase-10.md`, `docs/ui/phase10/` |
 | V | Menu items (0.21.0): order in the folders, clearer names, position remembered, dots that scroll | compiled and seen in the simulator | `docs/system.md`, `docs/ui/menu/` |
 | R | Reliable alarm (0.22.0): turning on from off, "Missed alarm", saving on leaving, minimum volume, display off in the launcher too | tried on the device: "Ok, the alarm works" reported by the user, without details | `docs/alarm.md`, `docs/ui/alarm/` |
 | L | Fish of the aquarium drawn again and light that goes down during the screensaver (0.23.0) | compiled and seen in the simulator | `docs/system.md`, `docs/ui/aquarium/` |
@@ -68,9 +69,13 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 
 Update this section before every interruption: what is halfway, what blocks, next step.
 
-- **StopWatch, next step:** ok to ask for the flash of 0.41.1 (it includes 0.40.1, 0.41.0 and the clock that was hours behind after
-  being off, `docs/reliability.md`: outcome to ask), then the tests of `docs/oled.md`. The user was asked
-  nothing about O7 (neon games) and O8 (tear sync).
+- **StopWatch, next step:** ok asked for the flash of 0.42.0, then its tests (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
+  the clock right after being off (0.41.1, `docs/reliability.md`), fps of Sky Glider (it was 23 with 0.41.x) and Paper Pilot (33). The
+  user was asked nothing about O7 (neon games) and O8 (tear sync).
+- There is no OK key: texts say "Tap to ..." and "Hold ...", never "OK to ...".
+- What scrolls uses `Hal::takeDrag()` with `common/touch_scroll`, at each picture; the other screens get swipes as buttons. An action that
+  is held in a motion game reads `Controls::anyHeld`, so that a real button does it too.
+- Smooth edges are drawn by `gfx::smooth` (`smooth_shapes.cpp`), not by the library. `Canvas::beginScreen()` for who covers every pixel by itself.
 - Everything draws on `gfx::Canvas` (`common/gfx/canvas.h`), never on `LGFX_Sprite`: with coordinates 0-239 it draws on 340x340 (games)
   or 466x466 pixels (`look::useSharpCanvas()`, chosen by the launcher). Pixel by pixel: `pixelX()`, `scale()`, `gfx::CanvasPixels`. A drawing
   method that is not shadowed there would ignore the density: add it.

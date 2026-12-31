@@ -183,7 +183,7 @@ void MeteorGame::step(const motion_game::Controls& controls)
         return;
     }
     const int wave    = _rules.wave();
-    const auto events = _rules.step(controls.motion.tiltX(), controls.motion.tiltY(), controls.okHeld, Seconds);
+    const auto events = _rules.step(controls.motion.tiltX(), controls.motion.tiltY(), controls.anyHeld, Seconds);
     if ((events & Fired) != 0) {
         audio::play_effect({EffectShape::Triangle, 1250.0F, 620.0F, 0.07F, 0.16F, 0.0F});
     }

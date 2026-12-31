@@ -15,7 +15,7 @@ Stop also if the firmware goes over 85% of the partition or a game stays under 3
 | 2 | Gyro Pong | tried on the device: "All ok. Perfect", without details or fps |
 | 3 | Lighthouse | tried on the device: "All ok. Perfect", without details or fps |
 | 4 | Tea Time | tried on the device: "All ok. Perfect", without details or fps |
-| 5 | Sand Art | compiled and seen in the simulator |
+| 5 | Sand Art | removed in 0.42.0 |
 | 6 | Tiny Planet | compiled and seen in the simulator |
 | 7 | Gone Fishing | compiled and seen in the simulator |
 | 8 | Moon Lander | compiled and seen in the simulator |
@@ -102,15 +102,7 @@ constant speed it is still, at jerks it leans and over the rim it spills.
 
 ## 5. Sand Art
 
-A square of 120 x 120 cells where sand of eight colors falls. There are no points and no end.
-
-- The sand follows real gravity, not the calibrated tilt: when the device turns it falls towards the bottom of the room, and the
-  stream starts from the highest side. When flat the sand stays still and the text "Stand it up" explains it.
-- OK opens and closes the stream, on release. PREV and NEXT change color and show the palette for 1.4 seconds. OK held for a
-  second pauses.
-- A flick erases everything. It takes more force than in the other games (420 degrees per second), because the device is often
-  turned to guide the sand.
-- The drawing is not saved. When the sand is still the display can turn off.
+Removed in 0.42.0, on request of the user.
 
 ## 6. Tiny Planet
 
@@ -270,14 +262,11 @@ Write down the fps of each game: OK held for a second shows them in the pause.
 
 ## Test 4: after Moon Lander
 
-Write down the fps of each game: OK held for a second in Sand Art and Tiny Planet, PREV+NEXT together in Gone Fishing and Moon
+Write down the fps of each game: OK held for a second in Tiny Planet, PREV+NEXT together in Gone Fishing and Moon
 Lander.
 
 | Game | What to do | Expected result |
 |---|---|---|
-| Sand Art | pour while holding the device upright, then turn it on each side | the sand always falls towards the real bottom |
-| Sand Art | fill half of the screen and turn fast | smooth, at least 30 fps, the drawing does not erase itself |
-| Sand Art | a firm flick | it erases at the first attempt |
 | Tiny Planet | tilt in every direction, use OK | the planet goes where it is tilted; small and big are told apart at once |
 | Gone Fishing | cast softly and hard | the distance changes |
 | Gone Fishing | wait, hook, reel in | the gesture does not start by itself during the wait; the sound of the bite is heard |

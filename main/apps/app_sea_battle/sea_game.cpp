@@ -305,7 +305,7 @@ void SeaGame::draw(gfx::Canvas& canvas)
     }
     write(canvas, title.c_str(), Middle, TitleY, SmallFont, Theme.text, Theme.background);
     if (_stage != Stage::Fighting) {
-        write(canvas, _stage == Stage::Placing ? "Arrows: new, OK: ready" : "Ready!", Middle, BottomY, SmallFont,
+        write(canvas, _stage == Stage::Placing ? "Arrows: new, tap: ready" : "Ready!", Middle, BottomY, SmallFont,
               Theme.secondary, Theme.background);
         return;
     }

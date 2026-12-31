@@ -37,8 +37,8 @@ visible. Since 0.38.0 there is no square:
   enlarged and sent: `docs/speed.md`.
 - The canvas is in PSRAM, with a data cache of 64 KB.
 
-Some games changed with it, because the field is larger: Meteor Field, Ski Slalom, Gyro Pong, Snake (a round board of 16-pixel cells),
-Bricks (the ball bounces on the edge of the glass) and Sand Art (a round tray). Their old records are kept, but were made on a smaller
+Some games changed with it, because the field is larger: Meteor Field, Ski Slalom, Gyro Pong, Snake (a round board of 16-pixel cells)
+and Bricks (the ball bounces on the edge of the glass). Their old records are kept, but were made on a smaller
 field. Marble Maze and 2048 stay square, slightly larger.
 
 ## Touch
@@ -46,7 +46,8 @@ field. Marble Maze and 2048 stay square, slightly larger.
 `main/hal/touch_keys.h`, tested in `tests/touch_keys_test.cpp`: the finger becomes one of the three buttons, so every app works.
 
 - Left part: PREV. Middle: OK. Right: NEXT. They can be held, as for the lists and the macros.
-- A swipe to the left or up is NEXT, to the right or down is PREV; a long one turns more pages.
+- A swipe to the left or up is NEXT, to the right or down is PREV; a long one turns more pages. Since 0.42.0 lists, texts, Settings and the
+  menu follow the finger instead: `docs/touch-and-buttons.md`.
 - A press counts after 0.1 s without movement, because it could be a swipe. While a game is played it counts at once, without swipes.
 - With the display off the touch screen has no current: only the two buttons and the power button wake the device. So the shortcut
   of OK held works with the display on, not in standby.

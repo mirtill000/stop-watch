@@ -38,7 +38,7 @@ NEXT repeat, for the volume.
 A ship among drifting rocks; what leaves one side comes back from the other.
 
 - **Tilt to fly:** the ship looks to the side that goes down and pushes more when it goes down more. Level, it drifts and keeps
-  looking there. **Hold OK to fire.** PREV and NEXT together pause.
+  looking there. **Hold a button, or the glass, to fire.** PREV and NEXT together pause.
 - Large rocks break into two medium ones, those into two small: 10, 20 and 40 points. A cleared wave is worth 50 points times its
   number. Every nine rocks a star appears: 30 points and three shots at a time for 9 seconds.
 - Three ships, 180 seconds at most, 2.5 seconds of shield at the start of each ship.

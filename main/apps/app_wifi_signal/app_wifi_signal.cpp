@@ -147,7 +147,7 @@ void AppWifiSignal::draw(std::uint32_t now)
         if (stopped) {
             canvas.setFont(&HeaderFont);
             canvas.setTextColor(Theme.secondary);
-            canvas.drawString("OK to retry", 120, 138);
+            canvas.drawString("Tap to retry", 120, 138);
         }
         return;
     }

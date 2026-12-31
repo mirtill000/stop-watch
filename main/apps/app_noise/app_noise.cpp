@@ -186,7 +186,7 @@ void AppNoise::draw(std::uint32_t now) const
         canvas.drawString(failed ? "Microphone not available" : "Listening...", 120, 104);
         canvas.setFont(&TextFont);
         canvas.setTextColor(Theme.secondary);
-        canvas.drawString(failed ? "OK to retry" : "This will be 0 dB", 120, 138);
+        canvas.drawString(failed ? "Tap to retry" : "This will be 0 dB", 120, 138);
         return;
     }
 
@@ -199,7 +199,7 @@ void AppNoise::draw(std::uint32_t now) const
     canvas.drawString(signedText(_level - _reference).c_str(), 120, 61);
     canvas.setFont(&TextFont);
     canvas.setTextColor(Theme.secondary);
-    canvas.drawString("OK sets 0 dB here", 120, 99);
+    canvas.drawString("Tap to set 0 dB here", 120, 99);
 
     canvas.fillSmoothRoundRect(CardX, CardY, CardWidth, CardHeight, 16, Theme.surface);
     canvas.fillRect(GraphX, graphY(0.0F), GraphWidth, 2, Theme.track);

@@ -14,9 +14,9 @@ AppMeteorField::AppMeteorField()
           .name      = "Meteor Field",
           .icon      = &image_app_meteor_field,
           .recordKey = "rec_meteor",
-          .hint      = "Tilt to fly, hold OK to fire",
+          .hint      = "Tilt, hold a button to fire",
           .theme     = meteor_field::Theme,
-          // OK is held to fire.
+          // Each button fires as long as it is held.
           .pauseWithArrows = true,
       })
 {

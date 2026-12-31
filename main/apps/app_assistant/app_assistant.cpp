@@ -50,7 +50,8 @@ enum OptionRow : std::size_t {
 };
 
 constexpr char Privacy[] =
-    "What you say while OK is held goes to Gemini, a service of Google, with the time and the last answers. Google "
+    "What you say while you hold the screen goes to Gemini, a service of Google, with the time and the last answers. "
+    "Google "
     "bills it to your key. The lists and the notes stay here. The key is kept on this device, not encrypted.";
 
 const lgfx::LVGLFont SmallFont{&font_noto_sans_semibold_16};
@@ -189,7 +190,7 @@ void AppAssistant::show(Page page)
     _text.reset();
     _list.reset();
     if (page == Page::Consent) {
-        showText(Page::Consent, "Before you start", Privacy, _agreed ? "OK to go back" : "OK to agree");
+        showText(Page::Consent, "Before you start", Privacy, _agreed ? "Tap to go back" : "Tap to agree");
     } else if (page == Page::Options) {
         _list = std::make_unique<::view::ListView>(Theme);
         refreshOptions();
@@ -292,7 +293,7 @@ void AppAssistant::drawTalk(std::uint32_t) const
     canvas.fillSmoothCircle(CenterX, 88, 52, Theme.accent);
     drawMicrophone(CenterX, 90);
     const bool ready = !_account.key.empty();
-    write(TitleFont, ready ? "Hold OK and speak" : "OK to add your key", 176, Theme.text);
+    write(TitleFont, ready ? "Hold and speak" : "Tap to add your key", 176, Theme.text);
     using State       = common::Connection::State;
     const State state = _connection.state();
     write(SmallFont, state == State::NotSetUp || state == State::Failed ? _connection.message() : "Arrows for options",
@@ -361,7 +362,7 @@ void AppAssistant::drawListening() const
     write(TitleFont, "Listening...", 168, Theme.text);
     const std::uint32_t left = LongestMs - std::min(GetHAL().millis() - _started_at, LongestMs);
     const std::string hint   = left <= 10000 ? std::to_string((left + 999) / 1000) + " seconds left"
-                                             : std::string(_held ? "Release to send" : "Release OK to send");
+                                             : std::string(_held ? "Release to send" : "Release to send");
     write(SmallFont, hint.c_str(), 204, Theme.secondary);
     GetHAL().presentGfx();
 }
@@ -374,7 +375,7 @@ void AppAssistant::finishListening()
         _clip.reset();
         audio::play_ui_sfx(audio::UiSfx::Boundary);
         show(Page::Talk);
-        ::view::pop_a_toast(failed ? "Microphone error" : "Hold OK while you speak",
+        ::view::pop_a_toast(failed ? "Microphone error" : "Hold while you speak",
                             failed ? ::view::ToastType::Error : ::view::ToastType::Info);
         return;
     }
@@ -521,7 +522,7 @@ void AppAssistant::finishWaiting(const Result& result)
     _retry       = false;
     audio::play_ui_sfx(result.notSaved ? audio::UiSfx::Boundary : audio::UiSfx::Confirm);
     showText(Page::Reply, result.reply.heard.empty() ? "Assistant" : result.reply.heard, text,
-             _undo.empty() ? "Hold OK to speak" : "PREV to undo");
+             _undo.empty() ? "Hold to speak" : "PREV to undo");
 }
 
 std::string AppAssistant::apply(const Command& command)
@@ -573,7 +574,7 @@ void AppAssistant::showProblem(const char* problem, bool retry)
     _undo  = {};
     _retry = retry && _clip != nullptr;
     audio::play_ui_sfx(audio::UiSfx::Boundary);
-    showText(Page::Reply, "Assistant", problem, _retry ? "NEXT to send again" : "Hold OK to speak");
+    showText(Page::Reply, "Assistant", problem, _retry ? "NEXT to send again" : "Hold to speak");
 }
 
 void AppAssistant::updateReply(std::uint32_t now, input::KeyEvent event)
@@ -648,8 +649,8 @@ void AppAssistant::refreshOptions()
     rows.push_back({"Key and model", _account.key.empty() ? "Write them with a phone" : _account.model, -1});
     rows.push_back({"What is sent", "To Gemini, by Google", -1});
     if (!_account.key.empty()) {
-        rows.push_back(
-            {_confirming ? "Forget it?" : "Forget the key", _confirming ? "OK again to forget" : "On this device", -1});
+        rows.push_back({_confirming ? "Forget it?" : "Forget the key",
+                        _confirming ? "Tap again to forget" : "On this device", -1});
     }
     _list->setRows(std::move(rows));
 }
@@ -769,7 +770,7 @@ void AppAssistant::updateEditing(std::uint32_t now, input::KeyEvent event)
     }
     if (::view::getToastManager().update(now) || std::exchange(_dirty, false)) {
         ::view::drawQrPage(Theme, _address, _address.empty() ? _connection.message() : "Scan to add your key",
-                           _address.empty() ? (stopped ? "OK to retry" : "") : "Same Wi-Fi as this device");
+                           _address.empty() ? (stopped ? "Tap to retry" : "") : "Same Wi-Fi as this device");
         ::view::getToastManager().draw(GetHAL().gfxCanvas(), Theme.background);
         GetHAL().presentGfx();
     }

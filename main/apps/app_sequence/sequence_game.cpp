@@ -29,7 +29,7 @@ constexpr int PadX      = (240 - sequence::Pads * PadWidth - (sequence::Pads - 1
 
 constexpr std::uint32_t DimColors[sequence::Pads] = {0xF6CDC6, 0xF9E5B5, 0xC5E3EF};
 constexpr std::uint32_t LitColors[sequence::Pads] = {0xEC6F5F, 0xF4B731, 0x3FA4CB};
-constexpr const char* Labels[sequence::Pads]      = {"PREV", "OK", "NEXT"};
+constexpr const char* Labels[sequence::Pads]      = {"PREV", "TAP", "NEXT"};
 constexpr int Tones[sequence::Pads]               = {392, 523, 659};
 constexpr int WrongTone                           = 150;
 

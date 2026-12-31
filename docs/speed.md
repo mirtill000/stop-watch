@@ -17,6 +17,35 @@ Reported by the user from Check-up, with 0.40.0. With 0.39.0 the games made 14-1
 The display takes 4 to 7 ms of the 23 to 43 ms of a picture: 6 of 43 in Lighthouse, 4 of 27, 7 of 23 and 5 of 23 in the others. What is
 left is drawing.
 
+With 0.41.x, from the user:
+
+| Game | Frames per second | Slowest picture | Display |
+|---|---|---|---|
+| Bricks | 67 | 19 ms | 3 of 14 ms |
+| Beat Tap | 60 | 20 ms | 3 of 16 ms |
+| Snake | 55 | 54 ms | 3 of 18 ms |
+| Paper Pilot | 33 | 38 ms | 4 of 30 ms |
+| Sky Glider | 23 | 54 ms | 5 of 43 ms |
+
+## Edges and landscapes, 0.42.0
+
+Sky Glider went from 43 to 23. The cause was not established: the two versions were not compared on the same scene, and near the ground,
+with trees and a ring close by, there is more to draw than high in the sky. What was slow while drawing is known:
+
+- For each pixel of a smooth edge the library passes through five functions, that prepare a copy, read, mix and write. `gfx::smooth`
+  (`common/gfx/smooth_shapes.cpp`) writes in the memory of the canvas, for circles, round rectangles and wide lines: so for every
+  screen, not only for the games. Compared on 40000 random shapes with those of the library: 2 pixels were different by more than
+  one level of color, both missed by the library.
+- `flight::drawLandscape()` filled sky, haze and ground one over the other: now each pixel is written once.
+- Paper Pilot drew its hills by columns, one over the other: `gfx::fillBetween()` does it by rows, that are near in the memory.
+
+Time to draw, measured in the simulator on the same scene. The device has another proportion: to be measured there.
+
+| Game | 0.41.1 | 0.42.0 |
+|---|---|---|
+| Sky Glider | 194 us | 97 us |
+| Paper Pilot | 122 us | 89 us |
+
 ## Lighthouse, 0.40.1
 
 `fillArc` of M5GFX tries every pixel of the half circle: the light took about a million instructions, twice in each picture, more than

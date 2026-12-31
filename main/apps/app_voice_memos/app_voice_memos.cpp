@@ -184,7 +184,7 @@ void AppVoiceMemos::refresh()
                          -1};
         rows[SendRow]    = {"Send", _endpoint.empty() ? "Set the address first" : "To your computer", -1};
         rows[AddressRow] = {"Address", _endpoint.empty() ? "Write it with a phone" : _endpoint.substr(7), -1};
-        rows[DeleteRow]  = {_confirming ? "Delete?" : "Delete", _confirming ? "OK again to delete" : "Forever", -1};
+        rows[DeleteRow]  = {_confirming ? "Delete?" : "Delete", _confirming ? "Tap again to delete" : "Forever", -1};
         _menu->setHeader(titleOf(_memo), _playing);
         _menu->setRows(std::move(rows));
         return;
@@ -300,7 +300,7 @@ void AppVoiceMemos::drawRecording() const
     canvas.drawString(durationText(capture.seconds).c_str(), 120, 162);
     canvas.setFont(&SmallFont);
     canvas.setTextColor(Theme.secondary);
-    canvas.drawString(("OK to stop, up to " + durationText(capture.maximumSeconds)).c_str(), 120, 204);
+    canvas.drawString(("Tap to stop, up to " + durationText(capture.maximumSeconds)).c_str(), 120, 204);
     GetHAL().presentGfx();
 }
 
@@ -521,7 +521,7 @@ void AppVoiceMemos::updateNetwork(input::KeyEvent event)
     }
     if (std::exchange(_dirty, false)) {
         ::view::drawQrPage(Theme, _address, _address.empty() ? _connection.message() : "Scan to edit",
-                           _address.empty() ? (stopped ? "OK to retry" : "") : "Same Wi-Fi as this device");
+                           _address.empty() ? (stopped ? "Tap to retry" : "") : "Same Wi-Fi as this device");
         GetHAL().presentGfx();
     }
 }

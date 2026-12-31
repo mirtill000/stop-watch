@@ -500,7 +500,7 @@ void RecorderView::draw(std::uint32_t currentTime)
             } else {
                 canvas.setFont(&DetailFont);
                 const auto& reminder = _reminders[_operation_slot];
-                canvas.drawString(reminder.empty() ? "OK for a reminder" : ("Reminder at " + reminder).c_str(),
+                canvas.drawString(reminder.empty() ? "Tap for a reminder" : ("Reminder at " + reminder).c_str(),
                                   x + width / 2, y + height - 27);
             }
             canvas.clearClipRect();

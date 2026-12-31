@@ -35,7 +35,7 @@ while they are open, and an alarm closes them to ring.
   Skipping a day resets the streak.
 - **Flight School**: twelve lessons with Paper Pilot, Sky Glider, Mail Plane and Final Approach, to pass in order; a license
   every four (Student pilot, Pilot, Captain). New plays count, not old records.
-- **Beat Tap**: 32 bars made up each time, from 96 to 120 beats per minute. "Perfect" within 50 ms, "Good" within 120. The bar
+- **Beat Tap** (removed in 0.42.0, on request of the user): 32 bars made up each time, from 96 to 120 beats per minute. "Perfect" within 50 ms, "Good" within 120. The bar
   goes down with each mistake. 10000 points at most. It has no pause: OK is one of the three buttons.
 - **Tiny Planet**: the game is identical (`planet_rules` has not changed). Next to the title, with NEXT, there are six looks of
   the planet, unlocked by the record: 0, 500, 1000, 1500, 2200 and 3000 km. Moons and rings touch nothing.
@@ -67,5 +67,4 @@ playing. `scores::gameEnded()` is called at the end of each play; `launcher::ope
 | Night Clock in the dark | readable without dazzling; an alarm rings and is clearly visible |
 | Catch something, then wait for the screensaver | the fish is in the aquarium |
 | Tiny Planet, NEXT | the looks unlocked by the record; the game is the one from before |
-| Beat Tap | the notes arrive in time with the music: say if the sound is late |
 | Trophies, Daily Challenge, Flight School | OK opens the game, the red button comes back here, a goal that was reached is marked |

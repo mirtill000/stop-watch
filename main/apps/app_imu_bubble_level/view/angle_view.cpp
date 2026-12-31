@@ -68,7 +68,7 @@ void AngleView::draw(gfx::Canvas& canvas) const
           lgfx::textdatum_t::middle_left);
     canvas.fillSmoothCircle(left + all - 5, 146, 6, LabelColor);
     canvas.fillSmoothCircle(left + all - 5, 146, 3, BackgroundColor);
-    write(canvas, "OK sets zero", Middle, 220, SmallFont, LabelColor, BackgroundColor);
+    write(canvas, "Tap to set zero", Middle, 220, SmallFont, LabelColor, BackgroundColor);
 }
 
 }  // namespace view

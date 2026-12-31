@@ -42,7 +42,7 @@ constexpr int CardWidth       = 216;
 constexpr int CardHeight      = 56;
 constexpr int FirstCard       = 34;
 constexpr int CardStep        = 61;
-constexpr const char* Names[] = {"PREV", "OK", "NEXT"};
+constexpr const char* Names[] = {"PREV", "TAP", "NEXT"};
 
 const lgfx::LVGLFont SmallFont{&font_noto_sans_semibold_16};
 const lgfx::LVGLFont TitleFont{&font_noto_sans_semibold_20};
@@ -414,7 +414,7 @@ void AppQuickKeys::send(std::size_t index, bool held)
     if (steps.empty()) {
         audio::play_ui_sfx(audio::UiSfx::Boundary);
         _player.stop();
-        _news = "Hold OK to choose";
+        _news = "Hold the screen to choose";
         _lit  = false;
         return;
     }
@@ -486,5 +486,5 @@ void AppQuickKeys::drawKeys() const
                   lit ? White : Theme.secondary, card, lgfx::textdatum_t::middle_left);
         }
     }
-    write(canvas, "Hold OK to change", 120, 226, SmallFont, Theme.secondary, Theme.background);
+    write(canvas, "Hold to change", 120, 226, SmallFont, Theme.secondary, Theme.background);
 }

@@ -204,10 +204,9 @@ void NameView::draw()
         canvas.drawString(fitText(canvas, &TitleFont, _title, 160).c_str(), 20, 24);
         canvas.setTextDatum(lgfx::textdatum_t::middle_right);
         canvas.drawString(size.c_str(), 220, 24);
-        const std::string hint =
-            _name.size() < _minimum_size && wrap(_position) == DoneIndex
-                ? "At least " + std::to_string(_minimum_size) + " characters"
-                : std::string("Hold OK for ") + PasswordSets[(_set + 1) % PasswordSets.size()].label;
+        const std::string hint = _name.size() < _minimum_size && wrap(_position) == DoneIndex
+                                     ? "At least " + std::to_string(_minimum_size) + " characters"
+                                     : std::string("Hold for ") + PasswordSets[(_set + 1) % PasswordSets.size()].label;
         canvas.setTextDatum(lgfx::textdatum_t::middle_center);
         canvas.drawString(hint.c_str(), CenterX, HintY);
     } else {

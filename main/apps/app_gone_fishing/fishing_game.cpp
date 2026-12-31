@@ -169,7 +169,7 @@ void FishingGame::step(const motion_game::Controls& controls)
     _drops.step(Seconds, 260.0F);
 
     Input input;
-    input.reel = controls.okHeld;
+    input.reel = controls.anyHeld;
     if (controls.motion.takeFlick() != motion::Flick::None) {
         input.flick = controls.motion.flickStrength();
     }
@@ -364,7 +364,7 @@ void FishingGame::drawMessage(gfx::Canvas& canvas) const
             if (_rules.pulling()) {
                 drawPill(canvas, "Let go!", Y, White, Danger);
             } else {
-                drawPill(canvas, "Hold OK", Y, Theme.text, Theme.surface);
+                drawPill(canvas, "Hold", Y, Theme.text, Theme.surface);
             }
             break;
         case Phase::Lost: {

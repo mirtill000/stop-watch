@@ -100,7 +100,7 @@ const char* stopWithName(StopWith stopWith)
         case StopWith::Level:
             return "Keep it level";
         default:
-            return "OK";
+            return "A tap";
     }
 }
 

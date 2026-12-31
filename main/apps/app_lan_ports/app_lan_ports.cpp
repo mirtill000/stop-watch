@@ -402,7 +402,7 @@ void AppLanPorts::drawMessage() const
         canvas.setTextColor(Theme.secondary);
         canvas.drawString("Only on networks you own", 120, 156);
         canvas.drawString("or may explore", 120, 178);
-        canvas.drawString("OK to start", 120, 212);
+        canvas.drawString("Tap to start", 120, 212);
         return;
     }
     const State state  = _connection.state();
@@ -411,6 +411,6 @@ void AppLanPorts::drawMessage() const
     if (stopped) {
         canvas.setFont(&SmallFont);
         canvas.setTextColor(Theme.secondary);
-        canvas.drawString("OK to retry", 120, 138);
+        canvas.drawString("Tap to retry", 120, 138);
     }
 }

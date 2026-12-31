@@ -14,7 +14,7 @@ AppFinalApproach::AppFinalApproach()
           .name        = "Final Approach",
           .icon        = &image_app_final_approach,
           .recordKey   = "rec_approach",
-          .hint        = "Tilt to steer, OK for flaps",
+          .hint        = "Tilt to steer, tap for flaps",
           .theme       = final_approach::Theme,
           .pitchOption = true,
       })

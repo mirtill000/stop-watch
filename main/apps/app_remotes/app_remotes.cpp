@@ -638,7 +638,7 @@ void AppRemotes::startListening()
     if (_listening) {
         _status = {StatusContent::Kind::Listening, "Press " + _copy_name, "Point the remote here"};
     } else {
-        _status = {StatusContent::Kind::Failure, "Copy failed", "OK to try again"};
+        _status = {StatusContent::Kind::Failure, "Copy failed", "Tap to try again"};
     }
     if (_status_view != nullptr) {
         _status_view->setContent(_status);
@@ -670,7 +670,7 @@ void AppRemotes::updateCopy(std::uint32_t now, input::KeyEvent event)
             _listening = false;
             audio::play_ui_sfx(audio::UiSfx::Boundary);
             _status = {StatusContent::Kind::Failure,
-                       result == IrRawCaptureResult::Timeout ? "Nothing received" : "Copy failed", "OK to try again"};
+                       result == IrRawCaptureResult::Timeout ? "Nothing received" : "Copy failed", "Tap to try again"};
             _status_view->setContent(_status);
         }
     } else if (event == input::KeyEvent::OkPressed && _status.kind == StatusContent::Kind::Failure) {
@@ -703,7 +703,7 @@ void AppRemotes::storeCopiedSignal(IrRawSignal signal)
                 _copy_closes = GetHAL().millis() + CopiedShownMs;
             } else {
                 audio::play_ui_sfx(audio::UiSfx::Boundary);
-                _status = {StatusContent::Kind::Failure, "Not saved", "OK to try again"};
+                _status = {StatusContent::Kind::Failure, "Not saved", "Tap to try again"};
             }
             _status_view->setContent(_status);
         });
@@ -821,7 +821,7 @@ void AppRemotes::drawFiles() const
     const State state  = _connection.state();
     const bool stopped = state == State::Failed || state == State::NotSetUp;
     if (_site_address.empty()) {
-        ::view::drawQrPage(TypingTheme, {}, _connection.message(), stopped ? "OK to retry" : "");
+        ::view::drawQrPage(TypingTheme, {}, _connection.message(), stopped ? "Tap to retry" : "");
     } else {
         ::view::drawQrPage(TypingTheme, _site_address, _site_news.empty() ? "Scan to open" : _site_news,
                            "Same Wi-Fi as this device");

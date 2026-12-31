@@ -14,7 +14,7 @@ AppMoonLander::AppMoonLander()
           .name            = "Moon Lander",
           .icon            = &image_app_moon_lander,
           .recordKey       = "rec_lander",
-          .hint            = "Tilt to turn, hold OK to fly",
+          .hint            = "Tilt, hold a button to fly",
           .theme           = moon_lander::Theme,
           .pauseWithArrows = true,
       })

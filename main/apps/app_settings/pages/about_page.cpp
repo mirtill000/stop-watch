@@ -542,7 +542,7 @@ void AboutPage::draw(float waterLevel, float waveEnergy, float surfaceTilt)
         // The label travels with the bottom of the water panel, hidden below
         // the screen until the user raises it all the way up.
         const int prompt_y = 219 + static_cast<int>(std::lround(std::max(0.0F, waterLevel)));
-        canvas.drawString("Press OK to start", 120, prompt_y);
+        canvas.drawString("Tap to start", 120, prompt_y);
         return;
     }
 

@@ -35,6 +35,8 @@ struct Controls {
     bool okTapped = false;
     // OK is down now.
     bool okHeld = false;
+    // OK, PREV or NEXT is down now: for what goes on as long as it is held, with a real button under the finger.
+    bool anyHeld = false;
     // The player wants the nose down when the near side goes down.
     bool invertedPitch = false;
 

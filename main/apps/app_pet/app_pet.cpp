@@ -363,7 +363,7 @@ void AppPet::draw(std::uint32_t now)
         canvas.drawString("A little egg", CenterX, 32);
         canvas.setFont(&TextFont);
         canvas.setTextColor(Theme.secondary);
-        canvas.drawString("Rock it or press OK", CenterX, 208);
+        canvas.drawString("Rock it or tap", CenterX, 208);
         return;
     }
 
