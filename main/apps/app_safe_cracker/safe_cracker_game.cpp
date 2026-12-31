@@ -6,6 +6,7 @@
 #include "safe_cracker_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
@@ -72,13 +73,13 @@ Point around(float degrees, float radius)
     return motion_game::around(degrees, radius, Middle, Middle);
 }
 
-void drawChevron(lgfx::LGFX_Sprite& canvas, int x, int y, int direction, std::uint32_t color)
+void drawChevron(gfx::Canvas& canvas, int x, int y, int direction, std::uint32_t color)
 {
     canvas.drawWideLine(x - direction * 3, y - 7, x + direction * 3, y, 1.8F, color);
     canvas.drawWideLine(x + direction * 3, y, x - direction * 3, y + 7, 1.8F, color);
 }
 
-void drawMark(lgfx::LGFX_Sprite& canvas, float degrees, float outer, float inner, float half, int x, int y,
+void drawMark(gfx::Canvas& canvas, float degrees, float outer, float inner, float half, int x, int y,
               std::uint32_t color)
 {
     const Point left  = motion_game::around(degrees - half, outer, x, y);
@@ -195,7 +196,7 @@ std::string SafeCrackerGame::summary() const
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void SafeCrackerGame::drawDoor(lgfx::LGFX_Sprite& canvas, int safe)
+void SafeCrackerGame::drawDoor(gfx::Canvas& canvas, int safe)
 {
     const auto& colors = doorColors(safe);
     canvas.fillScreen(Theme.background);
@@ -226,7 +227,7 @@ void SafeCrackerGame::drawDoor(lgfx::LGFX_Sprite& canvas, int safe)
 }
 
 // All that keeps its place in the room while the device turns.
-void SafeCrackerGame::drawRim(lgfx::LGFX_Sprite& canvas) const
+void SafeCrackerGame::drawRim(gfx::Canvas& canvas) const
 {
     // Angles of fillArc start from the right side.
     const float bottom = 90.0F - _angle;
@@ -251,7 +252,7 @@ void SafeCrackerGame::drawRim(lgfx::LGFX_Sprite& canvas) const
     drawMark(canvas, -_angle, 162.0F, 131.0F, 6.0F, Middle, Middle, Theme.text);
 }
 
-void SafeCrackerGame::drawCenter(lgfx::LGFX_Sprite& canvas)
+void SafeCrackerGame::drawCenter(gfx::Canvas& canvas)
 {
     const auto phase          = _rules.phase();
     std::uint32_t background  = doorColors(_rules.safe()).door;
@@ -297,7 +298,7 @@ void SafeCrackerGame::drawCenter(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void SafeCrackerGame::draw(lgfx::LGFX_Sprite& canvas)
+void SafeCrackerGame::draw(gfx::Canvas& canvas)
 {
     if (_door != nullptr && _door_safe != _rules.safe()) {
         _door_safe = _rules.safe();
@@ -325,7 +326,7 @@ void SafeCrackerGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void SafeCrackerGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void SafeCrackerGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     // The device turns, the mark stays.
     const float angle = std::sin(seconds * 1.7F) * 50.0F;

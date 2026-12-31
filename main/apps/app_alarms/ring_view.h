@@ -17,11 +17,9 @@
 #include <string>
 #include <vector>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace alarms {
 
@@ -86,8 +84,8 @@ private:
     bool _playing             = false;
     input::KeyManager _key_manager;
     // The picture of the app, and this one: the canvas keeps its fonts and colors.
-    std::unique_ptr<lgfx::LGFX_Sprite> _behind;
-    std::unique_ptr<lgfx::LGFX_Sprite> _canvas;
+    std::unique_ptr<gfx::Canvas> _behind;
+    std::unique_ptr<gfx::Canvas> _canvas;
     std::uint32_t _started_at = 0;
     std::uint32_t _drawn_at   = 0;
     std::uint32_t _buzzed_at  = 0;

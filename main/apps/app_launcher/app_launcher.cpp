@@ -9,11 +9,13 @@
 #include "next_app.h"
 
 #ifdef ESP_PLATFORM
+#include <apps/common/gfx/canvas.h>
 #include <cmath>
 #include <apps/common/splash/splash.h>
 #endif
 #include <apps/app_alarms/alarm_service.h>
 #include <apps/common/audio/audio.h>
+#include <apps/common/look/look.h>
 #include <apps/common/night/night.h>
 #include <apps/common/power_save/power_save.h>
 #include <apps/common/screen_off/screen_off.h>
@@ -47,6 +49,9 @@ bool AppLauncher::openApp(int app)
     if (!AppLauncherBase::openApp(app)) {
         return false;
     }
+    // The app may choose otherwise when it opens.
+    look::useSharpCanvas(!launcher::isGame(app));
+    look::useAppColors(!launcher::isGame(app));
     GetHAL().noteOpenApp(mooncake::GetMooncake().getAppInfo(app).name);
     return true;
 }
@@ -65,6 +70,8 @@ void AppLauncher::onLauncherOpen()
     GetHAL().noteOpenApp("the menu");
     const bool in_the_dark = std::exchange(_left_in_the_dark, false);
     GetHAL().setDisplayRenderer(DisplayRenderer::Gfx);
+    look::useSharpCanvas(true);
+    look::useAppColors(false);
     // An app that has just closed may ask for another one.
     if (const auto next = launcher::takeNextApp(); next && openApp(_find_app(*next))) {
         return;
@@ -233,7 +240,7 @@ std::uint32_t AppLauncher::_app_color(int appId)
 {
     for (const auto& app : getAppProps()) {
         if (app.appID == appId && app.info.userData != nullptr) {
-            return *static_cast<const std::uint32_t*>(app.info.userData);
+            return launcher::coverColor(appId, *static_cast<const std::uint32_t*>(app.info.userData));
         }
     }
     return menuColor();
@@ -382,13 +389,13 @@ void AppLauncher::_update_folder()
         if (!filled) {
             _folder.reset();
         }
-        _create_view(launcher::folderColor(folder));
+        _create_view(launcher::coverColor(-1, launcher::folderColor(folder)));
         if (!filled) {
             audio::play_ui_sfx(audio::UiSfx::Boundary);
             view::pop_a_toast(folder == launcher::Folder::Favorites ? "Hold OK on an app" : "No apps yet");
         }
     } else if (_folder_to_leave) {
-        const auto color = launcher::folderColor(*_folder);
+        const auto color = launcher::coverColor(-1, launcher::folderColor(*_folder));
         _index()         = _view->getSelectedOptionIndex();
         _folder          = launcher::parentOf(*_folder);
         _create_view(color);

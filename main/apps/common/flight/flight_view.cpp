@@ -7,6 +7,7 @@
 
 #include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -34,7 +35,7 @@ bool onScreen(const flight::ScreenPoint& point, float margin)
 
 namespace flight {
 
-void drawLandscape(lgfx::LGFX_Sprite& canvas, const Camera& camera, const Colors& colors)
+void drawLandscape(gfx::Canvas& canvas, const Camera& camera, const Colors& colors)
 {
     canvas.fillScreen(colors.sky);
     const auto fill = [&canvas, &camera](int offset, std::uint32_t color) {
@@ -51,8 +52,7 @@ void drawLandscape(lgfx::LGFX_Sprite& canvas, const Camera& camera, const Colors
     fill(0, colors.ground);
 }
 
-void drawShape(lgfx::LGFX_Sprite& canvas, const Camera& camera, const Point* corners, std::size_t count,
-               std::uint32_t color)
+void drawShape(gfx::Canvas& canvas, const Camera& camera, const Point* corners, std::size_t count, std::uint32_t color)
 {
     const Polygon polygon = camera.projectShape(corners, count);
     for (std::size_t index = 2; index < polygon.count; ++index) {
@@ -63,7 +63,7 @@ void drawShape(lgfx::LGFX_Sprite& canvas, const Camera& camera, const Point* cor
     }
 }
 
-void drawTree(lgfx::LGFX_Sprite& canvas, const Camera& camera, const Point& base, float height, std::uint32_t leaves,
+void drawTree(gfx::Canvas& canvas, const Camera& camera, const Point& base, float height, std::uint32_t leaves,
               std::uint32_t trunk)
 {
     const Projection low  = camera.project(base);
@@ -81,7 +81,7 @@ void drawTree(lgfx::LGFX_Sprite& canvas, const Camera& camera, const Point& base
     canvas.fillSmoothCircle(rounded(high.position.x), rounded(high.position.y), rounded(radius), leaves);
 }
 
-void drawCountry(lgfx::LGFX_Sprite& canvas, const Camera& camera, float x, float y, bool (*keepClear)(float x, float y))
+void drawCountry(gfx::Canvas& canvas, const Camera& camera, float x, float y, bool (*keepClear)(float x, float y))
 {
     // Far ones first.
     const int column = rounded(x / TreeSpacing);
@@ -115,7 +115,7 @@ void drawCountry(lgfx::LGFX_Sprite& canvas, const Camera& camera, float x, float
     }
 }
 
-void drawCloud(lgfx::LGFX_Sprite& canvas, const Camera& camera, const Point& center, float size, std::uint32_t color)
+void drawCloud(gfx::Canvas& canvas, const Camera& camera, const Point& center, float size, std::uint32_t color)
 {
     const Projection seen = camera.project(center);
     const float radius    = size * seen.scale;

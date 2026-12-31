@@ -6,6 +6,7 @@
 #include "app_ble_remote.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/audio/audio.h>
 #include <apps/common/ble/ble_text.h>
 #include <apps/common/power_save/power_save.h>

@@ -14,11 +14,9 @@
 #include <uitk/short_namespace.hpp>
 #include <vector>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace view {
 
@@ -79,7 +77,7 @@ public:
 private:
     void moveCamera();
     void draw(std::uint32_t now);
-    void drawRow(lgfx::LGFX_Sprite& canvas, const ListRow& row, int y) const;
+    void drawRow(gfx::Canvas& canvas, const ListRow& row, int y) const;
 
     ListTheme _theme;
     std::string _header;
@@ -95,10 +93,9 @@ private:
 // Text with the characters of the fonts only: accents are removed, other characters become '?'.
 std::string asciiText(std::string_view text);
 // ASCII text no wider than the given width.
-std::string fitText(lgfx::LGFX_Sprite& canvas, const void* font, std::string_view text, int width);
-void drawSignalBars(lgfx::LGFX_Sprite& canvas, int x, int bottom, int bars, std::uint32_t on, std::uint32_t off);
-void drawBusyDot(lgfx::LGFX_Sprite& canvas, int x, int y, std::uint32_t now, std::uint32_t color,
-                 std::uint32_t background);
+std::string fitText(gfx::Canvas& canvas, const void* font, std::string_view text, int width);
+void drawSignalBars(gfx::Canvas& canvas, int x, int bottom, int bars, std::uint32_t on, std::uint32_t off);
+void drawBusyDot(gfx::Canvas& canvas, int x, int y, std::uint32_t now, std::uint32_t color, std::uint32_t background);
 // Bars for a received power in dBm.
 int signalBars(int rssi);
 

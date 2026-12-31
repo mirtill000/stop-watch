@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/game/game.h>
 #include <array>
 #include <cstdint>
@@ -32,7 +33,7 @@ public:
         return false;
     }
     void step() override;
-    void draw(lgfx::LGFX_Sprite& canvas, float progress) override;
+    void draw(gfx::Canvas& canvas, float progress) override;
     bool over() const override
     {
         return _time_left <= 0;

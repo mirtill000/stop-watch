@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_tea_time_sharp;
+
 static const uint16_t image_app_tea_time_palette[] = {
     0x09cc, 0x0a82, 0x0d93, 0x0d9b, 0x10ac, 0x11e5, 0x12e5, 0x14c5, 0x15dd, 0x15ed, 0x17d6, 0x17de, 0x18f6, 0x1aef, 0x2a82, 0x2a8a,
     0x2ad4, 0x2b8a, 0x2bd4, 0x2d9b, 0x2e9b, 0x31ac, 0x31b4, 0x34c5, 0x35ed, 0x36dd, 0x37de, 0x3bff, 0x4b82, 0x4b8a, 0x4cd4, 0x4e9b,
@@ -121,4 +123,5 @@ const gfx_image_dsc_t image_app_tea_time = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_tea_time_palette,
+    .sharp = &image_app_tea_time_sharp,
 };

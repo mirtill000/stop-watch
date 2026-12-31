@@ -7,6 +7,7 @@
 
 #include "weather_data.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/list_view/list_view.h>
 #include <optional>
 #include <string>
@@ -34,6 +35,6 @@ struct Content {
 
 void draw(const Content& content);
 // A picture with this width around a point.
-void drawSky(lgfx::LGFX_Sprite& canvas, int x, int y, int size, std::uint32_t background, Sky sky, bool night);
+void drawSky(gfx::Canvas& canvas, int x, int y, int size, std::uint32_t background, Sky sky, bool night);
 
 }  // namespace weather

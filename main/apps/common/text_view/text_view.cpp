@@ -8,6 +8,7 @@
 #include "plain_text.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/toast/toast.h>
@@ -38,7 +39,7 @@ const lgfx::LVGLFont TextFont{&font_noto_sans_semibold_18};
 
 namespace view {
 
-std::vector<std::string> wrapText(lgfx::LGFX_Sprite& canvas, const void* font, const std::string& text, int width)
+std::vector<std::string> wrapText(gfx::Canvas& canvas, const void* font, const std::string& text, int width)
 {
     const auto* gfx_font = static_cast<const lgfx::LVGLFont*>(font);
     const auto fits      = [&canvas, gfx_font, width](const std::string& line) {
@@ -87,7 +88,7 @@ std::vector<std::string> wrapText(lgfx::LGFX_Sprite& canvas, const void* font, c
     return lines;
 }
 
-std::string fitPlainText(lgfx::LGFX_Sprite& canvas, const void* font, const std::string& text, int width)
+std::string fitPlainText(gfx::Canvas& canvas, const void* font, const std::string& text, int width)
 {
     const auto* gfx_font = static_cast<const lgfx::LVGLFont*>(font);
     std::string fitted   = text;

@@ -7,6 +7,7 @@
 
 #include "menu_item.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <cstdint>
 #include <functional>
@@ -46,7 +47,7 @@ struct MenuSection {
 
 class MenuView : public uitk::SmoothSelectorMenu {
 public:
-    using OverlayDrawCallback = std::function<void(lgfx::LGFX_Sprite& canvas)>;
+    using OverlayDrawCallback = std::function<void(gfx::Canvas& canvas)>;
 
     ~MenuView() override;
 
@@ -56,7 +57,7 @@ public:
     // Embedded menus leave drawing and presentation to their owning view.
     void setEmbedded(bool embedded);
     bool takeRenderRequest();
-    void draw(lgfx::LGFX_Sprite& canvas) const;
+    void draw(gfx::Canvas& canvas) const;
     void setTheme(const Theme& theme);
     void setUnderlayDrawCallback(OverlayDrawCallback callback);
     void setOverlayDrawCallback(OverlayDrawCallback callback);

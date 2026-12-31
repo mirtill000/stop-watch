@@ -1,5 +1,6 @@
 #include "cat_garden.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/gfx/glass.h>
 #include <algorithm>
 #include <cmath>
@@ -330,7 +331,7 @@ bool CatGarden::update(std::uint32_t now)
     return changed;
 }
 
-void CatGarden::draw(lgfx::LGFX_Sprite& canvas) const
+void CatGarden::draw(gfx::Canvas& canvas) const
 {
     // Merge neighboring equal pixels; most of the image is large flat areas.
     for (int y = 0; y < Cells; ++y) {
@@ -364,7 +365,7 @@ void CatGarden::draw(lgfx::LGFX_Sprite& canvas) const
     drawDust(canvas, false);
 }
 
-void CatGarden::drawDust(lgfx::LGFX_Sprite& canvas, bool foreground) const
+void CatGarden::drawDust(gfx::Canvas& canvas, bool foreground) const
 {
     // Small distant motes behind the cat, a few larger ones in front.
     for (std::size_t i = 0; i < _dust.size(); ++i) {

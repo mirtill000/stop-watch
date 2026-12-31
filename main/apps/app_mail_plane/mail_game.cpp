@@ -6,6 +6,7 @@
 #include "mail_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
@@ -60,7 +61,7 @@ mail_plane::Vector onScreen(const mail_plane::Vector& place)
 }
 
 // From above. Degrees clockwise, 0 goes up.
-void drawPlane(lgfx::LGFX_Sprite& canvas, float x, float y, float degrees, float bank, float size, float turn)
+void drawPlane(gfx::Canvas& canvas, float x, float y, float degrees, float bank, float size, float turn)
 {
     const float sine   = std::sin(degrees * Radians) * size;
     const float cosine = std::cos(degrees * Radians) * size;
@@ -82,7 +83,7 @@ void drawPlane(lgfx::LGFX_Sprite& canvas, float x, float y, float degrees, float
     line(-blade, -15.0F, blade, -15.0F, 1.0F, Dark);
 }
 
-void drawHouse(lgfx::LGFX_Sprite& canvas, int x, int y, std::uint32_t roof)
+void drawHouse(gfx::Canvas& canvas, int x, int y, std::uint32_t roof)
 {
     canvas.fillSmoothRoundRect(x - 17, y - 13, 34, 27, 6, Dark);
     canvas.fillSmoothRoundRect(x - 14, y - 10, 28, 21, 4, roof);
@@ -90,7 +91,7 @@ void drawHouse(lgfx::LGFX_Sprite& canvas, int x, int y, std::uint32_t roof)
     canvas.fillRect(x + 5, y - 7, 5, 5, Dark);
 }
 
-void drawParcel(lgfx::LGFX_Sprite& canvas, int x, int y, int half)
+void drawParcel(gfx::Canvas& canvas, int x, int y, int half)
 {
     canvas.fillSmoothRoundRect(x - half - 1, y - half - 1, half * 2 + 3, half * 2 + 3, 2, Dark);
     canvas.fillRect(x - half, y - half, half * 2 + 1, half * 2 + 1, Box);
@@ -172,7 +173,7 @@ void MailGame::showEvents(std::uint8_t events)
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void MailGame::drawIsland(lgfx::LGFX_Sprite& canvas) const
+void MailGame::drawIsland(gfx::Canvas& canvas) const
 {
     canvas.fillScreen(Sea);
     constexpr int X = Middle;
@@ -219,7 +220,7 @@ void MailGame::drawIsland(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void MailGame::drawOrders(lgfx::LGFX_Sprite& canvas) const
+void MailGame::drawOrders(gfx::Canvas& canvas) const
 {
     for (const auto& house : _rules.houses()) {
         if (house.waiting <= 0.0F) {
@@ -243,7 +244,7 @@ void MailGame::drawOrders(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void MailGame::drawParcels(lgfx::LGFX_Sprite& canvas) const
+void MailGame::drawParcels(gfx::Canvas& canvas) const
 {
     for (const auto& parcel : _rules.parcels()) {
         if (parcel.left <= 0.0F) {
@@ -262,7 +263,7 @@ void MailGame::drawParcels(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void MailGame::drawWind(lgfx::LGFX_Sprite& canvas) const
+void MailGame::drawWind(gfx::Canvas& canvas) const
 {
     // The sock on its pole, longer when the wind is stronger.
     constexpr int X      = 22;
@@ -288,7 +289,7 @@ void MailGame::drawWind(lgfx::LGFX_Sprite& canvas) const
     canvas.fillSmoothCircle(pole.x, pole.y, 4, Dark);
 }
 
-void MailGame::draw(lgfx::LGFX_Sprite& canvas)
+void MailGame::draw(gfx::Canvas& canvas)
 {
     if (_island != nullptr) {
         _island->pushSprite(&canvas, 0, 0);
@@ -336,7 +337,7 @@ void MailGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void MailGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void MailGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     canvas.fillSmoothRoundRect(24, 22, 192, 144, 26, Grass);
     constexpr int HouseX = 156;

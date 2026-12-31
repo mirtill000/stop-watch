@@ -6,6 +6,7 @@
 #include "meteor_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/fill_polygon.h>
@@ -70,7 +71,7 @@ gfx::Polygon rockShape(const meteor_field::Rock& rock, float x, float y, float r
     return shape;
 }
 
-void drawRock(lgfx::LGFX_Sprite& canvas, const meteor_field::Rock& rock, float x, float y)
+void drawRock(gfx::Canvas& canvas, const meteor_field::Rock& rock, float x, float y)
 {
     const float radius = meteor_field::rockRadius(rock.size);
     const auto color   = RockColors[rock.kind % RockColors.size()];
@@ -92,7 +93,7 @@ void drawRock(lgfx::LGFX_Sprite& canvas, const meteor_field::Rock& rock, float x
 }
 
 // Flame from 0 to 1.
-void drawShip(lgfx::LGFX_Sprite& canvas, float x, float y, float heading, float flame, float size)
+void drawShip(gfx::Canvas& canvas, float x, float y, float heading, float flame, float size)
 {
     const float sine   = std::sin(heading * Radians) * size;
     const float cosine = std::cos(heading * Radians) * size;
@@ -117,7 +118,7 @@ void drawShip(lgfx::LGFX_Sprite& canvas, float x, float y, float heading, float 
     canvas.fillSmoothCircle(rounded(window.x), rounded(window.y), std::max(1, rounded(2.0F * size)), Window);
 }
 
-void drawStar(lgfx::LGFX_Sprite& canvas, float x, float y, float radius, float angle)
+void drawStar(gfx::Canvas& canvas, float x, float y, float radius, float angle)
 {
     const auto star = [&](float size, std::uint32_t color) {
         gfx::Polygon shape;
@@ -215,7 +216,7 @@ void MeteorGame::step(const motion_game::Controls& controls)
     }
 }
 
-void MeteorGame::drawTop(lgfx::LGFX_Sprite& canvas) const
+void MeteorGame::drawTop(gfx::Canvas& canvas) const
 {
     write(canvas, std::to_string(_rules.score()).c_str(), 12, 17, SmallFont, White, Sky,
           lgfx::textdatum_t::middle_left);
@@ -230,7 +231,7 @@ void MeteorGame::drawTop(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void MeteorGame::draw(lgfx::LGFX_Sprite& canvas)
+void MeteorGame::draw(gfx::Canvas& canvas)
 {
     canvas.fillScreen(Sky);
     for (int star = 0; star < 48; ++star) {
@@ -291,7 +292,7 @@ void MeteorGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void MeteorGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void MeteorGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     const float side = std::sin(seconds * 1.8F);
     motion_game::drawDevice(canvas, Middle, 92, side * 16.0F, Theme.text, Theme.surface);

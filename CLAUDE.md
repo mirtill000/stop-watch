@@ -25,6 +25,7 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 | SW | Port to the StopWatch; the whole round glass (0.38.0) | first version started on the device (two photos of the user); 0.38.0 compiled and seen in the simulator | `docs/stopwatch.md`, `docs/ui/stopwatch/`; its tests are to do |
 | W2P | Games for two devices from the Captain (0.39.0): Duel, Sea Battle, Ring Pong, Safe Heist, Pet Visit, with ESP-NOW | compiled and seen in the simulator, also with a Captain; radio and motor never tried | `docs/two-player-games.md`, `docs/ui/two-players/` |
 | SP | Speed (0.40.0): only what changed goes to the panel, program in PSRAM, quicker buttons; on the device the games of 0.39.0 made 14-19 fps and the menu lagged | tried on the device: "it all works", Sky Glider and Safe Cracker 43 fps, Gyro Pong 37, Lighthouse 23; 0.40.1 with a faster Lighthouse compiled and seen in the simulator | `docs/speed.md` |
+| OL | OLED display (0.41.0): full sharpness, black theme, Watch, Always On, moving pixels, Edge Light (O1-O6 chosen by the user) | compiled and seen in the simulator; colors, smoothness and consumption never judged on the device | `docs/oled.md`, `docs/ui/oled/` |
 | 0 | Original simulator | seen in the simulator | 8 screens in `docs/ui/original/` |
 | 0 | Original firmware | compiled | 2476912 bytes, `dependencies.lock` unchanged |
 | 0 | 16 MB backup and `docs/restore.md` | tried on the device | `Backup OK` reported by the user; SHA-256 not given; restore not tried |
@@ -67,8 +68,17 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 
 Update this section before every interruption: what is halfway, what blocks, next step.
 
-- **StopWatch, next step:** 0.40.0 works on the device, 37-43 fps except Lighthouse. The display takes only 4-7 ms of a picture: what is
-  slow now is drawing. Ok to ask for the flash of 0.40.1, then the fps of Lighthouse and of the games not measured yet
+- **StopWatch, next step:** ok to ask for the flash of 0.41.0 (it includes 0.40.1), then the tests of `docs/oled.md`. The user was asked
+  nothing about O7 (neon games) and O8 (tear sync).
+- Everything draws on `gfx::Canvas` (`common/gfx/canvas.h`), never on `LGFX_Sprite`: with coordinates 0-239 it draws on 340x340 (games)
+  or 466x466 pixels (`look::useSharpCanvas()`, chosen by the launcher). Pixel by pixel: `pixelX()`, `scale()`, `gfx::CanvasPixels`. A drawing
+  method that is not shadowed there would ignore the density: add it.
+- Black theme: colors are changed by `gfx::Canvas` from the last `fillScreen()`. A picture with its own colors uses `gfx::TrueColors`, an app
+  already dark calls `look::useAppColors(false)` in `onOpen()`. Icons and fonts need `"sharp": true` in the manifest.
+- `edge_light::flash()` lights the ring; the ring is drawn by `round_screen::Renderer`. While `Hal::isAmbient()` the panel is on and
+  the program believes that it is off.
+- 0.40.0 works on the device, 37-43 fps except Lighthouse. The display takes only 4-7 ms of a picture: what is
+  slow now is drawing. To ask: the fps of Lighthouse and of the games not measured yet
   (`docs/speed.md`). Large slices with `gfx::Sector`, never `fillArc`. Then the tests of `docs/stopwatch.md`.
 - The Mac of the user: `pio` needs Python 3.10-3.14, and the upload needs the download mode (power button held until the green light blinks).
 - `round_screen::Shown` remembers what the panel shows: whoever turns the panel off or writes to it without `presentGfx()` must call
@@ -121,7 +131,7 @@ Update this section before every interruption: what is halfway, what blocks, nex
   `common/qr_view`, `common/web`, `common/ble`, `Hal::httpGet`/`httpPost`/`httpUpload`, `common/text_view` (long text, with
   accents), `common/text_file`, `Hal::startWebForm`/`startWebSite`, `Hal::loadAppText`/`saveAppText` (NVS).
 - Simulator: `CHAIN_CAPTAIN_SIMU_WIFI_SCAN`, `_BLE_SCAN`, `_HTTP`, `_POST`, `_POST_BODY`, `_FORM`, `_NO_WIFI`, `_WEATHER_CODE`,
-  `_NTP` (time of the network, seconds since 1970), `_CRASH`, `_GUARD`, `_BLE_REMOTE`, `_UPLOAD`, `_MEMO`, `_JOIN`, `_IRDB`, `_IR`, `_NOISE`, `_I2C`, `_LAN_NEW`, `_WAKE_LOG`, `_REST` (=1: on
+  `_NTP` (time of the network, seconds since 1970), `_CRASH`, `_APP` (opens an app by its name; alarms do not ring), `_GUARD`, `_BLE_REMOTE`, `_UPLOAD`, `_MEMO`, `_JOIN`, `_IRDB`, `_IR`, `_NOISE`, `_I2C`, `_LAN_NEW`, `_WAKE_LOG`, `_REST` (=1: on
   battery, the log tells when it rests), `_SCREEN_OFF` and `_SPLASH` (seconds), `_SPEED` (how much faster time goes with the display off), `_CLOCK` (startup time, seconds since 1970); the
   step `wifi:high` of `tools/simu_shot.py`, after the app opens, simulates the connection. `SIMU_SHOT_STORAGE` gives a starting
   memory. It starts on the dashboard: `ok` opens the menu, where `prev` goes to Settings, Games, Tools, Lab, Control, Daily, Favorites.

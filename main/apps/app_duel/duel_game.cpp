@@ -6,6 +6,7 @@
 #include "duel_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/duo_game/feel.h>
@@ -41,7 +42,7 @@ const lgfx::LVGLFont HeaderFont{&font_noto_sans_semibold_20};
 const lgfx::LVGLFont TitleFont{&font_noto_sans_semibold_24};
 const lgfx::LVGLFont ScoreFont{&font_noto_sans_semibold_32};
 
-void drawStar(lgfx::LGFX_Sprite& canvas, float x, float y, float radius, float angle, std::uint32_t color)
+void drawStar(gfx::Canvas& canvas, float x, float y, float radius, float angle, std::uint32_t color)
 {
     gfx::Polygon shape;
     for (int point = 0; point < 10; ++point) {
@@ -52,7 +53,7 @@ void drawStar(lgfx::LGFX_Sprite& canvas, float x, float y, float radius, float a
     gfx::fillPolygon(canvas, shape, color);
 }
 
-void drawCactus(lgfx::LGFX_Sprite& canvas, int x, int y, float size)
+void drawCactus(gfx::Canvas& canvas, int x, int y, float size)
 {
     const auto part = [size](float value) { return static_cast<int>(std::lround(value * size)); };
     const auto arm  = [&](int side) {
@@ -65,7 +66,7 @@ void drawCactus(lgfx::LGFX_Sprite& canvas, int x, int y, float size)
 }
 
 // Not the signal: a duck that goes by.
-void drawDuck(lgfx::LGFX_Sprite& canvas, int x, int y)
+void drawDuck(gfx::Canvas& canvas, int x, int y)
 {
     canvas.fillEllipse(x, y + 12, 38, 24, Dark);
     canvas.fillSmoothCircle(x + 24, y - 16, 21, Dark);
@@ -147,7 +148,7 @@ void DuelGame::shown(std::uint32_t now)
     }
 }
 
-void DuelGame::drawLand(lgfx::LGFX_Sprite& canvas) const
+void DuelGame::drawLand(gfx::Canvas& canvas) const
 {
     canvas.fillScreen(Theme.background);
     canvas.fillSmoothCircle(Middle, GroundY - 6, 62, Sun);
@@ -156,7 +157,7 @@ void DuelGame::drawLand(lgfx::LGFX_Sprite& canvas) const
     drawCactus(canvas, 236, GroundY + 3, 0.9F);
 }
 
-void DuelGame::drawResult(lgfx::LGFX_Sprite& canvas) const
+void DuelGame::drawResult(gfx::Canvas& canvas) const
 {
     const int winner = _rules.winner();
     const char* text = winner > 0 ? "Yours!" : (winner < 0 ? "Too slow" : "Nobody");
@@ -178,7 +179,7 @@ void DuelGame::drawResult(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void DuelGame::draw(lgfx::LGFX_Sprite& canvas)
+void DuelGame::draw(gfx::Canvas& canvas)
 {
     const auto phase  = _rules.phase();
     _signal_on_canvas = phase == Phase::Signal;
@@ -217,7 +218,7 @@ void DuelGame::draw(lgfx::LGFX_Sprite& canvas)
     write(canvas, ":", Middle, 204, TitleFont, Theme.text, Sand);
 }
 
-void DuelGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void DuelGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     const float turn = std::fmod(seconds, 3.2F);
     write(canvas, "Press at the star", Middle, 162, SmallFont, Theme.secondary, Theme.background);

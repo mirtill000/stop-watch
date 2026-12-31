@@ -6,6 +6,7 @@
 #pragma once
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <cstdint>
 #include <hal/hal.h>
 
@@ -29,8 +30,7 @@ struct LevelSurfaceTransition {
 };
 
 LevelTransitionOffset levelTransitionOffset(float distance, float lockedOrientation);
-void drawLevelSurface(lgfx::LGFX_Sprite& canvas, float orientation, const LevelTransitionOffset& offset,
-                      std::uint32_t color);
+void drawLevelSurface(gfx::Canvas& canvas, float orientation, const LevelTransitionOffset& offset, std::uint32_t color);
 
 class LevelModeView {
 public:
@@ -38,7 +38,7 @@ public:
 
     virtual void init()                             = 0;
     virtual void update(std::uint32_t currentTime)  = 0;
-    virtual void draw(lgfx::LGFX_Sprite& canvas)    = 0;
+    virtual void draw(gfx::Canvas& canvas)          = 0;
     virtual void setImuData(const ImuData& data)    = 0;
     virtual void setDataLabelsVisible(bool visible) = 0;
     virtual bool renderRequested() const            = 0;

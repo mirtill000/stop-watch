@@ -6,6 +6,7 @@
 #include "app_voice_memos.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/app_alarms/alarm_service.h>
 #include <apps/app_launcher/next_app.h>

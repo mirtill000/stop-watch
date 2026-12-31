@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_remotes_sharp;
+
 static const uint16_t image_app_remotes_palette[] = {
     0x09bc, 0x0abc, 0x0bed, 0x0ced, 0x0dd5, 0x10f5, 0x11f6, 0x12ee, 0x12f6, 0x14e6, 0x17ff, 0x18f7, 0x19f7, 0x2abc, 0x2ac4, 0x2ced,
     0x2ded, 0x2edd, 0x2fd5, 0x33f6, 0x38ff, 0x39f7, 0x45b3, 0x46b3, 0x4ac4, 0x4acc, 0x4bc4, 0x4be3, 0x4ded, 0x4fdd, 0x50d5, 0x53f6,
@@ -160,4 +162,5 @@ const gfx_image_dsc_t image_app_remotes = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_remotes_palette,
+    .sharp = &image_app_remotes_sharp,
 };

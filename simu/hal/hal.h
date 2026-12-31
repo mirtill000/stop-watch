@@ -31,11 +31,9 @@ namespace debugger {
 class DebuggerReceiver;
 }
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 class Button {
 public:
@@ -462,7 +460,11 @@ public:
         return _display_renderer;
     }
     // 240x240, and round_screen::CanvasMargin more pixels on each side, that are seen as far as the glass is round.
-    lgfx::LGFX_Sprite& gfxCanvas();
+    gfx::Canvas& gfxCanvas();
+    // Dense: with the pixels of the panel, sharp and slower. A change leaves it black: draw all of it again.
+    void setCanvasDense(bool dense);
+    // A ring over all that is drawn, on the display at once.
+    void setEdgeLight(const round_screen::EdgeLight& edge);
     void presentGfx();
     const SendingCost& sendingCost() const
     {
@@ -673,6 +675,13 @@ public:
     bool powerOff();
     // Turns off the panel, the touch screen and the LED, and stops sending pictures.
     void setDisplayAsleep(bool asleep);
+    // Asleep, the panel may stay on for something else than what the app draws, at the lowest light: the time.
+    void setAmbient(bool wanted);
+    bool isAmbient() const
+    {
+        return _ambient;
+    }
+    void presentAmbient(gfx::Canvas& canvas);
     bool setPowerButtonDoubleClickEnabled(bool enabled);
     bool isPowerButtonDoubleClickEnabled() const
     {
@@ -815,6 +824,11 @@ private:
     std::uint32_t _busy_at                     = 0;
     bool _display_asleep                       = false;
     bool _picture_waiting                      = false;
+    // Something of this canvas was seen since it was made.
+    bool _picture_shown  = false;
+    bool _ambient_wanted = false;
+    bool _ambient        = false;
+    round_screen::EdgeLight _edge_light;
     SendingCost _sending_cost;
     DeviceSettings _device_settings;
     std::uint32_t _clock_changes = 0;

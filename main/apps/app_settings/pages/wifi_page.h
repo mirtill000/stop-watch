@@ -7,11 +7,9 @@
 
 #include "settings_page.h"
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace settings {
 
@@ -21,7 +19,7 @@ public:
     {
     }
     ~WifiPage() override;
-    void draw(lgfx::LGFX_Sprite& canvas) const;
+    void draw(gfx::Canvas& canvas) const;
     bool configurationComplete() const
     {
         return _configuration_complete;
@@ -34,9 +32,9 @@ public:
     std::uint32_t transitionBackgroundColor() const override;
 
 private:
-    void drawSetupMessage(lgfx::LGFX_Sprite& canvas) const;
-    void drawSuccessMessage(lgfx::LGFX_Sprite& canvas) const;
-    void drawStartError(lgfx::LGFX_Sprite& canvas) const;
+    void drawSetupMessage(gfx::Canvas& canvas) const;
+    void drawSuccessMessage(gfx::Canvas& canvas) const;
+    void drawStartError(gfx::Canvas& canvas) const;
 
     SettingsPageResult _result   = SettingsPageResult::Active;
     bool _embedded               = false;

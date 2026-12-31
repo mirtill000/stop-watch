@@ -206,7 +206,7 @@ void Hal::rest(bool allowed)
         leave();
         return;
     }
-    if (!deep && !deep_refused && !moving && before - started_at >= DeepAfterUs) {
+    if (!deep && !deep_refused && !_ambient && !moving && before - started_at >= DeepAfterUs) {
         enterDeep();
     }
     hal::internal::buttonsEnableWake();

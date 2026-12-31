@@ -3,6 +3,8 @@
  *
  * SPDX-License-Identifier: MIT
  */
+#include <cstdlib>
+#include <apps/app_launcher/next_app.h>
 #include <apps/apps.h>
 #include <apps/common/main_loop/main_loop.h>
 #include <apps/common/touch_guide/touch_guide.h>
@@ -34,6 +36,7 @@ void setup()
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppAssistant>());
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppLists>());
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppPomodoroTimer>());
+    launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppWatch>());
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppNightClock>());
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppVoiceMemos>());
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppQr>());
@@ -106,6 +109,10 @@ void setup()
     launcher::installInFolder(launcher::Folder::Settings, std::make_unique<AppI2cScan>());
 
     touch_guide::showOnce();
+    // The name of an app to open at once, for the screenshots.
+    if (const char* app = std::getenv("CHAIN_CAPTAIN_SIMU_APP"); app != nullptr) {
+        launcher::openNext(app, {});
+    }
 }
 
 void loop()

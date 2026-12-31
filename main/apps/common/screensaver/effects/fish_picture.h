@@ -7,11 +7,9 @@
 
 #include <apps/common/gfx/polygon.h>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace aquarium {
 
@@ -33,6 +31,6 @@ struct FishPose {
 };
 
 // The kinds are the fish that are always there, then those of Gone Fishing in their order.
-void drawFish(lgfx::LGFX_Sprite& canvas, int kind, const FishPose& pose);
+void drawFish(gfx::Canvas& canvas, int kind, const FishPose& pose);
 
 }  // namespace aquarium

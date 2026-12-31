@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_sea_battle_sharp;
+
 static const uint16_t image_app_sea_battle_palette[] = {
     0x0f2b, 0x125c, 0x134c, 0x1585, 0x158d, 0x17ae, 0x17b6, 0x1a8e, 0x1adf, 0x1ae7, 0x1ebf, 0x1ec7, 0x2f2b, 0x2f33, 0x3033, 0x3264,
     0x334c, 0x3354, 0x3454, 0x358d, 0x3595, 0x376d, 0x3775, 0x38b6, 0x3aef, 0x3b8e, 0x3b96, 0x3bdf, 0x3be7, 0x4f3b, 0x5033, 0x503b,
@@ -160,4 +162,5 @@ const gfx_image_dsc_t image_app_sea_battle = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_sea_battle_palette,
+    .sharp = &image_app_sea_battle_sharp,
 };

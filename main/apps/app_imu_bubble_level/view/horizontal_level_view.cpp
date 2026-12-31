@@ -5,6 +5,7 @@
  */
 #include "horizontal_level_view.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/gfx/glass.h>
 #include <algorithm>
 #include <assets/assets.h>
@@ -255,7 +256,7 @@ void HorizontalLevelView::destroy()
     _entry_mask_opacity.pause();
 }
 
-void HorizontalLevelView::draw(lgfx::LGFX_Sprite& canvas)
+void HorizontalLevelView::draw(gfx::Canvas& canvas)
 {
     canvas.fillScreen(_background_color.toHex());
 

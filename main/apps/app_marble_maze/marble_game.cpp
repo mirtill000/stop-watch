@@ -6,6 +6,7 @@
 #include "marble_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/motion/motion_input.h>
@@ -201,7 +202,7 @@ void MarbleGame::collide(const Wall& wall)
     }
 }
 
-void MarbleGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
+void MarbleGame::draw(gfx::Canvas& canvas, float progress)
 {
     canvas.fillSmoothRoundRect(FieldX - 3, FieldY - 3, FieldSize + 6, FieldSize + 6, 6, Theme.surface);
 

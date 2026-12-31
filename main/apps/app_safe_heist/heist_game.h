@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/app_safe_cracker/safe_cracker_game.h>
 #include <apps/common/duo_game/duo_game.h>
 #include <memory>
@@ -31,8 +32,8 @@ public:
     void step(const duo::Controls& controls, duo::Line& line) override;
     void receive(const duo::Message& message, duo::Line& line) override;
     void receiveState(const duo::Message& message) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     std::string hint() const override;
     bool over() const override
     {
@@ -56,7 +57,7 @@ private:
     bool numb() const;
     void click(float closeness, bool on_number);
     void tell(std::uint8_t events, duo::Line& line);
-    void drawListener(lgfx::LGFX_Sprite& canvas) const;
+    void drawListener(gfx::Canvas& canvas) const;
 
     std::unique_ptr<safe_cracker::SafeCrackerGame> _safe;
     // This player has the dial.

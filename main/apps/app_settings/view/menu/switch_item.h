@@ -7,6 +7,7 @@
 
 #include "menu_item.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -25,7 +26,7 @@ public:
     ItemActivation activate() override;
     int preferredHeight() const override;
     bool update(std::uint32_t currentTime) override;
-    void draw(lgfx::LGFX_Sprite& canvas, const ItemVisualState& state) const override;
+    void draw(gfx::Canvas& canvas, const ItemVisualState& state) const override;
 
     bool value() const
     {

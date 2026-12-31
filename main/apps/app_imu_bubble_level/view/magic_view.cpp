@@ -5,6 +5,7 @@
  */
 #include "magic_view.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/glass.h>
 #include <assets/assets.h>
@@ -165,7 +166,7 @@ void MagicView::update(std::uint32_t currentTime, const ImuData& data)
     }
 }
 
-void MagicView::draw(lgfx::LGFX_Sprite& canvas)
+void MagicView::draw(gfx::Canvas& canvas)
 {
     canvas.fillScreen(Paper);
 

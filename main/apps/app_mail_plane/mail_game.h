@@ -7,6 +7,7 @@
 
 #include "mail_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <cstdint>
@@ -31,8 +32,8 @@ public:
 
     void start() override;
     void step(const motion_game::Controls& controls) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     bool over() const override
     {
         return _rules.over();
@@ -48,14 +49,14 @@ public:
 
 private:
     void showEvents(std::uint8_t events);
-    void drawIsland(lgfx::LGFX_Sprite& canvas) const;
-    void drawOrders(lgfx::LGFX_Sprite& canvas) const;
-    void drawParcels(lgfx::LGFX_Sprite& canvas) const;
-    void drawWind(lgfx::LGFX_Sprite& canvas) const;
+    void drawIsland(gfx::Canvas& canvas) const;
+    void drawOrders(gfx::Canvas& canvas) const;
+    void drawParcels(gfx::Canvas& canvas) const;
+    void drawWind(gfx::Canvas& canvas) const;
 
     Rules _rules;
     // The island, that does not change during a game. Empty without memory: then it is drawn each time.
-    std::unique_ptr<lgfx::LGFX_Sprite> _island;
+    std::unique_ptr<gfx::Canvas> _island;
     float _time         = 0.0F;
     float _engine_pause = 0.0F;
     float _show_points  = 0.0F;

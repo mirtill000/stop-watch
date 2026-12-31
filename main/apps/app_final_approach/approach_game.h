@@ -7,6 +7,7 @@
 
 #include "approach_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/flight/camera.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <cstdint>
@@ -27,8 +28,8 @@ class ApproachGame : public motion_game::MotionGame {
 public:
     void start() override;
     void step(const motion_game::Controls& controls) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     bool over() const override
     {
         return _rules.phase() == Phase::Over;
@@ -42,12 +43,12 @@ public:
     std::string summary() const override;
 
 private:
-    void drawAirport(lgfx::LGFX_Sprite& canvas) const;
-    void drawAim(lgfx::LGFX_Sprite& canvas) const;
-    void drawBeacon(lgfx::LGFX_Sprite& canvas) const;
-    void drawGlide(lgfx::LGFX_Sprite& canvas) const;
-    void drawWind(lgfx::LGFX_Sprite& canvas) const;
-    void drawInstruments(lgfx::LGFX_Sprite& canvas) const;
+    void drawAirport(gfx::Canvas& canvas) const;
+    void drawAim(gfx::Canvas& canvas) const;
+    void drawBeacon(gfx::Canvas& canvas) const;
+    void drawGlide(gfx::Canvas& canvas) const;
+    void drawWind(gfx::Canvas& canvas) const;
+    void drawInstruments(gfx::Canvas& canvas) const;
 
     Rules _rules;
     flight::Camera _camera;

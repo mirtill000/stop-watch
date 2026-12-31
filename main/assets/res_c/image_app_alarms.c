@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_alarms_sharp;
+
 static const uint16_t image_app_alarms_palette[] = {
     0x098a, 0x0a8a, 0x0aa3, 0x0b92, 0x0bc4, 0x0cdd, 0x0d9b, 0x0df6, 0x0e9b, 0x0eb3, 0x0ebb, 0x10b4, 0x11b4, 0x12dc, 0x12e4, 0x13c5,
     0x13e4, 0x14c5, 0x17de, 0x19de, 0x19f6, 0x1aef, 0x298a, 0x2a8a, 0x2b8a, 0x2b92, 0x2bc4, 0x2dfe, 0x2ea3, 0x2fbb, 0x2fc3, 0x31b4,
@@ -209,4 +211,5 @@ const gfx_image_dsc_t image_app_alarms = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_alarms_palette,
+    .sharp = &image_app_alarms_sharp,
 };

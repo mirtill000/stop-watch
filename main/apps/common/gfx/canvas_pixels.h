@@ -6,20 +6,21 @@
 #pragma once
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <cstddef>
 
 namespace gfx {
 
 // The memory of a sprite of 16 bits per pixel, with the same coordinates of its functions: below zero too, in its
-// margin.
+// margin. On a dense canvas they are the pixels of the panel: see Canvas::pixelX().
 template <typename Pixel>
 class CanvasPixels {
 public:
-    explicit CanvasPixels(lgfx::LGFX_Sprite& canvas)
-        : first(-static_cast<int>(canvas.margin())),
-          last_x(canvas.width() - first - 1),
-          last_y(canvas.height() - first - 1),
-          _stride(canvas.width() - 2 * first),
+    explicit CanvasPixels(gfx::Canvas& canvas)
+        : first(-static_cast<int>(canvas.pixelMargin())),
+          last_x(canvas.pixelWidth() - first - 1),
+          last_y(canvas.pixelHeight() - first - 1),
+          _stride(canvas.pixelWidth() - 2 * first),
           _origin(static_cast<Pixel*>(canvas.getBuffer()) - static_cast<std::ptrdiff_t>(first) * (_stride + 1))
     {
     }

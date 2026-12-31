@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_night_clock_sharp;
+
 static const uint16_t image_app_night_clock_palette[] = {
     0x0c42, 0x0c4a, 0x0d42, 0x0e42, 0x0e4a, 0x116b, 0x1194, 0x11bd, 0x11e6, 0x14a5, 0x15a5, 0x19ef, 0x2c4a, 0x2d4a, 0x2e4a, 0x316b,
     0x3173, 0x3194, 0x319c, 0x31bd, 0x31c5, 0x31e6, 0x31ee, 0x35ad, 0x38ce, 0x39ef, 0x39f7, 0x3be7, 0x3bef, 0x4f4a, 0x4f52, 0x506b,
@@ -173,4 +175,5 @@ const gfx_image_dsc_t image_app_night_clock = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_night_clock_palette,
+    .sharp = &image_app_night_clock_sharp,
 };

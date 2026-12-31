@@ -7,6 +7,7 @@
 
 #include "safe_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <cstdint>
@@ -32,8 +33,8 @@ public:
 
     void start() override;
     void step(const motion_game::Controls& controls) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     bool over() const override
     {
         return _rules.phase() == Phase::Over;
@@ -56,14 +57,14 @@ public:
 private:
     void playSounds(std::uint8_t events);
     // The parts that do not move, for one safe.
-    void drawDoor(lgfx::LGFX_Sprite& canvas, int safe);
-    void drawRim(lgfx::LGFX_Sprite& canvas) const;
-    void drawCenter(lgfx::LGFX_Sprite& canvas);
+    void drawDoor(gfx::Canvas& canvas, int safe);
+    void drawRim(gfx::Canvas& canvas) const;
+    void drawCenter(gfx::Canvas& canvas);
 
     Rules _rules;
-    std::unique_ptr<lgfx::LGFX_Sprite> _door;
-    std::unique_ptr<lgfx::LGFX_Sprite> _center;
-    std::unique_ptr<lgfx::LGFX_Sprite> _label;
+    std::unique_ptr<gfx::Canvas> _door;
+    std::unique_ptr<gfx::Canvas> _center;
+    std::unique_ptr<gfx::Canvas> _label;
     const bool _hints;
     std::uint8_t _events = 0;
     int _door_safe       = 0;

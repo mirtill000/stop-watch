@@ -6,6 +6,7 @@
 #include "reflex_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <assets/assets.h>
@@ -102,7 +103,7 @@ int ReflexGame::score() const
     return (std::accumulate(_times.begin(), _times.end(), 0) + Rounds / 2) / Rounds;
 }
 
-void ReflexGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
+void ReflexGame::draw(gfx::Canvas& canvas, float progress)
 {
     (void)progress;
     const bool go             = _phase == Phase::Go;

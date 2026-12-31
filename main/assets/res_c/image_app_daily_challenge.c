@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_daily_challenge_sharp;
+
 static const uint16_t image_app_daily_challenge_palette[] = {
     0x058a, 0x06a3, 0x07bc, 0x099b, 0x0bdc, 0x0ce4, 0x0db4, 0x0eb4, 0x11c5, 0x12cd, 0x15de, 0x19ef, 0x1bf7, 0x258a, 0x26a3, 0x27c4,
     0x28b3, 0x28bb, 0x28dd, 0x29a3, 0x29bb, 0x29f6, 0x2ce4, 0x2db4, 0x2eb4, 0x31c5, 0x32cd, 0x37de, 0x3bf7, 0x3cf7, 0x458a, 0x4592,
@@ -172,4 +174,5 @@ const gfx_image_dsc_t image_app_daily_challenge = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_daily_challenge_palette,
+    .sharp = &image_app_daily_challenge_sharp,
 };

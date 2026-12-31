@@ -7,6 +7,7 @@
 
 #include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <assets/assets.h>
 #include <cmath>
@@ -46,68 +47,19 @@ constexpr float AnimationEpsilon       = 0.0005F;
 
 const lgfx::LVGLFont StatusFont{&font_noto_sans_semibold_14};
 
-void drawImage(lgfx::LGFX_Sprite& canvas, int x, int y, const lv_image_dsc_t* image, std::uint32_t color,
+void drawImage(gfx::Canvas& canvas, int x, int y, const lv_image_dsc_t* image, std::uint32_t color,
                std::uint32_t background)
 {
     if (image == nullptr || image->header.cf != LV_COLOR_FORMAT_A8) {
         return;
     }
 
+    if (canvas.isDense()) {
+        canvas.drawMask(image, x, y, color);
+        return;
+    }
     canvas.pushGrayscaleImage(x, y, image->header.w, image->header.h, image->data, lgfx::color_depth_t::grayscale_8bit,
                               color, background);
-}
-
-void drawA8Mask(lgfx::LGFX_Sprite& canvas, int x, int y, const lv_image_dsc_t* image, std::uint32_t color,
-                std::uint8_t opacity = 255)
-{
-    if (image == nullptr || image->header.cf != LV_COLOR_FORMAT_A8 || image->data == nullptr || opacity == 0U) {
-        return;
-    }
-
-    const int width  = static_cast<int>(image->header.w);
-    const int height = static_cast<int>(image->header.h);
-    const int stride = static_cast<int>(image->header.stride);
-    if (width <= 0 || height <= 0 || stride < width) {
-        return;
-    }
-
-    const auto* pixels = static_cast<const std::uint8_t*>(image->data);
-    for (int row = 0; row < height; ++row) {
-        int run_start          = -1;
-        std::uint8_t run_alpha = 0;
-
-        const auto flush_run = [&](int run_end) {
-            if (run_start < 0 || run_end <= run_start || run_alpha == 0U) {
-                return;
-            }
-
-            const int run_width = run_end - run_start;
-            if (run_alpha == 255U) {
-                canvas.fillRect(x + run_start, y + row, run_width, 1, color);
-            } else {
-                canvas.fillRectAlpha(x + run_start, y + row, run_width, 1, run_alpha, color);
-            }
-        };
-
-        for (int column = 0; column < width; ++column) {
-            const std::uint8_t source_alpha = pixels[row * stride + column];
-            const std::uint8_t alpha =
-                opacity == 255U ? source_alpha : static_cast<std::uint8_t>((source_alpha * opacity + 127U) / 255U);
-            if (alpha == 0U) {
-                flush_run(column);
-                run_start = -1;
-                continue;
-            }
-            if (run_start >= 0 && alpha == run_alpha) {
-                continue;
-            }
-
-            flush_run(column);
-            run_start = column;
-            run_alpha = alpha;
-        }
-        flush_run(width);
-    }
 }
 
 int batteryFillWidth(int level)
@@ -122,7 +74,7 @@ int batteryFillWidth(int level)
     return (BatteryFillMaxWidth * clamped_level + 99) / 100;
 }
 
-void drawBattery(lgfx::LGFX_Sprite& canvas, int level, float charging_transition, const view::StatusBarPalette& palette)
+void drawBattery(gfx::Canvas& canvas, int level, float charging_transition, const view::StatusBarPalette& palette)
 {
     const float transition      = std::clamp(charging_transition, 0.0F, 1.0F);
     const float body_transition = std::clamp(transition / ChargingBodyPhaseEnd, 0.0F, 1.0F);
@@ -138,13 +90,13 @@ void drawBattery(lgfx::LGFX_Sprite& canvas, int level, float charging_transition
                              BatteryFillRadius, fill_color);
     }
 
-    drawA8Mask(canvas, origin_x, StatusTop, &image_status_battery_outline, palette.foreground);
+    canvas.drawMask(&image_status_battery_outline, origin_x, StatusTop, palette.foreground);
 
     const float lightning_transition =
         std::clamp((transition - ChargingLightningStart) / (1.0F - ChargingLightningStart), 0.0F, 1.0F);
     const auto lightning_opacity = static_cast<std::uint8_t>(std::lround(lightning_transition * 255.0F));
-    drawA8Mask(canvas, BatteryLightningX, BatteryLightningOffsetY, &image_status_battery_lightning, palette.foreground,
-               lightning_opacity);
+    canvas.drawMask(&image_status_battery_lightning, BatteryLightningX, BatteryLightningOffsetY, palette.foreground,
+                    lightning_opacity);
 }
 
 }  // namespace
@@ -319,7 +271,7 @@ bool StatusBar::updateTime()
     return true;
 }
 
-void StatusBar::draw(lgfx::LGFX_Sprite& canvas, const StatusBarPalette& palette) const
+void StatusBar::draw(gfx::Canvas& canvas, const StatusBarPalette& palette) const
 {
     if (!_active) {
         return;

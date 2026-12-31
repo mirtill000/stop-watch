@@ -6,6 +6,7 @@
 #include "about_page.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
@@ -83,8 +84,8 @@ float waterLevelFor(int value)
     return static_cast<float>(glass::Last + 1) - static_cast<float>(glass::Size * value) / 100.0F;
 }
 
-void drawWave(lgfx::LGFX_Sprite& canvas, float waterLevel, float phase, float amplitude, float wavelength,
-              float stepSine, float stepCosine, float verticalOffset, float surfaceTilt, std::uint32_t color)
+void drawWave(gfx::Canvas& canvas, float waterLevel, float phase, float amplitude, float wavelength, float stepSine,
+              float stepCosine, float verticalOffset, float surfaceTilt, std::uint32_t color)
 {
     float wave_sine                 = std::sin((phase + glass::First) / wavelength);
     float wave_cosine               = std::cos((phase + glass::First) / wavelength);
@@ -143,14 +144,14 @@ void configureSurfaceTiltSpring(uitk::AnimateValue& animation)
     animation.delay        = 0.0F;
 }
 
-void fillPixelRect(lgfx::LGFX_Sprite& canvas, int originX, int originY, int spriteWidth, bool mirrored, int x, int y,
+void fillPixelRect(gfx::Canvas& canvas, int originX, int originY, int spriteWidth, bool mirrored, int x, int y,
                    int width, int height, std::uint32_t color)
 {
     const int draw_x = mirrored ? originX + spriteWidth - x - width : originX + x;
     canvas.fillRect(draw_x, originY + y, width, height, color);
 }
 
-void drawPixelWarship(lgfx::LGFX_Sprite& canvas, int centerX, int waterline)
+void drawPixelWarship(gfx::Canvas& canvas, int centerX, int waterline)
 {
     const int x = centerX - 22;
     const int y = waterline - 14;
@@ -167,7 +168,7 @@ void drawPixelWarship(lgfx::LGFX_Sprite& canvas, int centerX, int waterline)
     canvas.fillRect(x + 12, y + 7, 8, 2, PixelWindowColor);
 }
 
-void drawPixelSubmarine(lgfx::LGFX_Sprite& canvas, int centerX, int centerY, bool facingRight)
+void drawPixelSubmarine(gfx::Canvas& canvas, int centerX, int centerY, bool facingRight)
 {
     constexpr int SpriteWidth = 33;
     const int x               = centerX - SpriteWidth / 2;
@@ -184,7 +185,7 @@ void drawPixelSubmarine(lgfx::LGFX_Sprite& canvas, int centerX, int centerY, boo
     fillPixelRect(canvas, x, y, SpriteWidth, facingRight, 9, 11, 2, 2, PixelPortholeColor);
 }
 
-void drawPixelCharge(lgfx::LGFX_Sprite& canvas, int centerX, int centerY)
+void drawPixelCharge(gfx::Canvas& canvas, int centerX, int centerY)
 {
     const int x = centerX - 2;
     const int y = centerY - 4;

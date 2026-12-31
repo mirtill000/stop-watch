@@ -6,6 +6,7 @@
 #include "view.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/glass.h>
 #include <apps/common/gfx/alpha_renderer.h>
@@ -121,14 +122,14 @@ FloatPoint offsetFromBaseline(const FloatPoint& point, float rotation, float nor
     };
 }
 
-void drawRotatedText(lgfx::LGFX_Sprite& canvas, const char* text, const lv_font_t* font,
-                     const FloatPoint& baselineCenter, float rotation, std::uint32_t color, std::uint8_t textOpacity)
+void drawRotatedText(gfx::Canvas& canvas, const char* text, const lv_font_t* font, const FloatPoint& baselineCenter,
+                     float rotation, std::uint32_t color, std::uint8_t textOpacity)
 {
     gfx::drawCenteredLvglText(canvas, text, font, baselineCenter.x, baselineCenter.y,
                               static_cast<int>(std::lround(rotation / 90.0F)), color, textOpacity);
 }
 
-void drawLabel(lgfx::LGFX_Sprite& canvas, int x, int y, int width, const char* text, const lv_font_t* font,
+void drawLabel(gfx::Canvas& canvas, int x, int y, int width, const char* text, const lv_font_t* font,
                std::uint32_t color, std::uint8_t labelOpacity)
 {
     if (labelOpacity == 0U) {
@@ -139,7 +140,7 @@ void drawLabel(lgfx::LGFX_Sprite& canvas, int x, int y, int width, const char* t
                               color, labelOpacity);
 }
 
-void drawRotatedImage(lgfx::LGFX_Sprite& canvas, const lv_image_dsc_t* image, const FloatPoint& center, float rotation,
+void drawRotatedImage(gfx::Canvas& canvas, const lv_image_dsc_t* image, const FloatPoint& center, float rotation,
                       std::uint32_t color, std::uint8_t imageOpacity)
 {
     if (image == nullptr || imageOpacity == 0U || image->header.cf != LV_COLOR_FORMAT_A8 || image->data == nullptr) {
@@ -286,7 +287,7 @@ PomodoroTimerView::PanelVisual PomodoroTimerView::applyEntryOffset(PanelVisual p
     return panel;
 }
 
-void PomodoroTimerView::drawRectangle(lgfx::LGFX_Sprite& canvas, const PanelVisual& panel, std::uint32_t color)
+void PomodoroTimerView::drawRectangle(gfx::Canvas& canvas, const PanelVisual& panel, std::uint32_t color)
 {
     const float active_mix = clampUnit(panel.activeMix);
     const int x            = static_cast<int>(std::lround(panel.x));
@@ -534,7 +535,7 @@ void PomodoroTimerView::setTimerFinished(PomodoroPanel panel, bool finished)
     }
 }
 
-void PomodoroTimerView::draw(lgfx::LGFX_Sprite& canvas)
+void PomodoroTimerView::draw(gfx::Canvas& canvas)
 {
     canvas.fillScreen(BackgroundColor);
 

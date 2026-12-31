@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_paper_pilot_sharp;
+
 static const uint16_t image_app_paper_pilot_palette[] = {
     0x0893, 0x098b, 0x0993, 0x0a8b, 0x0cbc, 0x0da4, 0x0dac, 0x0ea4, 0x0fe5, 0x0fed, 0x11bd, 0x11c5, 0x12bd, 0x15d6, 0x15e6, 0x17d6,
     0x19ef, 0x19ff, 0x299b, 0x2a8b, 0x2a93, 0x2cc4, 0x2eac, 0x2fac, 0x2fed, 0x31cd, 0x32bd, 0x35e6, 0x36d6, 0x36e6, 0x37d6, 0x3aef,
@@ -137,4 +139,5 @@ const gfx_image_dsc_t image_app_paper_pilot = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_paper_pilot_palette,
+    .sharp = &image_app_paper_pilot_sharp,
 };

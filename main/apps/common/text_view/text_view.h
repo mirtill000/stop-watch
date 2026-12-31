@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <apps/common/list_view/list_view.h>
 #include <cstdint>
@@ -51,8 +52,8 @@ private:
 };
 
 // Lines no wider than the width. Words longer than a line are cut.
-std::vector<std::string> wrapText(lgfx::LGFX_Sprite& canvas, const void* font, const std::string& text, int width);
+std::vector<std::string> wrapText(gfx::Canvas& canvas, const void* font, const std::string& text, int width);
 // Text with accents, as from plainText(), no wider than the width.
-std::string fitPlainText(lgfx::LGFX_Sprite& canvas, const void* font, const std::string& text, int width);
+std::string fitPlainText(gfx::Canvas& canvas, const void* font, const std::string& text, int width);
 
 }  // namespace view

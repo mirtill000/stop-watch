@@ -13,7 +13,7 @@ class StarryNightScreensaver final : public Screensaver {
 public:
     void init(int width, int height, std::uint32_t now) override;
     bool update(std::uint32_t now) override;
-    void draw(lgfx::LGFX_Sprite& canvas) const override;
+    void draw(gfx::Canvas& canvas) const override;
 
 private:
     struct Light {

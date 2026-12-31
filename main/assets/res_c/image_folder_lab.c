@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_folder_lab_sharp;
+
 static const uint16_t image_folder_lab_palette[] = {
     0x121c, 0x1224, 0x155d, 0x163d, 0x1796, 0x1896, 0x1a56, 0x1a5e, 0x1acf, 0x1bd7, 0x1da7, 0x1daf, 0x1dc7, 0x3224, 0x322c, 0x3324,
     0x332c, 0x3565, 0x373d, 0x3745, 0x389e, 0x3a5e, 0x3b5e, 0x3bd7, 0x3dc7, 0x3ebf, 0x5324, 0x532c, 0x5334, 0x5665, 0x566d, 0x5745,
@@ -147,4 +149,5 @@ const gfx_image_dsc_t image_folder_lab = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_folder_lab_palette,
+    .sharp = &image_folder_lab_sharp,
 };

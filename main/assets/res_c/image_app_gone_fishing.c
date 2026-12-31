@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_gone_fishing_sharp;
+
 static const uint16_t image_app_gone_fishing_palette[] = {
     0x0aee, 0x0af6, 0x0b7c, 0x0bb5, 0x0bf6, 0x0c33, 0x0c3b, 0x0d33, 0x0d7c, 0x0d84, 0x0dcd, 0x105c, 0x1385, 0x138d, 0x148d, 0x17b6,
     0x1adf, 0x2af6, 0x2b7c, 0x2b84, 0x2bbd, 0x2c3b, 0x2c43, 0x2d3b, 0x2d8c, 0x2dcd, 0x2e4b, 0x3064, 0x3164, 0x348d, 0x37b6, 0x37be,
@@ -160,4 +162,5 @@ const gfx_image_dsc_t image_app_gone_fishing = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_gone_fishing_palette,
+    .sharp = &image_app_gone_fishing_sharp,
 };

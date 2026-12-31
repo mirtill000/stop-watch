@@ -8,6 +8,7 @@
 #include "canvas_pixels.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -18,7 +19,7 @@ namespace gfx {
 namespace {
 
 template <typename Pixel>
-void fillPixels(lgfx::LGFX_Sprite& canvas, const Polygon& polygon, std::uint32_t color)
+void fillPixels(gfx::Canvas& canvas, const Polygon& polygon, std::uint32_t color)
 {
     if (polygon.size() < 3) {
         return;
@@ -34,7 +35,7 @@ void fillPixels(lgfx::LGFX_Sprite& canvas, const Polygon& polygon, std::uint32_t
         bottom = std::max(bottom, polygon[index].y);
     }
     const CanvasPixels<Pixel> pixels(canvas);
-    std::array<std::uint8_t, 360> cover;
+    std::array<std::uint8_t, round_screen::PanelSize> cover;
     const int first = std::max(pixels.first, static_cast<int>(std::floor(left)));
     const int last  = std::min(pixels.last_x, static_cast<int>(std::floor(right)));
     if (first > last || last - pixels.first >= static_cast<int>(cover.size())) {
@@ -67,8 +68,16 @@ void fillPixels(lgfx::LGFX_Sprite& canvas, const Polygon& polygon, std::uint32_t
 
 }  // namespace
 
-void fillPolygon(lgfx::LGFX_Sprite& canvas, const Polygon& polygon, std::uint32_t color)
+void fillPolygon(gfx::Canvas& canvas, const Polygon& shape, std::uint32_t color)
 {
+    color = canvas.tint(color);
+    Polygon scaled;
+    if (canvas.isDense()) {
+        for (std::size_t index = 0; index < shape.size(); ++index) {
+            scaled.add({canvas.pixelX(shape[index].x), canvas.pixelY(shape[index].y)});
+        }
+    }
+    const auto& polygon = canvas.isDense() ? scaled : shape;
     // The display of the device swaps the bytes, the simulator does not.
     if ((canvas.getColorDepth() & lgfx::color_depth_t::nonswapped) != 0) {
         fillPixels<lgfx::rgb565_t>(canvas, polygon, color);

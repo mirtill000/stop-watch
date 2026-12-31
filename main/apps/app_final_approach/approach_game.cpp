@@ -6,6 +6,7 @@
 #include "approach_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/flight/flight_view.h>
@@ -77,7 +78,7 @@ bool nearRunway(float x, float y)
     return std::abs(x) < 45.0F && y > -110.0F && y < final_approach::RunwayLength + 60.0F;
 }
 
-void drawFlat(lgfx::LGFX_Sprite& canvas, const flight::Camera& camera, float x, float y, float width, float length,
+void drawFlat(gfx::Canvas& canvas, const flight::Camera& camera, float x, float y, float width, float length,
               std::uint32_t color)
 {
     const float half                         = width / 2.0F;
@@ -179,7 +180,7 @@ std::string ApproachGame::summary() const
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void ApproachGame::drawAirport(lgfx::LGFX_Sprite& canvas) const
+void ApproachGame::drawAirport(gfx::Canvas& canvas) const
 {
     drawFlat(canvas, _camera, 0.0F, 0.0F, RunwayWidth + 3.0F, RunwayLength, White);
     drawFlat(canvas, _camera, 0.0F, 1.5F, RunwayWidth, RunwayLength - 3.0F, Runway);
@@ -222,7 +223,7 @@ void ApproachGame::drawAirport(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void ApproachGame::drawAim(lgfx::LGFX_Sprite& canvas) const
+void ApproachGame::drawAim(gfx::Canvas& canvas) const
 {
     // Far ahead, on the way through the moving air.
     const auto& plane = _rules.plane();
@@ -241,7 +242,7 @@ void ApproachGame::drawAim(lgfx::LGFX_Sprite& canvas) const
     canvas.drawWideLine(x + 9, y, x + 17, y, 1.2F, Theme.text);
 }
 
-void ApproachGame::drawBeacon(lgfx::LGFX_Sprite& canvas) const
+void ApproachGame::drawBeacon(gfx::Canvas& canvas) const
 {
     // The runway is small from far away.
     const auto seen = _camera.project({0.0F, AimY, 0.0F});
@@ -254,7 +255,7 @@ void ApproachGame::drawBeacon(lgfx::LGFX_Sprite& canvas) const
     canvas.fillTriangle(x - 6, y - 7, x + 6, y - 7, x, y + 1, Mark);
 }
 
-void ApproachGame::drawGlide(lgfx::LGFX_Sprite& canvas) const
+void ApproachGame::drawGlide(gfx::Canvas& canvas) const
 {
     // Not while it levels off to land.
     if (_rules.plane().y > AimY - 200.0F) {
@@ -268,7 +269,7 @@ void ApproachGame::drawGlide(lgfx::LGFX_Sprite& canvas) const
           color);
 }
 
-void ApproachGame::drawWind(lgfx::LGFX_Sprite& canvas) const
+void ApproachGame::drawWind(gfx::Canvas& canvas) const
 {
     // Seen from above, with the plane that goes up.
     const auto& air      = _rules.air();
@@ -285,7 +286,7 @@ void ApproachGame::drawWind(lgfx::LGFX_Sprite& canvas) const
     write(canvas, ("Wind " + std::to_string(rounded(strength))).c_str(), 66, 22, SmallFont, Theme.text, Theme.surface);
 }
 
-void ApproachGame::drawInstruments(lgfx::LGFX_Sprite& canvas) const
+void ApproachGame::drawInstruments(gfx::Canvas& canvas) const
 {
     const auto& plane = _rules.plane();
     canvas.fillRect(glass::First, PanelTop, glass::Size, glass::Last + 1 - PanelTop, Theme.surface);
@@ -310,7 +311,7 @@ void ApproachGame::drawInstruments(lgfx::LGFX_Sprite& canvas) const
     write(canvas, "Flaps", 207, NameY, TinyFont, Theme.secondary, Theme.surface);
 }
 
-void ApproachGame::draw(lgfx::LGFX_Sprite& canvas)
+void ApproachGame::draw(gfx::Canvas& canvas)
 {
     const auto& plane = _rules.plane();
     const float shake = _rules.phase() == Phase::Crashed ? std::sin(_time * 60.0F) * 0.5F : 0.0F;
@@ -340,7 +341,7 @@ void ApproachGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void ApproachGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void ApproachGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     // The runway leans the other way.
     constexpr int Y  = 74;

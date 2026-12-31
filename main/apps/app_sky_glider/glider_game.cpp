@@ -6,6 +6,7 @@
 #include "glider_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/flight/flight_view.h>
@@ -51,7 +52,7 @@ float turned(float degrees)
 }
 
 // From behind. Degrees clockwise.
-void drawGlider(lgfx::LGFX_Sprite& canvas, int x, int y, float degrees, float size)
+void drawGlider(gfx::Canvas& canvas, int x, int y, float degrees, float size)
 {
     const float sine   = std::sin(degrees * Radians) * size;
     const float cosine = std::cos(degrees * Radians) * size;
@@ -149,7 +150,7 @@ void GliderGame::step(const motion_game::Controls& controls)
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void GliderGame::drawRing(lgfx::LGFX_Sprite& canvas, const Ring& ring, bool next) const
+void GliderGame::drawRing(gfx::Canvas& canvas, const Ring& ring, bool next) const
 {
     const auto middle = _camera.project({ring.x, ring.y, ring.height});
     if (!middle.visible) {
@@ -182,7 +183,7 @@ void GliderGame::drawRing(lgfx::LGFX_Sprite& canvas, const Ring& ring, bool next
     }
 }
 
-void GliderGame::drawArrow(lgfx::LGFX_Sprite& canvas) const
+void GliderGame::drawArrow(gfx::Canvas& canvas) const
 {
     // Only when the ring cannot be seen.
     const auto& ring = _rules.rings()[0];
@@ -202,7 +203,7 @@ void GliderGame::drawArrow(lgfx::LGFX_Sprite& canvas) const
     canvas.fillTriangle(tip.x, tip.y, left.x, left.y, right.x, right.y, NextRing);
 }
 
-void GliderGame::drawWind(lgfx::LGFX_Sprite& canvas) const
+void GliderGame::drawWind(gfx::Canvas& canvas) const
 {
     const float way  = _view_heading * Radians;
     const float side = _rules.wind().x * std::cos(way) - _rules.wind().y * std::sin(way);
@@ -227,7 +228,7 @@ void GliderGame::drawWind(lgfx::LGFX_Sprite& canvas) const
     canvas.drawWideLine(Middle + tip, 223, Middle + tip + back, 229, 1.8F, Theme.accent);
 }
 
-void GliderGame::drawTop(lgfx::LGFX_Sprite& canvas) const
+void GliderGame::drawTop(gfx::Canvas& canvas) const
 {
     constexpr int Width = 92;
     const float left    = _rules.secondsLeft();
@@ -253,7 +254,7 @@ void GliderGame::drawTop(lgfx::LGFX_Sprite& canvas) const
     write(canvas, "OK", 209, 20, SmallFont, ready >= 1.0F ? White : Theme.secondary, ready >= 1.0F ? NextRing : Off);
 }
 
-void GliderGame::draw(lgfx::LGFX_Sprite& canvas)
+void GliderGame::draw(gfx::Canvas& canvas)
 {
     const auto& plane = _rules.plane();
     const float way   = _view_heading * Radians;
@@ -292,7 +293,7 @@ void GliderGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void GliderGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void GliderGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     constexpr int Y = 76;
     canvas.fillSmoothRoundRect(24, 16, 192, 120, 26, Sky);

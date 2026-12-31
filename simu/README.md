@@ -39,7 +39,7 @@ cmake --build build -j
 | Q | Power button: Home |
 
 The mouse is a finger on the touch screen: left is PREV, middle OK, right NEXT, and a swipe turns the pages.
-The touch guide comes at the first start. `CHAIN_CAPTAIN_SIMU_IR_UNIT=1` has the infrared unit, `CHAIN_CAPTAIN_SIMU_MOTOR_LOG=1` writes in
+`CHAIN_CAPTAIN_SIMU_APP="App Name"` opens an app at once, without the menu. The touch guide comes at the first start. `CHAIN_CAPTAIN_SIMU_IR_UNIT=1` has the infrared unit, `CHAIN_CAPTAIN_SIMU_MOTOR_LOG=1` writes in
 the log what the motor would do.
 
 | Key | Movement |

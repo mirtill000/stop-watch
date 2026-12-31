@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_quick_keys_sharp;
+
 static const uint16_t image_app_quick_keys_palette[] = {
     0x0bf6, 0x0c8b, 0x0cac, 0x0d62, 0x0d6a, 0x0e62, 0x107b, 0x1083, 0x1183, 0x139c, 0x159c, 0x15a4, 0x15b5, 0x18bd, 0x18ce, 0x1ae7,
     0x1bef, 0x2bd5, 0x2bf6, 0x2c8b, 0x2cb4, 0x2d6a, 0x2e6a, 0x3083, 0x3283, 0x339c, 0x35a4, 0x36b5, 0x36bd, 0x38d6, 0x39c5, 0x3bef,
@@ -167,4 +169,5 @@ const gfx_image_dsc_t image_app_quick_keys = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_quick_keys_palette,
+    .sharp = &image_app_quick_keys_sharp,
 };

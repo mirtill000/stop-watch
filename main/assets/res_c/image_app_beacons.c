@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_beacons_sharp;
+
 static const uint16_t image_app_beacons_palette[] = {
     0x0bac, 0x0ca4, 0x10f6, 0x13e6, 0x17ff, 0x18ff, 0x19ef, 0x278b, 0x2793, 0x288b, 0x2893, 0x2bf5, 0x2ca4, 0x2cac, 0x30cd, 0x31f6,
     0x32f6, 0x35d6, 0x37ff, 0x38ff, 0x39ef, 0x447a, 0x4893, 0x4bf5, 0x4cf5, 0x4dac, 0x50cd, 0x51c5, 0x52f6, 0x52fe, 0x53fe, 0x54ee,
@@ -147,4 +149,5 @@ const gfx_image_dsc_t image_app_beacons = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_beacons_palette,
+    .sharp = &image_app_beacons_sharp,
 };

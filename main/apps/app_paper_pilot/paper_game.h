@@ -7,6 +7,7 @@
 
 #include "paper_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <cstdint>
@@ -27,8 +28,8 @@ class PaperGame : public motion_game::MotionGame {
 public:
     void start() override;
     void step(const motion_game::Controls& controls) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     bool over() const override
     {
         return _rules.phase() == Phase::Over;
@@ -46,9 +47,9 @@ public:
 private:
     int screenX(float x) const;
     int screenY(float height) const;
-    void drawHills(lgfx::LGFX_Sprite& canvas) const;
-    void drawCurrents(lgfx::LGFX_Sprite& canvas) const;
-    void drawGround(lgfx::LGFX_Sprite& canvas) const;
+    void drawHills(gfx::Canvas& canvas) const;
+    void drawCurrents(gfx::Canvas& canvas) const;
+    void drawGround(gfx::Canvas& canvas) const;
 
     Rules _rules;
     float _time = 0.0F;

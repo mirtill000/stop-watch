@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_ble_trackers_sharp;
+
 static const uint16_t image_app_ble_trackers_palette[] = {
     0x037b, 0x047b, 0x0483, 0x057b, 0x06a4, 0x09c5, 0x09cd, 0x0a9c, 0x0bee, 0x0eb5, 0x0fb5, 0x13ce, 0x14ce, 0x18e7, 0x18ef, 0x19e7,
     0x19ef, 0x2483, 0x257b, 0x2583, 0x26ac, 0x27ac, 0x29cd, 0x2b9c, 0x2bee, 0x2cee, 0x2cf6, 0x2fb5, 0x34ce, 0x34d6, 0x39ef, 0x4483,
@@ -167,4 +169,5 @@ const gfx_image_dsc_t image_app_ble_trackers = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_ble_trackers_palette,
+    .sharp = &image_app_ble_trackers_sharp,
 };

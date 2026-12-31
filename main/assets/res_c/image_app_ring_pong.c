@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_ring_pong_sharp;
+
 static const uint16_t image_app_ring_pong_palette[] = {
     0x0933, 0x0953, 0x095b, 0x0963, 0x096b, 0x0b33, 0x0cec, 0x0d5c, 0x0dec, 0x0e5c, 0x1185, 0x1285, 0x15b6, 0x16ae, 0x17ae, 0x187d,
     0x19df, 0x1adf, 0x1bd7, 0x1bdf, 0x1c75, 0x1ed7, 0x2963, 0x2973, 0x2a3b, 0x2a7b, 0x2c33, 0x2c4c, 0x2dec, 0x2e64, 0x32ed, 0x338d,
@@ -177,4 +179,5 @@ const gfx_image_dsc_t image_app_ring_pong = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_ring_pong_palette,
+    .sharp = &image_app_ring_pong_sharp,
 };

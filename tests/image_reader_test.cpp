@@ -18,7 +18,7 @@ constexpr std::array<std::uint16_t, 9> RunsPixels = {0x1111, 0x1111, 0x1111, 0x1
 
 gfx_image_dsc_t indexed(std::uint32_t size)
 {
-    return {Runs.data(), size, 3, 3, 0, GFX_IMAGE_FORMAT_INDEXED_RUNS, Palette.data()};
+    return {Runs.data(), size, 3, 3, 0, GFX_IMAGE_FORMAT_INDEXED_RUNS, Palette.data(), nullptr, nullptr};
 }
 
 void runsGoOnInTheNextRow()
@@ -48,7 +48,7 @@ void shortDataStops()
 void plainPixels()
 {
     const std::array<std::uint16_t, 4> data = {1, 0xABCD, 3, 4};
-    const gfx_image_dsc_t image             = {data.data(), 8, 2, 2, 4, GFX_IMAGE_FORMAT_RGB565_SWAPPED, nullptr};
+    const gfx_image_dsc_t image = {data.data(), 8, 2, 2, 4, GFX_IMAGE_FORMAT_RGB565_SWAPPED, nullptr, nullptr, nullptr};
     gfx::ImageReader reader(image);
     std::array<std::uint16_t, 4> pixels{};
     CHECK(reader.read(pixels.data(), 4));

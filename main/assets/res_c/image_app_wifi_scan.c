@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_wifi_scan_sharp;
+
 static const uint16_t image_app_wifi_scan_palette[] = {
     0x0af6, 0x1124, 0x1224, 0x155d, 0x1896, 0x189e, 0x1acf, 0x1bd7, 0x1caf, 0x1cb7, 0x29fe, 0x3224, 0x322c, 0x3565, 0x389e, 0x3b5e,
     0x3b66, 0x3bd7, 0x3bdf, 0x3cbf, 0x532c, 0x5334, 0x5565, 0x556d, 0x566d, 0x58a6, 0x5b66, 0x5b6e, 0x5bdf, 0x5cbf, 0x5cc7, 0x5ccf,
@@ -131,4 +133,5 @@ const gfx_image_dsc_t image_app_wifi_scan = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_wifi_scan_palette,
+    .sharp = &image_app_wifi_scan_sharp,
 };

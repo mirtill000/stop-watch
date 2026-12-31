@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_pet_sharp;
+
 static const uint16_t image_app_pet_palette[] = {
     0x0c4c, 0x0c6d, 0x0e44, 0x0e4c, 0x0f54, 0x125d, 0x1265, 0x127d, 0x1285, 0x157e, 0x167e, 0x1686, 0x16ae, 0x19a7, 0x1aaf, 0x1ab7,
     0x1ad7, 0x1adf, 0x2b75, 0x2f44, 0x2f54, 0x3265, 0x337d, 0x3385, 0x3686, 0x3ab7, 0x3adf, 0x3ae7, 0x3bbf, 0x4b75, 0x4b9e, 0x4c2b,
@@ -180,4 +182,5 @@ const gfx_image_dsc_t image_app_pet = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_pet_palette,
+    .sharp = &image_app_pet_sharp,
 };

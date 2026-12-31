@@ -6,6 +6,7 @@
 #include "app_tuner.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/app_alarms/alarm_service.h>
 #include <apps/common/audio/audio.h>
@@ -149,7 +150,7 @@ void AppTuner::listen(std::uint32_t now)
     _note             = note;
 }
 
-void AppTuner::drawGauge(lgfx::LGFX_Sprite& canvas, std::uint32_t background, bool tuned) const
+void AppTuner::drawGauge(gfx::Canvas& canvas, std::uint32_t background, bool tuned) const
 {
     constexpr int CenterY   = 132;
     constexpr float Degrees = 62.0F;
@@ -167,7 +168,7 @@ void AppTuner::drawGauge(lgfx::LGFX_Sprite& canvas, std::uint32_t background, bo
     }
 }
 
-void AppTuner::drawStrings(lgfx::LGFX_Sprite& canvas, std::uint32_t background) const
+void AppTuner::drawStrings(gfx::Canvas& canvas, std::uint32_t background) const
 {
     const auto& instrument = Instruments[_kind];
     const auto count       = static_cast<int>(instrument.strings);

@@ -6,6 +6,7 @@
 #include "name_view.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/audio/audio.h>
 #include <apps/common/toast/toast.h>
 #include <array>
@@ -175,7 +176,7 @@ void NameView::update(std::uint32_t now)
     }
 }
 
-std::string NameView::visibleName(lgfx::LGFX_Sprite& canvas, const void* font, int width) const
+std::string NameView::visibleName(gfx::Canvas& canvas, const void* font, int width) const
 {
     const auto* gfx_font = static_cast<const lgfx::LVGLFont*>(font);
     if (canvas.textWidth(_name.c_str(), gfx_font) <= width) {

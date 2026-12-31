@@ -6,6 +6,7 @@
 #include "sequence_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <assets/assets.h>
@@ -122,7 +123,7 @@ void SequenceGame::step()
     }
 }
 
-void SequenceGame::draw(lgfx::LGFX_Sprite& canvas, float)
+void SequenceGame::draw(gfx::Canvas& canvas, float)
 {
     _redraw = false;
     canvas.setTextDatum(lgfx::textdatum_t::middle_center);

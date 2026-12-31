@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_folder_motion_sharp;
+
 static const uint16_t image_folder_motion_palette[] = {
     0x0af6, 0x0cc5, 0x0f9c, 0x117b, 0x1473, 0x1573, 0x168c, 0x1694, 0x178c, 0x188c, 0x18ad, 0x1aad, 0x1ace, 0x1bad, 0x1bb5, 0x1be7,
     0x1dce, 0x29f6, 0x2af6, 0x2ccd, 0x317b, 0x3473, 0x3573, 0x3694, 0x3894, 0x38ad, 0x38b5, 0x3a94, 0x3a9c, 0x3ab5, 0x3ace, 0x3bb5,
@@ -205,4 +207,5 @@ const gfx_image_dsc_t image_folder_motion = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_folder_motion_palette,
+    .sharp = &image_folder_motion_sharp,
 };

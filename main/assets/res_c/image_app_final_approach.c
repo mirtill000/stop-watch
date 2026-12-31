@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_final_approach_sharp;
+
 static const uint16_t image_app_final_approach_palette[] = {
     0x0f43, 0x1264, 0x126c, 0x1695, 0x19b6, 0x1adf, 0x1c8e, 0x1cdf, 0x2af6, 0x2d53, 0x2f43, 0x304b, 0x3274, 0x336c, 0x3374, 0x39be,
     0x3be7, 0x3d8e, 0x504b, 0x5053, 0x5274, 0x5374, 0x559d, 0x579d, 0x58be, 0x58c6, 0x5abe, 0x5be7, 0x5de7, 0x7053, 0x7474, 0x747c,
@@ -124,4 +126,5 @@ const gfx_image_dsc_t image_app_final_approach = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_final_approach_palette,
+    .sharp = &image_app_final_approach_sharp,
 };

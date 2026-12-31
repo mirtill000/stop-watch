@@ -8,6 +8,7 @@
 #include "list_store.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/audio/audio.h>
 #include <apps/common/qr_view/qr_view.h>
 #include <apps/common/toast/toast.h>

@@ -5,6 +5,7 @@
  */
 #include "app_imu_bubble_level.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/audio/audio.h>
 #include <apps/common/screen_off/screen_off.h>
 #include <assets/assets.h>

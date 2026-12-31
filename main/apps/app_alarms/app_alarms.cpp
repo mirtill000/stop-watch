@@ -8,6 +8,7 @@
 #include "alarm_service.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/app_pet/pet_clock.h>
 #include <apps/common/audio/audio.h>

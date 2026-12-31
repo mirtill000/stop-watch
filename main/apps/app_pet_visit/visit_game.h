@@ -7,6 +7,7 @@
 
 #include "visit_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/duo_game/duo_game.h>
 #include <string>
 
@@ -26,8 +27,8 @@ public:
     void start(const duo::Round& round, std::uint32_t now) override;
     void step(const duo::Controls& controls, duo::Line& line) override;
     void receive(const duo::Message& message, duo::Line& line) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     std::string hint() const override
     {
         return "Send your pet to the other";
@@ -63,7 +64,7 @@ private:
     void say(std::string text);
     void live(std::uint32_t now);
     void save();
-    void drawPet(lgfx::LGFX_Sprite& canvas, const pet::Pet& pet, const Walk& walk, int side) const;
+    void drawPet(gfx::Canvas& canvas, const pet::Pet& pet, const Walk& walk, int side) const;
 
     Visit _visit;
     bool _loaded = false;

@@ -9,6 +9,7 @@
 
 #include <cstdio>
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/audio/audio.h>
 #include <assets/assets.h>
 #include <hal/hal.h>
@@ -32,7 +33,7 @@ constexpr int HighlightPanelRadius = 10;
 
 const lgfx::LVGLFont MessageFont{&font_noto_sans_semibold_20};
 
-void prepareText(lgfx::LGFX_Sprite& canvas, std::uint32_t textColor, std::uint32_t baseColor)
+void prepareText(gfx::Canvas& canvas, std::uint32_t textColor, std::uint32_t baseColor)
 {
     canvas.setTextSize(1);
     canvas.setTextDatum(lgfx::textdatum_t::middle_center);
@@ -41,7 +42,7 @@ void prepareText(lgfx::LGFX_Sprite& canvas, std::uint32_t textColor, std::uint32
     canvas.setFont(&MessageFont);
 }
 
-void drawHighlightedText(lgfx::LGFX_Sprite& canvas, const char* text, int centerY)
+void drawHighlightedText(gfx::Canvas& canvas, const char* text, int centerY)
 {
     canvas.fillSmoothRoundRect(HighlightPanelX, centerY - HighlightPanelHeight / 2, HighlightPanelWidth,
                                HighlightPanelHeight, HighlightPanelRadius, settings::view::currentTheme().surface);
@@ -108,7 +109,7 @@ std::uint32_t WifiPage::transitionBackgroundColor() const
     return _configuration_complete ? SuccessBackgroundColor : settings::view::currentTheme().background;
 }
 
-void WifiPage::draw(lgfx::LGFX_Sprite& canvas) const
+void WifiPage::draw(gfx::Canvas& canvas) const
 {
     if (!_ap_started)
         drawStartError(canvas);
@@ -118,7 +119,7 @@ void WifiPage::draw(lgfx::LGFX_Sprite& canvas) const
         drawSetupMessage(canvas);
 }
 
-void WifiPage::drawSetupMessage(lgfx::LGFX_Sprite& canvas) const
+void WifiPage::drawSetupMessage(gfx::Canvas& canvas) const
 {
     const WifiStatus status = GetHAL().getWifiStatus();
     canvas.clear(settings::view::currentTheme().background);
@@ -131,14 +132,14 @@ void WifiPage::drawSetupMessage(lgfx::LGFX_Sprite& canvas) const
     drawHighlightedText(canvas, status.apWebUrl.c_str(), FirstLineY + LineSpacing * 3);
 }
 
-void WifiPage::drawSuccessMessage(lgfx::LGFX_Sprite& canvas) const
+void WifiPage::drawSuccessMessage(gfx::Canvas& canvas) const
 {
     canvas.clear(SuccessBackgroundColor);
     prepareText(canvas, SuccessTextColor, SuccessBackgroundColor);
     canvas.drawString("Wi-Fi configured!", ScreenWidth / 2, ScreenHeight / 2);
 }
 
-void WifiPage::drawStartError(lgfx::LGFX_Sprite& canvas) const
+void WifiPage::drawStartError(gfx::Canvas& canvas) const
 {
     canvas.clear(settings::view::currentTheme().background);
     prepareText(canvas, settings::view::currentTheme().text, settings::view::currentTheme().background);

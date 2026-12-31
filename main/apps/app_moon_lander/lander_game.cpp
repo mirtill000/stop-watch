@@ -6,6 +6,7 @@
 #include "lander_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
@@ -61,7 +62,7 @@ std::uint32_t scatter(int number)
 }
 
 // About 30 pixels wide at size 1. The flame goes from 0 to 1.
-void drawLander(lgfx::LGFX_Sprite& canvas, float x, float y, float degrees, float size, float flame)
+void drawLander(gfx::Canvas& canvas, float x, float y, float degrees, float size, float flame)
 {
     const float sine   = std::sin(degrees * Radians) * size;
     const float cosine = std::cos(degrees * Radians) * size;
@@ -179,7 +180,7 @@ std::string LanderGame::summary() const
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void LanderGame::drawMoon(lgfx::LGFX_Sprite& canvas) const
+void LanderGame::drawMoon(gfx::Canvas& canvas) const
 {
     canvas.fillScreen(Sky);
     for (int star = 0; star < 60; ++star) {
@@ -222,7 +223,7 @@ void LanderGame::drawMoon(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void LanderGame::drawPads(lgfx::LGFX_Sprite& canvas) const
+void LanderGame::drawPads(gfx::Canvas& canvas) const
 {
     int left  = 0;
     int right = 0;
@@ -252,7 +253,7 @@ void LanderGame::drawPads(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void LanderGame::drawTop(lgfx::LGFX_Sprite& canvas) const
+void LanderGame::drawTop(gfx::Canvas& canvas) const
 {
     // The fuel.
     constexpr int Width = 64;
@@ -291,7 +292,7 @@ void LanderGame::drawTop(lgfx::LGFX_Sprite& canvas) const
     lamp(Middle + 3, "Angle", _rules.safeAngle());
 }
 
-void LanderGame::drawResult(lgfx::LGFX_Sprite& canvas) const
+void LanderGame::drawResult(gfx::Canvas& canvas) const
 {
     const float grown = std::min(1.0F, std::max(0.0F, _rules.phaseSeconds() - 0.3F) * 5.0F);
     const int width   = rounded(150.0F * grown);
@@ -319,7 +320,7 @@ void LanderGame::drawResult(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void LanderGame::draw(lgfx::LGFX_Sprite& canvas)
+void LanderGame::draw(gfx::Canvas& canvas)
 {
     drawMoon(canvas);
     drawPads(canvas);
@@ -341,7 +342,7 @@ void LanderGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void LanderGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void LanderGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     constexpr int Y  = 92;
     const float lean = 20.0F * std::sin(seconds * 1.8F);

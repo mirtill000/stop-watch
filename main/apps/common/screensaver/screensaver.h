@@ -12,11 +12,9 @@
 #include <string_view>
 #include <vector>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace screensaver {
 
@@ -25,14 +23,16 @@ public:
     virtual ~Screensaver()                                      = default;
     virtual void init(int width, int height, std::uint32_t now) = 0;
     // Return true only when a new frame needs presenting.
-    virtual bool update(std::uint32_t now)             = 0;
-    virtual void draw(lgfx::LGFX_Sprite& canvas) const = 0;
+    virtual bool update(std::uint32_t now)       = 0;
+    virtual void draw(gfx::Canvas& canvas) const = 0;
 };
 
 struct Registration {
     std::string_view id;
     std::string_view label;
     std::unique_ptr<Screensaver> (*create)();
+    // With texts, and still: it has all the pixels of the panel.
+    bool sharp = false;
 };
 
 // Stable IDs are saved in settings; both Settings and Launcher use this catalog.

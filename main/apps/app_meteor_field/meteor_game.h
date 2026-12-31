@@ -7,6 +7,7 @@
 
 #include "meteor_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <cstdint>
@@ -26,8 +27,8 @@ class MeteorGame : public motion_game::MotionGame {
 public:
     void start() override;
     void step(const motion_game::Controls& controls) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     bool over() const override
     {
         // The last crash can be seen.
@@ -43,7 +44,7 @@ public:
     }
 
 private:
-    void drawTop(lgfx::LGFX_Sprite& canvas) const;
+    void drawTop(gfx::Canvas& canvas) const;
 
     Rules _rules;
     particles::Particles<48> _dust;

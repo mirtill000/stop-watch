@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_ski_slalom_sharp;
+
 static const uint16_t image_app_ski_slalom_palette[] = {
     0x0f7b, 0x0f8b, 0x0f93, 0x1143, 0x114b, 0x123b, 0x1243, 0x136c, 0x1374, 0x146c, 0x15de, 0x1695, 0x175c, 0x1795, 0x18b6, 0x18be,
     0x1bdf, 0x1be7, 0x1cdf, 0x1ddf, 0x2f93, 0x2f9b, 0x314b, 0x3243, 0x3374, 0x3474, 0x369d, 0x375c, 0x38be, 0x39be, 0x39c6, 0x3be7,
@@ -185,4 +187,5 @@ const gfx_image_dsc_t image_app_ski_slalom = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_ski_slalom_palette,
+    .sharp = &image_app_ski_slalom_sharp,
 };

@@ -8,6 +8,7 @@
 #include "spectrum.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <array>
 #include <memory>
@@ -27,8 +28,8 @@ public:
 
 private:
     void draw(std::uint32_t now);
-    void drawBars(lgfx::LGFX_Sprite& canvas) const;
-    void drawWave(lgfx::LGFX_Sprite& canvas) const;
+    void drawBars(gfx::Canvas& canvas) const;
+    void drawWave(gfx::Canvas& canvas) const;
 
     std::uint32_t _theme_color;
     input::KeyManager _key_manager;

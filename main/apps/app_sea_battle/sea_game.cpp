@@ -6,6 +6,7 @@
 #include "sea_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/duo_game/feel.h>
@@ -213,7 +214,7 @@ void SeaGame::show(const Answer& answer, bool mine)
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void SeaGame::drawShip(lgfx::LGFX_Sprite& canvas, const Ship& ship, bool sunk) const
+void SeaGame::drawShip(gfx::Canvas& canvas, const Ship& ship, bool sunk) const
 {
     const int x      = SeaX + ship.cell % Side * CellSize + 3;
     const int y      = SeaY + ship.cell / Side * CellSize + 3;
@@ -224,7 +225,7 @@ void SeaGame::drawShip(lgfx::LGFX_Sprite& canvas, const Ship& ship, bool sunk) c
     canvas.fillSmoothRoundRect(x + 3, y + 3, width - 6, height - 6, 6, sunk ? 0xB7BFCE : Deck);
 }
 
-void SeaGame::drawMark(lgfx::LGFX_Sprite& canvas, int cell, Mark mark, bool on_ship) const
+void SeaGame::drawMark(gfx::Canvas& canvas, int cell, Mark mark, bool on_ship) const
 {
     const int x = centerX(cell);
     const int y = centerY(cell);
@@ -239,7 +240,7 @@ void SeaGame::drawMark(lgfx::LGFX_Sprite& canvas, int cell, Mark mark, bool on_s
     }
 }
 
-void SeaGame::drawSea(lgfx::LGFX_Sprite& canvas, bool mine) const
+void SeaGame::drawSea(gfx::Canvas& canvas, bool mine) const
 {
     canvas.fillSmoothRoundRect(SeaX - 5, SeaY - 5, SeaSize + 10, SeaSize + 10, 12, Theme.surface);
     for (int cell = 0; cell < Cells; ++cell) {
@@ -272,7 +273,7 @@ void SeaGame::drawSea(lgfx::LGFX_Sprite& canvas, bool mine) const
 }
 
 // The ships that still float, on the two sides.
-void SeaGame::drawFleets(lgfx::LGFX_Sprite& canvas) const
+void SeaGame::drawFleets(gfx::Canvas& canvas) const
 {
     for (int index = 0; index < ShipCount; ++index) {
         canvas.fillSmoothCircle(96 - index * 16, BottomY, 5,
@@ -282,7 +283,7 @@ void SeaGame::drawFleets(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void SeaGame::draw(lgfx::LGFX_Sprite& canvas)
+void SeaGame::draw(gfx::Canvas& canvas)
 {
     canvas.fillScreen(Theme.background);
     // After a shot the sea where it fell.
@@ -323,7 +324,7 @@ void SeaGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void SeaGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void SeaGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     constexpr int X    = 62;
     constexpr int Y    = 34;

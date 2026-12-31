@@ -6,6 +6,7 @@
 #include "touch_guide.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/audio/audio.h>
 #include <apps/common/screen_off/screen_off.h>
 #include <assets/assets.h>
@@ -30,9 +31,9 @@ bool showing   = false;
 bool drawn     = false;
 bool was_armed = false;
 // What the app had drawn: it may not draw again by itself.
-std::unique_ptr<lgfx::LGFX_Sprite> behind;
+std::unique_ptr<gfx::Canvas> behind;
 
-void write(lgfx::LGFX_Sprite& canvas, const char* text, int x, int y, const lgfx::IFont& font, std::uint32_t color,
+void write(gfx::Canvas& canvas, const char* text, int x, int y, const lgfx::IFont& font, std::uint32_t color,
            std::uint32_t background)
 {
     canvas.setFont(&font);
@@ -41,7 +42,7 @@ void write(lgfx::LGFX_Sprite& canvas, const char* text, int x, int y, const lgfx
     canvas.drawString(text, x, y);
 }
 
-void draw(lgfx::LGFX_Sprite& canvas)
+void draw(gfx::Canvas& canvas)
 {
     canvas.fillScreen(Background);
     canvas.setTextSize(1);
@@ -71,11 +72,6 @@ void draw(lgfx::LGFX_Sprite& canvas)
     write(canvas, "OK to start", 120, 217, SmallFont, 0xFFFFFF, Bar);
 }
 
-void copy(const lgfx::LGFX_Sprite& from, lgfx::LGFX_Sprite& to)
-{
-    std::memcpy(to.getBuffer(), from.getBuffer(), from.bufferLength());
-}
-
 }  // namespace
 
 namespace touch_guide {
@@ -103,15 +99,7 @@ bool update()
     auto& canvas = hal.gfxCanvas();
     if (!drawn) {
         drawn  = true;
-        behind = std::make_unique<lgfx::LGFX_Sprite>();
-        behind->setPsram(true);
-        behind->setColorDepth(canvas.getColorDepth());
-        behind->setMargin(canvas.margin());
-        if (behind->createSprite(canvas.width(), canvas.height()) == nullptr) {
-            behind.reset();
-        } else {
-            copy(canvas, *behind);
-        }
+        behind = gfx::Canvas::copyOf(canvas);
         draw(canvas);
         hal.presentGfx();
     }
@@ -129,7 +117,7 @@ bool update()
     hal.saveAppText(SeenKey, "seen");
     showing = false;
     if (behind != nullptr) {
-        copy(*behind, canvas);
+        canvas.copy(*behind);
         behind.reset();
         hal.presentGfx();
     }

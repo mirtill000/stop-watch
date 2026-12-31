@@ -6,6 +6,7 @@
 #include "beat_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/motion_game/drawing.h>
@@ -121,7 +122,7 @@ void BeatGame::step()
     }
 }
 
-void BeatGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
+void BeatGame::draw(gfx::Canvas& canvas, float progress)
 {
     const float now = _rules.time() + progress * game::StepSeconds;
     for (int lane = 0; lane < Lanes; ++lane) {

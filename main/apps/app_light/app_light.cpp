@@ -8,7 +8,9 @@
 #include "sos.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/audio/audio.h>
+#include <apps/common/look/look.h>
 #include <apps/common/motion_game/drawing.h>
 #include <apps/common/screen_off/screen_off.h>
 #include <array>
@@ -61,6 +63,8 @@ void AppLight::onCreate()
 void AppLight::onOpen()
 {
     mclog::tagInfo(getAppInfo().name, "on open");
+    // Its colors are the light.
+    look::useAppColors(false);
 
     if (!GetHAL().setDisplayRenderer(DisplayRenderer::Gfx)) {
         mclog::tagError(getAppInfo().name, "failed to activate GFX renderer");

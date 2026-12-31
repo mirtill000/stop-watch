@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_lan_ports_sharp;
+
 static const uint16_t image_app_lan_ports_palette[] = {
     0x0553, 0x0774, 0x0a74, 0x0a7c, 0x0a95, 0x13be, 0x255b, 0x265b, 0x287c, 0x2b7c, 0x309d, 0x30a5, 0x34c6, 0x465b, 0x4663, 0x4763,
     0x487c, 0x4b84, 0x4b9d, 0x50a5, 0x55c6, 0x55ce, 0x6763, 0x697c, 0x6984, 0x6b9d, 0x71ad, 0x77ce, 0x7bf7, 0x8663, 0x8863, 0x886b,
@@ -144,4 +146,5 @@ const gfx_image_dsc_t image_app_lan_ports = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_lan_ports_palette,
+    .sharp = &image_app_lan_ports_sharp,
 };

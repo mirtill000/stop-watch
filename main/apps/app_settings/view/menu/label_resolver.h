@@ -6,6 +6,7 @@
 #pragma once
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 
 #include <array>
 #include <cstdlib>
@@ -46,8 +47,8 @@ inline std::string normalizeLabel(std::string_view label)
     return normalized;
 }
 
-inline bool wrapLabel(lgfx::LGFX_Sprite& canvas, const std::string& label, const lgfx::LVGLFont* font,
-                      int availableWidth, std::array<std::string, 2>& lines)
+inline bool wrapLabel(gfx::Canvas& canvas, const std::string& label, const lgfx::LVGLFont* font, int availableWidth,
+                      std::array<std::string, 2>& lines)
 {
     if (canvas.textWidth(label.c_str(), font) <= availableWidth) {
         lines = {label, {}};
@@ -85,7 +86,7 @@ inline std::size_t nextLabelCharacter(const std::string& text, std::size_t offse
     return offset;
 }
 
-inline std::size_t fittingLabelPrefix(lgfx::LGFX_Sprite& canvas, const std::string& text, const lgfx::LVGLFont* font,
+inline std::size_t fittingLabelPrefix(gfx::Canvas& canvas, const std::string& text, const lgfx::LVGLFont* font,
                                       int width, const std::string& suffix = {})
 {
     std::size_t fit = 0;
@@ -99,7 +100,7 @@ inline std::size_t fittingLabelPrefix(lgfx::LGFX_Sprite& canvas, const std::stri
 
 // Prefer the primary font on one line, then smaller balanced layouts. If no
 // complete layout fits, wrap at the last font and ellipsize the second line.
-inline ResolvedLabel resolveLabel(lgfx::LGFX_Sprite& canvas, std::string_view label, int availableWidth,
+inline ResolvedLabel resolveLabel(gfx::Canvas& canvas, std::string_view label, int availableWidth,
                                   std::initializer_list<LabelFontOption> fonts)
 {
     canvas.setTextSize(1);

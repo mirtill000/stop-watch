@@ -13,11 +13,9 @@
 #include <string>
 #include <vector>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 // The pictures of Your Turn, on the canvas of the device.
 namespace your_turn {
@@ -48,8 +46,8 @@ public:
     void draw(float half_turns, float height, const char* label, const std::string& hint) const;
 
 private:
-    std::unique_ptr<lgfx::LGFX_Sprite> _heads;
-    std::unique_ptr<lgfx::LGFX_Sprite> _tails;
+    std::unique_ptr<gfx::Canvas> _heads;
+    std::unique_ptr<gfx::Canvas> _tails;
 };
 
 // The one under the light is larger. Once it has stopped the others fade.

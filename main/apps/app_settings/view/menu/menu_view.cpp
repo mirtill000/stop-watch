@@ -7,8 +7,10 @@
 
 #include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/look/look.h>
 #include <apps/common/night/night.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -80,7 +82,7 @@ bool navigationButtonsReleased()
     return !hal.btnB.isPressed() && !hal.btnC.isPressed();
 }
 
-void drawRectangle(lgfx::LGFX_Sprite& canvas, int x, int y, int width, int height, std::uint32_t color, int radius)
+void drawRectangle(gfx::Canvas& canvas, int x, int y, int width, int height, std::uint32_t color, int radius)
 {
     if (!glass::shows(x, y, width, height)) {
         return;
@@ -146,7 +148,23 @@ const Theme& currentTheme()
         .disabledSurface  = 0x2C2636,
         .disabledText     = 0x6F657C,
     };
-    return night::active() ? NightTheme : DefaultTheme;
+    static constexpr Theme BlackTheme = {
+        .background       = 0x000000,
+        .surface          = 0x1D1628,
+        .surfaceEditing   = 0x9A5BE0,
+        .text             = 0xF6EEFF,
+        .textEditing      = 0xFFFFFF,
+        .secondaryText    = 0xB08FD0,
+        .selector         = 0xB070FF,
+        .track            = 0x3E3050,
+        .trackEditing     = 0x6B3DA6,
+        .accent           = 0xB070FF,
+        .accentEditing    = 0xF0E2FF,
+        .controlHighlight = 0xFFFFFF,
+        .disabledSurface  = 0x14101A,
+        .disabledText     = 0x5C5268,
+    };
+    return look::isBlack() ? BlackTheme : (night::active() ? NightTheme : DefaultTheme);
 }
 
 bool MenuView::RenderState::operator==(const RenderState& other) const
@@ -684,7 +702,7 @@ bool MenuView::takeRenderRequest()
     return std::exchange(_embedded_render_pending, false);
 }
 
-void MenuView::draw(lgfx::LGFX_Sprite& canvas) const
+void MenuView::draw(gfx::Canvas& canvas) const
 {
     canvas.clear(_theme.background);
     if (_underlay_draw_callback) _underlay_draw_callback(canvas);

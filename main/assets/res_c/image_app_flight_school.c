@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_flight_school_sharp;
+
 static const uint16_t image_app_flight_school_palette[] = {
     0x0c84, 0x0d7c, 0x1043, 0x12ff, 0x136c, 0x13ff, 0x18be, 0x1975, 0x1a75, 0x1aae, 0x1adf, 0x1bdf, 0x1be7, 0x1d8e, 0x1e8e, 0x1e96,
     0x1ecf, 0x1ed7, 0x1fc7, 0x1fcf, 0x29f6, 0x2bbd, 0x2bc5, 0x2c8c, 0x304b, 0x3143, 0x314b, 0x34ff, 0x365c, 0x3695, 0x38be, 0x3bb6,
@@ -150,4 +152,5 @@ const gfx_image_dsc_t image_app_flight_school = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_flight_school_palette,
+    .sharp = &image_app_flight_school_sharp,
 };

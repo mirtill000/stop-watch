@@ -7,6 +7,7 @@
 
 #include "sand_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <array>
 #include <cstdint>
@@ -28,8 +29,8 @@ public:
 
     void start() override;
     void step(const motion_game::Controls& controls) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     bool over() const override
     {
         return false;
@@ -44,7 +45,7 @@ public:
     }
 
 private:
-    void drawPalette(lgfx::LGFX_Sprite& canvas) const;
+    void drawPalette(gfx::Canvas& canvas) const;
 
     Rules _rules;
     // Colors of the cells, as the display wants them.

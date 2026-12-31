@@ -6,6 +6,7 @@
 #include "game_app.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/frame_log/frame_log.h>
@@ -245,7 +246,7 @@ void GameApp::draw()
     }
 }
 
-void GameApp::drawHeader(lgfx::LGFX_Sprite& canvas) const
+void GameApp::drawHeader(gfx::Canvas& canvas) const
 {
     canvas.setFont(&HeaderFont);
     canvas.setBaseColor(_info.theme.background);
@@ -262,7 +263,7 @@ void GameApp::drawHeader(lgfx::LGFX_Sprite& canvas) const
     canvas.drawString(status.c_str(), ScreenSize - 24, HeaderY);
 }
 
-void GameApp::drawCard(lgfx::LGFX_Sprite& canvas)
+void GameApp::drawCard(gfx::Canvas& canvas)
 {
     std::string caption = _info.hint;
     std::string title   = _info.name;

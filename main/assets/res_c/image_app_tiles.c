@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_tiles_sharp;
+
 static const uint16_t image_app_tiles_palette[] = {
     0x0483, 0x0583, 0x058b, 0x0ccd, 0x0ee4, 0x0eec, 0x0fb5, 0x10ee, 0x13ce, 0x257b, 0x2583, 0x258b, 0x2673, 0x269b, 0x279b, 0x29ac,
     0x2a9c, 0x2b9c, 0x2dcd, 0x30ee, 0x35d6, 0x458b, 0x4673, 0x468b, 0x49ac, 0x4b6c, 0x4ba4, 0x4dd5, 0x51f6, 0x5af7, 0x668b, 0x6693,
@@ -169,4 +171,5 @@ const gfx_image_dsc_t image_app_tiles = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_tiles_palette,
+    .sharp = &image_app_tiles_sharp,
 };

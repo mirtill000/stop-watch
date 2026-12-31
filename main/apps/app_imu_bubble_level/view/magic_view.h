@@ -6,6 +6,7 @@
 #pragma once
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <array>
 #include <cstdint>
 
@@ -18,7 +19,7 @@ public:
     void init();
     void reset();
     void update(std::uint32_t currentTime, const ImuData& data);
-    void draw(lgfx::LGFX_Sprite& canvas);
+    void draw(gfx::Canvas& canvas);
 
     bool isGameOver() const
     {

@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_ble_scan_sharp;
+
 static const uint16_t image_app_ble_scan_palette[] = {
     0x164b, 0x176c, 0x186c, 0x1874, 0x1ab6, 0x1abe, 0x1cdf, 0x1ce7, 0x1d8d, 0x364b, 0x3653, 0x3874, 0x399d, 0x3abe, 0x3ce7, 0x3d95,
     0x3dbe, 0x3ddf, 0x3de7, 0x5653, 0x5753, 0x5874, 0x587c, 0x599d, 0x59a5, 0x5bc6, 0x5ce7, 0x5cef, 0x5def, 0x7753, 0x775b, 0x787c,
@@ -155,4 +157,5 @@ const gfx_image_dsc_t image_app_ble_scan = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_ble_scan_palette,
+    .sharp = &image_app_ble_scan_sharp,
 };

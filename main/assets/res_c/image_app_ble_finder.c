@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_ble_finder_sharp;
+
 static const uint16_t image_app_ble_finder_palette[] = {
     0x0e92, 0x12bb, 0x13b4, 0x14bc, 0x15cd, 0x16c5, 0x17d5, 0x1bf6, 0x1dff, 0x2e92, 0x2e9a, 0x2f9a, 0x34bc, 0x36cd, 0x36e4, 0x37cd,
     0x38d5, 0x3bf6, 0x3bf7, 0x4e92, 0x4f9a, 0x55c4, 0x56cd, 0x58d5, 0x58dd, 0x59e6, 0x59ed, 0x5bee, 0x5bf6, 0x5bf7, 0x6e9a, 0x6f9a,
@@ -179,4 +181,5 @@ const gfx_image_dsc_t image_app_ble_finder = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_ble_finder_palette,
+    .sharp = &image_app_ble_finder_sharp,
 };

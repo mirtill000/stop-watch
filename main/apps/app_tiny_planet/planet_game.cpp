@@ -6,6 +6,7 @@
 #include "planet_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
@@ -57,7 +58,7 @@ std::uint32_t scatter(int column, int row)
     return value ^ (value >> 16U);
 }
 
-void drawFace(lgfx::LGFX_Sprite& canvas, int x, int y, float radius, bool happy, float open)
+void drawFace(gfx::Canvas& canvas, int x, int y, float radius, bool happy, float open)
 {
     const int eye    = std::max(1, rounded(radius * 0.11F));
     const int across = rounded(radius * 0.34F);
@@ -88,7 +89,7 @@ void drawFace(lgfx::LGFX_Sprite& canvas, int x, int y, float radius, bool happy,
 }
 
 // The large ones have a dark border and are angry.
-void drawBody(lgfx::LGFX_Sprite& canvas, int x, int y, float radius, int look, bool edible)
+void drawBody(gfx::Canvas& canvas, int x, int y, float radius, int look, bool edible)
 {
     const auto color = static_cast<std::size_t>(look) % Colors.size();
     if (!edible) {
@@ -111,7 +112,7 @@ void drawBody(lgfx::LGFX_Sprite& canvas, int x, int y, float radius, int look, b
 }
 
 // Those behind the planet, or those in front of it. They only follow it: nothing can touch them.
-void drawMoons(lgfx::LGFX_Sprite& canvas, int x, int y, float radius, float turn, int count, bool front)
+void drawMoons(gfx::Canvas& canvas, int x, int y, float radius, float turn, int count, bool front)
 {
     for (int moon = 0; moon < count; ++moon) {
         const float angle = turn * 0.03F + 3.14159F * static_cast<float>(moon);
@@ -128,7 +129,7 @@ void drawMoons(lgfx::LGFX_Sprite& canvas, int x, int y, float radius, float turn
     }
 }
 
-void drawWorld(lgfx::LGFX_Sprite& canvas, int x, int y, float radius, float turn, bool hurt, float open,
+void drawWorld(gfx::Canvas& canvas, int x, int y, float radius, float turn, bool hurt, float open,
                const tiny_planet::Look& look)
 {
     drawMoons(canvas, x, y, radius, turn, look.moons, false);
@@ -242,7 +243,7 @@ std::string PlanetGame::summary() const
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void PlanetGame::drawStars(lgfx::LGFX_Sprite& canvas) const
+void PlanetGame::drawStars(gfx::Canvas& canvas) const
 {
     canvas.fillScreen(Space);
     constexpr int Cell    = 46;
@@ -263,7 +264,7 @@ void PlanetGame::drawStars(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void PlanetGame::drawBodies(lgfx::LGFX_Sprite& canvas, bool large) const
+void PlanetGame::drawBodies(gfx::Canvas& canvas, bool large) const
 {
     for (const auto& body : _rules.bodies()) {
         if (_rules.edible(body) == large) {
@@ -279,7 +280,7 @@ void PlanetGame::drawBodies(lgfx::LGFX_Sprite& canvas, bool large) const
     }
 }
 
-void PlanetGame::drawPlanet(lgfx::LGFX_Sprite& canvas) const
+void PlanetGame::drawPlanet(gfx::Canvas& canvas) const
 {
     // Blinks while nothing can hurt it.
     if (_rules.hurt() && static_cast<int>(_time * 10.0F) % 2 == 0) {
@@ -289,7 +290,7 @@ void PlanetGame::drawPlanet(lgfx::LGFX_Sprite& canvas) const
               Looks[_look]);
 }
 
-void PlanetGame::drawTop(lgfx::LGFX_Sprite& canvas) const
+void PlanetGame::drawTop(gfx::Canvas& canvas) const
 {
     canvas.fillSmoothRoundRect(Middle - 48, 5, 96, 24, 12, Theme.background);
     write(canvas, scoreText(_rules.score()).c_str(), Middle, 17, SmallFont, Theme.text, Theme.background);
@@ -303,7 +304,7 @@ void PlanetGame::drawTop(lgfx::LGFX_Sprite& canvas) const
           ending ? Danger : White, Space, lgfx::textdatum_t::middle_right);
 }
 
-void PlanetGame::draw(lgfx::LGFX_Sprite& canvas)
+void PlanetGame::draw(gfx::Canvas& canvas)
 {
     drawStars(canvas);
     if (_rules.pullLeft() > 0.0F) {
@@ -326,7 +327,7 @@ void PlanetGame::draw(lgfx::LGFX_Sprite& canvas)
     drawTop(canvas);
 }
 
-void PlanetGame::drawTitlePage(lgfx::LGFX_Sprite& canvas, int page)
+void PlanetGame::drawTitlePage(gfx::Canvas& canvas, int page)
 {
     const auto index = static_cast<std::size_t>(page);
     const auto& look = Looks[index];
@@ -356,7 +357,7 @@ void PlanetGame::drawTitlePage(lgfx::LGFX_Sprite& canvas, int page)
     }
 }
 
-void PlanetGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void PlanetGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     constexpr int Y = 92;
     canvas.fillSmoothRoundRect(24, 24, 192, 140, 26, Space);

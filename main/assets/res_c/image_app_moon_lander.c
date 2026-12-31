@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_moon_lander_sharp;
+
 static const uint16_t image_app_moon_lander_palette[] = {
     0x0e3a, 0x105b, 0x137c, 0x14ff, 0x18be, 0x18c6, 0x1bbe, 0x1c8e, 0x2af6, 0x2bf6, 0x2e3a, 0x2e42, 0x3063, 0x315b, 0x3163, 0x3263,
     0x366c, 0x36a5, 0x36ff, 0x397d, 0x39a5, 0x3d8e, 0x4cf6, 0x4e42, 0x4f42, 0x5253, 0x5484, 0x5584, 0x566c, 0x5684, 0x56a5, 0x56ad,
@@ -125,4 +127,5 @@ const gfx_image_dsc_t image_app_moon_lander = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_moon_lander_palette,
+    .sharp = &image_app_moon_lander_sharp,
 };

@@ -8,11 +8,9 @@
 #include <cstdint>
 #include <string_view>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace settings::view {
 
@@ -107,7 +105,7 @@ public:
     }
 
     virtual bool update(std::uint32_t currentTime)                                   = 0;
-    virtual void draw(lgfx::LGFX_Sprite& canvas, const ItemVisualState& state) const = 0;
+    virtual void draw(gfx::Canvas& canvas, const ItemVisualState& state) const       = 0;
 
 private:
     std::string_view _label;

@@ -13,11 +13,9 @@
 #include <smooth_ui_toolkit.hpp>
 #include <uitk/short_namespace.hpp>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace settings::view {
 
@@ -43,10 +41,10 @@ private:
     bool ensureBuffers();
     void configureAnimation();
     void compose(float progress);
-    void copyCanvasTo(lgfx::LGFX_Sprite& snapshot);
+    void copyCanvasTo(gfx::Canvas& snapshot);
 
-    std::unique_ptr<lgfx::LGFX_Sprite> _root_snapshot;
-    std::unique_ptr<lgfx::LGFX_Sprite> _page_snapshot;
+    std::unique_ptr<gfx::Canvas> _root_snapshot;
+    std::unique_ptr<gfx::Canvas> _page_snapshot;
     uitk::AnimateValue _progress;
     Direction _direction                 = Direction::Push;
     TransitionSurface _page_surface      = TransitionSurface::Snapshot;

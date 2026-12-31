@@ -6,6 +6,7 @@
 #include "slalom_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
@@ -47,7 +48,7 @@ int rounded(float value)
     return static_cast<int>(std::lround(value));
 }
 
-void drawTree(lgfx::LGFX_Sprite& canvas, int x, int y, float size)
+void drawTree(gfx::Canvas& canvas, int x, int y, float size)
 {
     const auto part = [size](float value) { return rounded(value * size); };
     // Its foot is where the skier hits it.
@@ -64,7 +65,7 @@ void drawTree(lgfx::LGFX_Sprite& canvas, int x, int y, float size)
 }
 
 // Degrees from straight down, positive to the right.
-void drawSkier(lgfx::LGFX_Sprite& canvas, float x, float y, float degrees, bool fallen)
+void drawSkier(gfx::Canvas& canvas, float x, float y, float degrees, bool fallen)
 {
     const float sine   = std::sin(degrees * Radians);
     const float cosine = std::cos(degrees * Radians);
@@ -96,7 +97,7 @@ void drawSkier(lgfx::LGFX_Sprite& canvas, float x, float y, float degrees, bool 
     canvas.fillSmoothCircle(cap.x, cap.y, 4, Red);
 }
 
-void drawPole(lgfx::LGFX_Sprite& canvas, int x, int y, std::uint32_t color)
+void drawPole(gfx::Canvas& canvas, int x, int y, std::uint32_t color)
 {
     canvas.fillSmoothRoundRect(x - 5, y - 1, 11, 5, 2, TrackLine);
     canvas.fillSmoothRoundRect(x - 2, y - 26, 5, 28, 2, color);
@@ -185,7 +186,7 @@ int SlalomGame::screenY(float y) const
     return SkierY + rounded(y - _rules.skier().y);
 }
 
-void SlalomGame::drawTracks(lgfx::LGFX_Sprite& canvas) const
+void SlalomGame::drawTracks(gfx::Canvas& canvas) const
 {
     for (std::size_t index = 0; index + 1 < _tracks.size(); ++index) {
         const auto& from = _tracks[(_next_track + index) % _tracks.size()];
@@ -201,7 +202,7 @@ void SlalomGame::drawTracks(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void SlalomGame::drawGate(lgfx::LGFX_Sprite& canvas, const Gate& gate) const
+void SlalomGame::drawGate(gfx::Canvas& canvas, const Gate& gate) const
 {
     const int y = screenY(gate.y);
     if (gate.y < 0.0F || y < glass::First - 8 || y > glass::Last + 30) {
@@ -218,7 +219,7 @@ void SlalomGame::drawGate(lgfx::LGFX_Sprite& canvas, const Gate& gate) const
     canvas.fillTriangle(right + 3, y - 26, right + 3, y - 12, right + 17, y - 19 + wave, color);
 }
 
-void SlalomGame::drawFinish(lgfx::LGFX_Sprite& canvas) const
+void SlalomGame::drawFinish(gfx::Canvas& canvas) const
 {
     const int y = screenY(_rules.finish());
     if (_rules.finish() <= 0.0F || y < glass::First - 12 || y > glass::Last + 10) {
@@ -230,7 +231,7 @@ void SlalomGame::drawFinish(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void SlalomGame::drawTop(lgfx::LGFX_Sprite& canvas) const
+void SlalomGame::drawTop(gfx::Canvas& canvas) const
 {
     canvas.fillSmoothRoundRect(6, 6, 58, 28, 14, Theme.accent);
     write(canvas, std::to_string(_rules.score()).c_str(), 35, 20, SmallFont, White, Theme.accent);
@@ -247,7 +248,7 @@ void SlalomGame::drawTop(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void SlalomGame::draw(lgfx::LGFX_Sprite& canvas)
+void SlalomGame::draw(gfx::Canvas& canvas)
 {
     const auto& skier = _rules.skier();
     canvas.fillScreen(Snow);
@@ -295,7 +296,7 @@ void SlalomGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void SlalomGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void SlalomGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     const float side = std::sin(seconds * 2.0F);
     motion_game::drawDevice(canvas, Middle, 92, side * 16.0F, Theme.text, Theme.surface);

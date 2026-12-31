@@ -9,6 +9,8 @@
 #include "note_sound.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
+#include <apps/common/look/look.h>
 #include <algorithm>
 #include <apps/common/audio/adpcm_clip.h>
 #include <apps/common/audio/audio.h>
@@ -43,24 +45,7 @@ const lgfx::LVGLFont ValueFont{&font_noto_sans_semibold_32};
 // Digits only.
 const lgfx::LVGLFont ClockFont{&font_noto_sans_semibold_64};
 
-std::unique_ptr<lgfx::LGFX_Sprite> createSprite()
-{
-    auto sprite = std::make_unique<lgfx::LGFX_Sprite>(&GetHAL().gfxCanvas());
-    sprite->setColorDepth(GetHAL().gfxCanvas().getColorDepth());
-    sprite->setPsram(true);
-    sprite->setMargin(GetHAL().gfxCanvas().margin());
-    if (sprite->createSprite(ScreenSize, ScreenSize) == nullptr) {
-        return nullptr;
-    }
-    return sprite;
-}
-
-void copy(const lgfx::LGFX_Sprite& from, lgfx::LGFX_Sprite& to)
-{
-    std::memcpy(to.getBuffer(), from.getBuffer(), from.bufferLength());
-}
-
-void drawBell(lgfx::LGFX_Sprite& canvas, int x, int y, std::uint32_t color)
+void drawBell(gfx::Canvas& canvas, int x, int y, std::uint32_t color)
 {
     canvas.fillSmoothCircle(x, y - 19, 4, color);
     canvas.fillSmoothRoundRect(x - 14, y - 17, 28, 36, 14, color);
@@ -81,10 +66,12 @@ RingView::RingView(std::string title, std::string subtitle, const Style& style, 
       _buzzed_at(now - BuzzEveryMs)
 {
     // Without memory it only plays.
-    _behind = createSprite();
-    _canvas = _behind != nullptr ? createSprite() : nullptr;
+    _behind = gfx::Canvas::like(GetHAL().gfxCanvas());
+    _canvas = _behind != nullptr ? gfx::Canvas::like(GetHAL().gfxCanvas()) : nullptr;
     if (_canvas != nullptr) {
-        copy(GetHAL().gfxCanvas(), *_behind);
+        // An alarm gives light with any theme.
+        _canvas->setOnBlack(look::isBlack() && !style.loud);
+        _behind->copy(GetHAL().gfxCanvas());
     }
     // An endless sound would cover it.
     audio::pause_source(true);
@@ -129,7 +116,7 @@ RingView::~RingView()
     screen_off::endFade();
     GetHAL().setBackLightBrightness(_usual_light);
     if (_canvas != nullptr) {
-        copy(*_behind, GetHAL().gfxCanvas());
+        GetHAL().gfxCanvas().copy(*_behind);
         GetHAL().presentGfx();
     }
     // The answer is not for the app.
@@ -239,7 +226,7 @@ RingView::Answer RingView::update(std::uint32_t now)
     if (_canvas != nullptr && now - _drawn_at >= FrameMs) {
         _drawn_at = now;
         draw(now - _started_at);
-        copy(*_canvas, GetHAL().gfxCanvas());
+        GetHAL().gfxCanvas().copy(*_canvas);
         GetHAL().presentGfx();
     }
     return Answer::None;

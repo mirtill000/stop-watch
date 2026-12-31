@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_safe_heist_sharp;
+
 static const uint16_t image_app_safe_heist_palette[] = {
     0x0e3a, 0x0e42, 0x0e4a, 0x105b, 0x115b, 0x1263, 0x1384, 0x13ff, 0x147c, 0x1484, 0x14ff, 0x157c, 0x16a5, 0x17f6, 0x18c6, 0x18f6,
     0x19a5, 0x1cbe, 0x1cc6, 0x1cf7, 0x1de7, 0x2af6, 0x2bf6, 0x2e42, 0x2f42, 0x2fec, 0x3163, 0x3263, 0x34ff, 0x3584, 0x35ff, 0x3684,
@@ -198,4 +200,5 @@ const gfx_image_dsc_t image_app_safe_heist = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_safe_heist_palette,
+    .sharp = &image_app_safe_heist_sharp,
 };

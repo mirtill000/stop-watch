@@ -40,6 +40,12 @@ void installInFolder(Folder folder, std::unique_ptr<mooncake::AppAbility> app);
 // Empty for apps listed in the main carousel.
 std::optional<Folder> folderOf(int appId);
 
+// They draw all the time: with fewer pixels they are quick, and they keep their colors with any theme.
+bool isGame(int appId);
+
+// The color that covers the screen between the menu and this app or folder: its own one, or the black of the theme.
+std::uint32_t coverColor(int appId, std::uint32_t own);
+
 // Empty for the folders of the main carousel.
 std::optional<Folder> parentOf(Folder folder);
 const char* folderName(Folder folder);

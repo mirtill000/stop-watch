@@ -8,6 +8,7 @@
 #include "../screensaver.h"
 #include "cat_garden.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <cstdint>
 
 namespace screensaver {
@@ -19,7 +20,7 @@ public:
     }
     void init(int width, int height, std::uint32_t now) override;
     bool update(std::uint32_t now) override;
-    void draw(lgfx::LGFX_Sprite& canvas) const override;
+    void draw(gfx::Canvas& canvas) const override;
 
 private:
     CatGarden _garden;
@@ -31,7 +32,7 @@ private:
     void transition();
     void chooseDestination();
     void startJump();
-    void drawShadow(lgfx::LGFX_Sprite& canvas) const;
+    void drawShadow(gfx::Canvas& canvas) const;
 
     State _state                  = State::Walk;
     bool _facing_right            = true;

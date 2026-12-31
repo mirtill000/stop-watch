@@ -7,6 +7,7 @@
 
 #include "clean_signal.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/app_launcher/shortcut.h>
 #include <apps/app_quick_keys/key_store.h>
@@ -312,8 +313,7 @@ void AppRemotes::buildMenu()
     _menu->setTheme(MenuTheme);
     _menu->init(std::move(_sections));
     _sections.clear();
-    _menu->setOverlayDrawCallback(
-        [](lgfx::LGFX_Sprite& canvas) { ::view::getToastManager().draw(canvas, BackgroundColor); });
+    _menu->setOverlayDrawCallback([](gfx::Canvas& canvas) { ::view::getToastManager().draw(canvas, BackgroundColor); });
     const int selected = std::clamp(page().selected, 0, static_cast<int>(_item_slots.size()) - 1);
     if (selected > 0) {
         _menu->moveTo(selected);

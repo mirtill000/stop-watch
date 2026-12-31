@@ -6,6 +6,7 @@
 #include "heist_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/duo_game/feel.h>
@@ -47,7 +48,7 @@ std::uint8_t byte(float part)
 }
 
 // An ear, for who listens.
-void drawEar(lgfx::LGFX_Sprite& canvas, int x, int y, std::uint32_t outline, std::uint32_t skin)
+void drawEar(gfx::Canvas& canvas, int x, int y, std::uint32_t outline, std::uint32_t skin)
 {
     canvas.fillEllipse(x, y - 8, 24, 27, outline);
     canvas.fillSmoothCircle(x - 6, y + 20, 14, outline);
@@ -230,7 +231,7 @@ void HeistGame::receiveState(const duo::Message& message)
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void HeistGame::drawListener(lgfx::LGFX_Sprite& canvas) const
+void HeistGame::drawListener(gfx::Canvas& canvas) const
 {
     canvas.fillScreen(Theme.background);
     if (_since_click < RingSeconds) {
@@ -264,7 +265,7 @@ void HeistGame::drawListener(lgfx::LGFX_Sprite& canvas) const
     write(canvas, std::to_string(_score).c_str(), 210, 120, HeaderFont, Theme.secondary, Theme.background);
 }
 
-void HeistGame::draw(lgfx::LGFX_Sprite& canvas)
+void HeistGame::draw(gfx::Canvas& canvas)
 {
     if (!_turns || _safe == nullptr) {
         drawListener(canvas);
@@ -277,7 +278,7 @@ void HeistGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void HeistGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void HeistGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     if (numb()) {
         canvas.fillSmoothCircle(Middle, 82, 44, Theme.surface);

@@ -9,11 +9,9 @@
 
 #include <cstdint>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace pet {
 
@@ -34,6 +32,6 @@ struct Pose {
 };
 
 // Standing on the ground at y, with x in the middle. The size is the width of an adult.
-void draw(lgfx::LGFX_Sprite& canvas, const Pet& pet, int x, int y, int size, const Pose& pose);
+void draw(gfx::Canvas& canvas, const Pet& pet, int x, int y, int size, const Pose& pose);
 
 }  // namespace pet

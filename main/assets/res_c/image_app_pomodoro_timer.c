@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_pomodoro_timer_sharp;
+
 static const uint16_t image_app_pomodoro_timer_palette[] = {
     0x0cfb, 0x0ffc, 0x131d, 0x1666, 0x16fe, 0x19ff, 0x331d, 0x33fd, 0x3776, 0x3a84, 0x3aa5, 0x3ac7, 0x3bc6, 0x3ce7, 0x50fc, 0x532d,
     0x57fe, 0x5ad7, 0x5aff, 0x6dfb, 0x743d, 0x74fd, 0x7786, 0x77fe, 0x7a8c, 0x7bad, 0x7bce, 0x7cef, 0x91fc, 0x943d, 0x94fd, 0x9896,
@@ -187,4 +189,5 @@ const gfx_image_dsc_t image_app_pomodoro_timer = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_pomodoro_timer_palette,
+    .sharp = &image_app_pomodoro_timer_sharp,
 };

@@ -6,6 +6,7 @@
 #include "tiles_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/motion/motion_input.h>
@@ -43,7 +44,7 @@ int placeOf(int cell)
     return cell * (TileSize + TileGap);
 }
 
-void drawTile(lgfx::LGFX_Sprite& canvas, int x, int y, std::uint8_t power, int size = TileSize)
+void drawTile(gfx::Canvas& canvas, int x, int y, std::uint8_t power, int size = TileSize)
 {
     const std::uint32_t color = TileColors[std::min<std::size_t>(power, TileColors.size() - 1)];
     const int inset           = (TileSize - size) / 2;
@@ -199,7 +200,7 @@ void TilesGame::step()
     }
 }
 
-void TilesGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
+void TilesGame::draw(gfx::Canvas& canvas, float progress)
 {
     _redraw            = false;
     const int all_size = placeOf(Size) - TileGap + Border * 2;

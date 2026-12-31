@@ -6,6 +6,7 @@
 #include "app_beacons.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/ble/ble_text.h>
@@ -36,7 +37,7 @@ std::string beaconName(const BleDevice& device)
 }
 
 // Lines of whole words, or parts of the words that are too long. Returns the height of the next line.
-int drawText(lgfx::LGFX_Sprite& canvas, std::string_view text, int y, int pitch)
+int drawText(gfx::Canvas& canvas, std::string_view text, int y, int pitch)
 {
     constexpr int Width = 204;
     while (!text.empty()) {

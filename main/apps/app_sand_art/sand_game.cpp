@@ -6,6 +6,7 @@
 #include "sand_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
@@ -99,7 +100,7 @@ void SandGame::step(const motion_game::Controls& controls)
     }
 }
 
-void SandGame::drawPalette(lgfx::LGFX_Sprite& canvas) const
+void SandGame::drawPalette(gfx::Canvas& canvas) const
 {
     constexpr int Width = 216;
     constexpr int Pace  = 26;
@@ -118,7 +119,7 @@ void SandGame::drawPalette(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void SandGame::draw(lgfx::LGFX_Sprite& canvas)
+void SandGame::draw(gfx::Canvas& canvas)
 {
     std::array<std::uint16_t, static_cast<std::size_t>(glass::Size) * CellSize> lines{};
     for (int y = 0; y < GridSize; ++y) {
@@ -158,7 +159,7 @@ void SandGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void SandGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void SandGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     constexpr int Y = 92;
     // A box that leans: the sand stays level and falls straight down.

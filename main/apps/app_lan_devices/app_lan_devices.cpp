@@ -6,6 +6,7 @@
 #include "app_lan_devices.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/audio/audio.h>
 #include <apps/common/connection/network_consent.h>
 #include <apps/common/lan_device/lan_device_text.h>

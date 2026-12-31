@@ -6,6 +6,7 @@
 #include "bricks_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/glass.h>
 #include <apps/common/audio/audio.h>
@@ -211,7 +212,7 @@ void BricksGame::hitPaddle()
     audio::play_tone(420, 0.03F);
 }
 
-void BricksGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
+void BricksGame::draw(gfx::Canvas& canvas, float progress)
 {
     for (int row = 0; row < Rows; ++row) {
         for (int column = 0; column < Columns; ++column) {

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <cstdint>
 #include <string>
 
@@ -13,9 +14,9 @@
 namespace splash {
 
 // The wheel turns with the seconds and stops.
-void draw(lgfx::LGFX_Sprite& canvas, float seconds, const std::string& version);
+void draw(gfx::Canvas& canvas, float seconds, const std::string& version);
 
 // The same picture with a text in the place of the version and a bar in the panel, from 0 to 100.
-void drawProgress(lgfx::LGFX_Sprite& canvas, const char* text, int percent);
+void drawProgress(gfx::Canvas& canvas, const char* text, int percent);
 
 }  // namespace splash

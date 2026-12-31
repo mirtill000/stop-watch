@@ -37,6 +37,7 @@
 #include "app_motion_guard/app_motion_guard.h"
 #include "app_motion_test/app_motion_test.h"
 #include "app_night_clock/app_night_clock.h"
+#include "app_watch/app_watch.h"
 #include "app_noise/app_noise.h"
 #include "app_paper_pilot/app_paper_pilot.h"
 #include "app_pet/app_pet.h"

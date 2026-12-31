@@ -7,6 +7,7 @@
 
 #include "game.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <assets/gfx_image.h>
 #include <cstdint>
 #include <hal/hal.h>
@@ -58,8 +59,8 @@ private:
     void saveGame() const;
     void showCard();
     void draw();
-    void drawHeader(lgfx::LGFX_Sprite& canvas) const;
-    void drawCard(lgfx::LGFX_Sprite& canvas);
+    void drawHeader(gfx::Canvas& canvas) const;
+    void drawCard(gfx::Canvas& canvas);
     void countFrame(std::uint32_t now);
 
     GameInfo _info;

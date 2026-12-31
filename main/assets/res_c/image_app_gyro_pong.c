@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_gyro_pong_sharp;
+
 static const uint16_t image_app_gyro_pong_palette[] = {
     0x037a, 0x047a, 0x0793, 0x0893, 0x0bac, 0x0c6b, 0x0cb4, 0x0cdb, 0x0ce3, 0x0d6b, 0x0ddb, 0x0de3, 0x0e6b, 0x0ebc, 0x0fcd, 0x10bd,
     0x10cd, 0x14e6, 0x15d6, 0x1664, 0x1764, 0x17f6, 0x18ff, 0x19ef, 0x247a, 0x2482, 0x257a, 0x2893, 0x2cb4, 0x2e6b, 0x2f6b, 0x30cd,
@@ -195,4 +197,5 @@ const gfx_image_dsc_t image_app_gyro_pong = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_gyro_pong_palette,
+    .sharp = &image_app_gyro_pong_sharp,
 };

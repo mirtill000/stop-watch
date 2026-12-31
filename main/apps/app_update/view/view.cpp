@@ -6,6 +6,7 @@
 #include "view.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <assets/assets.h>
 #include <cmath>
@@ -44,8 +45,8 @@ void configureSpring(uitk::AnimateValue& animation, float visualDuration, float 
     options.bounce         = bounce;
 }
 
-void drawText(lgfx::LGFX_Sprite& canvas, const lgfx::LVGLFont& font, const std::string& text, int y,
-              std::uint32_t color, std::uint32_t background)
+void drawText(gfx::Canvas& canvas, const lgfx::LVGLFont& font, const std::string& text, int y, std::uint32_t color,
+              std::uint32_t background)
 {
     canvas.setFont(&font);
     canvas.setTextColor(color);

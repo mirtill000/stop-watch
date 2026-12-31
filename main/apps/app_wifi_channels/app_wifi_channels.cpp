@@ -6,6 +6,7 @@
 #include "app_wifi_channels.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <assets/assets.h>

@@ -7,6 +7,7 @@
 
 #include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <cmath>
 #include <tools/random/random.hpp>
@@ -231,7 +232,7 @@ bool StarryNightScreensaver::updateMeteor(std::uint32_t elapsed)
     return true;
 }
 
-void StarryNightScreensaver::draw(lgfx::LGFX_Sprite& canvas) const
+void StarryNightScreensaver::draw(gfx::Canvas& canvas) const
 {
     canvas.clear(TFT_BLACK);
     const auto draw_lights = [&canvas](const std::vector<Light>& lights) {

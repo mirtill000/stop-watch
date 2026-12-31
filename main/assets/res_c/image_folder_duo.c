@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_folder_duo_sharp;
+
 static const uint16_t image_folder_duo_palette[] = {
     0x115b, 0x1163, 0x125b, 0x1394, 0x147c, 0x1484, 0x15bd, 0x15c5, 0x169d, 0x18be, 0x18c6, 0x1995, 0x19c6, 0x1cae, 0x325b, 0x3263,
     0x335b, 0x339c, 0x3484, 0x35c5, 0x36a5, 0x37a5, 0x37f6, 0x39c6, 0x3bef, 0x3cb6, 0x3db6, 0x5263, 0x5273, 0x539c, 0x5484, 0x549c,
@@ -158,4 +160,5 @@ const gfx_image_dsc_t image_folder_duo = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_folder_duo_palette,
+    .sharp = &image_folder_duo_sharp,
 };

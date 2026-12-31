@@ -5,6 +5,7 @@
 #include "rps_screensaver.h"
 #include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <assets/assets.h>
 #include <cmath>
@@ -159,7 +160,7 @@ bool RpsScreensaver::update(std::uint32_t now)
     return true;
 }
 
-void RpsScreensaver::draw(lgfx::LGFX_Sprite& canvas) const
+void RpsScreensaver::draw(gfx::Canvas& canvas) const
 {
     constexpr std::array<const gfx_image_dsc_t*, 3> Images = {&image_rps_rock, &image_rps_scissors, &image_rps_paper};
     canvas.clear(TFT_BLACK);

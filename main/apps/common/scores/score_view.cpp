@@ -5,6 +5,7 @@
  */
 #include "score_view.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/image.h>
 #include <apps/common/motion_game/drawing.h>
@@ -56,7 +57,7 @@ std::uint32_t colorOf(Medal medal)
     return colorsOf(medal).disc;
 }
 
-void drawMedal(lgfx::LGFX_Sprite& canvas, int x, int y, int radius, Medal medal)
+void drawMedal(gfx::Canvas& canvas, int x, int y, int radius, Medal medal)
 {
     const auto colors = colorsOf(medal);
     const int line    = std::max(2, radius / 9);
@@ -92,7 +93,7 @@ const gfx_image_dsc_t* iconOf(const std::string& app)
     return nullptr;
 }
 
-void drawGoal(lgfx::LGFX_Sprite& canvas, const motion_game::Theme& theme, const GoalCard& card)
+void drawGoal(gfx::Canvas& canvas, const motion_game::Theme& theme, const GoalCard& card)
 {
     canvas.fillScreen(theme.background);
     write(canvas, card.header.c_str(), Middle, 20, SmallFont, theme.secondary, theme.background);

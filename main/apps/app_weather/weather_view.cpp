@@ -6,6 +6,7 @@
 #include "weather_view.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <assets/assets.h>
 #include <cmath>
 #include <hal/hal.h>
@@ -31,7 +32,7 @@ constexpr const char* Weekdays[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "S
 // Drawn around a center; the size is the width of the picture.
 class SkyPainter {
 public:
-    SkyPainter(lgfx::LGFX_Sprite& canvas, int x, int y, int size, std::uint32_t background)
+    SkyPainter(gfx::Canvas& canvas, int x, int y, int size, std::uint32_t background)
         : _canvas(canvas), _x(x), _y(y), _size(static_cast<float>(size)), _background(background)
     {
     }
@@ -142,7 +143,7 @@ private:
         }
     }
 
-    lgfx::LGFX_Sprite& _canvas;
+    gfx::Canvas& _canvas;
     int _x;
     int _y;
     float _size;
@@ -153,8 +154,10 @@ private:
 
 namespace weather {
 
-void drawSky(lgfx::LGFX_Sprite& canvas, int x, int y, int size, std::uint32_t background, Sky sky, bool night)
+void drawSky(gfx::Canvas& canvas, int x, int y, int size, std::uint32_t background, Sky sky, bool night)
 {
+    background = canvas.tint(background);
+    const gfx::TrueColors keep(canvas);
     SkyPainter(canvas, x, y, size, background).draw(sky, night);
 }
 

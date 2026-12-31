@@ -24,6 +24,7 @@ public:
 
 private:
     void stop();
+    void begin(const Registration& registration, std::uint32_t now);
     std::unique_ptr<Screensaver> _screensaver;
     std::uint32_t _last_activity = 0;
     std::uint32_t _updated_at    = 0;
@@ -31,6 +32,7 @@ private:
     bool _preview_mode           = false;
     bool _awaiting_release       = false;
     bool _hint                   = false;
+    bool _was_dense              = false;
 };
 
 }  // namespace screensaver

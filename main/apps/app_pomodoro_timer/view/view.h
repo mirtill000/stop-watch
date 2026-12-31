@@ -10,11 +10,9 @@
 #include <smooth_ui_toolkit.hpp>
 #include <uitk/short_namespace.hpp>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace view {
 
@@ -64,7 +62,7 @@ private:
 
     static Layout idleLayout();
     static Layout layoutFor(PomodoroPanel panel);
-    static void drawRectangle(lgfx::LGFX_Sprite& canvas, const PanelVisual& panel, std::uint32_t color);
+    static void drawRectangle(gfx::Canvas& canvas, const PanelVisual& panel, std::uint32_t color);
     static void preparePanelAnimation(PanelAnimation& animation);
     static void teleportPanel(PanelAnimation& animation, const PanelVisual& panel);
     static void movePanel(PanelAnimation& animation, const PanelVisual& panel);
@@ -74,7 +72,7 @@ private:
     static bool panelAnimationDone(PanelAnimation& animation);
 
     void applyAnimations(std::uint32_t currentTime, bool force = false);
-    void draw(lgfx::LGFX_Sprite& canvas);
+    void draw(gfx::Canvas& canvas);
     void renderIfRequested();
 
     std::array<PanelAnimation, 3> _panel_animations;

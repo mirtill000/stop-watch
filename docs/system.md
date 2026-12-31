@@ -73,7 +73,7 @@ Versions 0.21.0 and 0.30.0, requested by the user. Compiled and seen in the simu
 
 | Folder | Apps, in order (0.30.0) |
 |---|---|
-| Daily | Weather, Alarm & Timer, Assistant, Lists, Pomodoro, Night Clock, Voice Memos, QR Codes |
+| Daily | Weather, Alarm & Timer, Assistant, Lists, Pomodoro, Watch, Night Clock, Voice Memos, QR Codes |
 | Control | Remotes, Quick Keys, Universal Remote, BLE Remote, IR Copy, IR Analyzer |
 | Lab | Wi-Fi Scan, Wi-Fi Signal, Wi-Fi Channels, Wi-Fi Guard, LAN Devices, LAN Ports, BLE Scan, BLE Finder, BLE Trackers, Beacon Reader |
 | Tools | Light, Stopwatch, Bubble Level, Motion Guard, Tuner, Sound Maker, Spectrum, Noise |

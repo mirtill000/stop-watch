@@ -28,12 +28,13 @@ bool inside(int x, int y)
 }
 
 // What was never sent is black: the glass does not show it.
-Pixels send(Renderer& renderer, const Pixels& canvas, int rotation, bool backwards = false)
+Pixels send(Renderer& renderer, const Pixels& canvas, int rotation, bool backwards = false, bool dense = false,
+            const EdgeLight& edge = {})
 {
     Pixels panel(static_cast<std::size_t>(PanelSize) * PanelSize, 0);
     // As the buffers of the display: two pixels at once.
     alignas(4) static std::array<std::uint16_t, StripPixels> pixels;
-    renderer.begin(canvas.data(), rotation);
+    renderer.begin(canvas.data(), rotation, dense, edge);
     for (int count = 0; count < StripCount; ++count) {
         std::fill(pixels.begin(), pixels.end(), Marker);
         const auto strip = renderer.fill(backwards ? StripCount - 1 - count : count, pixels.data());
@@ -154,29 +155,30 @@ void testSwapped()
 }
 
 // Only what changed is sent, and the panel is always as if everything were.
-void testShown()
+void testShown(bool dense)
 {
+    const int side = dense ? PanelSize : BufferSize;
     std::mt19937 random(11);
     const auto below = [&](int limit) { return static_cast<int>(random() % static_cast<unsigned>(limit)); };
     for (int rotation = 0; rotation < 4; ++rotation) {
         Shown shown;
         Renderer whole(false);
         std::array<Renderer, 2> partial{Renderer(false, &shown), Renderer(false, &shown)};
-        Pixels canvas(BufferPixels, Blue);
+        Pixels canvas(static_cast<std::size_t>(side) * side, Blue);
         Pixels panel(static_cast<std::size_t>(PanelSize) * PanelSize, 0);
         alignas(4) static std::array<std::uint16_t, StripPixels> pixels;
         for (int picture = 0; picture < 60; ++picture) {
             // Nothing, a pixel, or a rectangle, that may be a color that is already there.
-            const int width  = picture % 5 == 0 ? 0 : (picture % 5 == 1 ? 1 : 1 + below(BufferSize));
-            const int height = picture % 5 == 1 ? 1 : 1 + below(BufferSize);
-            const int left   = below(BufferSize);
-            const int top    = below(BufferSize);
+            const int width  = picture % 5 == 0 ? 0 : (picture % 5 == 1 ? 1 : 1 + below(side));
+            const int height = picture % 5 == 1 ? 1 : 1 + below(side);
+            const int left   = below(side);
+            const int top    = below(side);
             const auto color = static_cast<std::uint16_t>(picture % 7 == 3 ? Blue : random());
             bool changed     = false;
-            for (int y = top; y < std::min(BufferSize, top + height); ++y) {
-                for (int x = left; x < std::min(BufferSize, left + width); ++x) {
-                    changed                    = changed || canvas[y * BufferSize + x] != color;
-                    canvas[y * BufferSize + x] = color;
+            for (int y = top; y < std::min(side, top + height); ++y) {
+                for (int x = left; x < std::min(side, left + width); ++x) {
+                    changed              = changed || canvas[y * side + x] != color;
+                    canvas[y * side + x] = color;
                 }
             }
             if (picture == 40) {
@@ -185,7 +187,7 @@ void testShown()
             }
             int sent = 0;
             for (auto& renderer : partial) {
-                renderer.begin(canvas.data(), rotation);
+                renderer.begin(canvas.data(), rotation, dense);
             }
             for (int index = 0; index < StripCount; ++index) {
                 const auto strip = partial[random() % 2].fill(index, pixels.data());
@@ -197,10 +199,83 @@ void testShown()
                                 panel.begin() + (strip.y + row) * PanelSize + strip.x);
                 }
             }
-            CHECK(panel == send(whole, canvas, rotation));
+            CHECK(panel == send(whole, canvas, rotation, false, dense));
             CHECK(changed || picture == 0 || picture == 40 || sent == 0);
             // A pixel costs a small part, also when it is on two strips.
             CHECK(picture % 5 != 1 || picture == 40 || sent <= 3 * StripRows * 32);
+        }
+    }
+}
+
+// A dense canvas is the panel, turned.
+void testDense()
+{
+    std::mt19937 random(5);
+    Pixels canvas(DensePixels);
+    std::generate(canvas.begin(), canvas.end(), [&]() { return static_cast<std::uint16_t>(random()); });
+    Renderer renderer(true);
+    for (int rotation = 0; rotation < 4; ++rotation) {
+        const auto panel = send(renderer, canvas, rotation, rotation == 2, true);
+        int wrong        = 0;
+        for (int y = 0; y < PanelSize; ++y) {
+            for (int x = 0; x < PanelSize; ++x) {
+                const auto from = toPicture({x, y}, rotation);
+                wrong += panel[y * PanelSize + x] != (inside(x, y) ? canvas[from.y * PanelSize + from.x] : 0);
+            }
+        }
+        CHECK(wrong == 0);
+    }
+}
+
+// The ring is over the picture, starts at the top for who looks, and only its changes are sent.
+void testEdge()
+{
+    constexpr std::uint16_t Red  = 0xF800;
+    constexpr std::uint16_t Gray = 0x2104;
+    for (int rotation = 0; rotation < 4; ++rotation) {
+        for (const bool dense : {false, true}) {
+            const Pixels canvas(dense ? DensePixels : BufferPixels, Blue);
+            Shown shown;
+            Renderer whole(true);
+            Renderer partial(true, &shown);
+            Pixels panel(static_cast<std::size_t>(PanelSize) * PanelSize, 0);
+            alignas(4) static std::array<std::uint16_t, StripPixels> pixels;
+            for (const int amount : {0, 180, 181, 185, 360, 361, 540, 700, 720, 720, 0, 5, -1}) {
+                EdgeLight edge;
+                edge.color  = amount < 0 ? 0 : Red;
+                edge.track  = amount < 0 ? 0 : (amount == 540 ? Gray : 0);
+                edge.amount = std::max(0, amount);
+                partial.begin(canvas.data(), rotation, dense, edge);
+                int sent = 0;
+                for (int index = 0; index < StripCount; ++index) {
+                    const auto strip = partial.fill(index, pixels.data());
+                    sent += strip.width * strip.height;
+                    for (int row = 0; row < strip.height && strip.width > 0; ++row) {
+                        std::copy_n(pixels.begin() + row * strip.width, strip.width,
+                                    panel.begin() + (strip.y + row) * PanelSize + strip.x);
+                    }
+                }
+                CHECK(panel == send(whole, canvas, rotation, false, dense, edge));
+                CHECK((amount != 181 && amount != 361) || sent < PanelSize * PanelSize / 10);
+                if (amount == 180) {
+                    // A quarter: the upper right, turned with the picture.
+                    const auto at = [&](int x, int y) {
+                        for (int py = 0; py < PanelSize; ++py) {
+                            for (int px : {0, 1, 2, 3, 68, 69, 70, 71, 394, 395, 396, 397, 462, 463, 464, 465}) {
+                                const auto seen = toPicture({px, py}, rotation);
+                                if (seen.x == x && seen.y == y) {
+                                    return panel[py * PanelSize + px];
+                                }
+                            }
+                        }
+                        return Marker;
+                    };
+                    const auto red = static_cast<std::uint16_t>(Red << 8 | Red >> 8);
+                    CHECK(at(396, 70) == red);
+                    CHECK(at(396, 395) == Blue && at(70, 70) == Blue && at(70, 395) == Blue);
+                }
+            }
+            CHECK(panel == send(whole, canvas, rotation, false, dense));
         }
     }
 }
@@ -212,7 +287,10 @@ int main()
     testWhole();
     testPlaces();
     testSwapped();
-    testShown();
+    testShown(false);
+    testShown(true);
+    testDense();
+    testEdge();
     testTouchPlaces();
     return finish();
 }

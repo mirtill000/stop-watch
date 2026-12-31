@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_motion_test_sharp;
+
 static const uint16_t image_app_motion_test_palette[] = {
     0x1353, 0x135b, 0x1453, 0x157c, 0x167c, 0x19be, 0x1be7, 0x1cbe, 0x1d95, 0x1dbe, 0x1ddf, 0x1de7, 0x1fdf, 0x335b, 0x345b, 0x355b,
     0x357c, 0x3584, 0x37a5, 0x39c6, 0x3a74, 0x3a7c, 0x3be7, 0x3cbe, 0x3cc6, 0x3d95, 0x3d9d, 0x3dbe, 0x3dc6, 0x3de7, 0x3ee7, 0x513a,
@@ -156,4 +158,5 @@ const gfx_image_dsc_t image_app_motion_test = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_motion_test_palette,
+    .sharp = &image_app_motion_test_sharp,
 };

@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_folder_games_sharp;
+
 static const uint16_t image_folder_games_palette[] = {
     0x09d3, 0x0ddc, 0x0de4, 0x11e5, 0x11ed, 0x11fd, 0x12ed, 0x15ee, 0x16fe, 0x19f7, 0x19ff, 0x1aff, 0x29d3, 0x2ddc, 0x2ee4, 0x31e5,
     0x32e5, 0x32ed, 0x35f6, 0x36f6, 0x36fe, 0x4ad3, 0x4adb, 0x4df4, 0x4edc, 0x4ee4, 0x52ed, 0x52f5, 0x53f5, 0x56f6, 0x57fe, 0x5aff,
@@ -145,4 +147,5 @@ const gfx_image_dsc_t image_folder_games = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_folder_games_palette,
+    .sharp = &image_folder_games_sharp,
 };

@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_weather_sharp;
+
 static const uint16_t image_app_weather_palette[] = {
     0x05dd, 0x07d5, 0x098c, 0x0994, 0x0a84, 0x0a8c, 0x0b84, 0x0ea5, 0x14ff, 0x1544, 0x163c, 0x1644, 0x16f7, 0x17f7, 0x186d, 0x1975,
     0x19a6, 0x1b9e, 0x1bd7, 0x1bdf, 0x1ec7, 0x1ecf, 0x25ac, 0x25e5, 0x27a4, 0x29fe, 0x2ead, 0x30e6, 0x325c, 0x3644, 0x364c, 0x377d,
@@ -161,4 +163,5 @@ const gfx_image_dsc_t image_app_weather = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_weather_palette,
+    .sharp = &image_app_weather_sharp,
 };

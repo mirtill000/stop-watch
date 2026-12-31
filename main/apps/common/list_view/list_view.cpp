@@ -6,6 +6,7 @@
 #include "list_view.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/glass.h>
 #include <apps/common/audio/audio.h>
@@ -48,7 +49,7 @@ void configureSpring(uitk::AnimateValue& animation, float visualDuration, float 
     options.bounce         = bounce;
 }
 
-void drawMark(lgfx::LGFX_Sprite& canvas, int x, int y, bool done, const view::ListTheme& theme)
+void drawMark(gfx::Canvas& canvas, int x, int y, bool done, const view::ListTheme& theme)
 {
     canvas.fillSmoothCircle(x, y, MarkRadius, done ? theme.accent : theme.track);
     if (done) {
@@ -200,7 +201,7 @@ void ListView::draw(std::uint32_t now)
     }
 }
 
-void ListView::drawRow(lgfx::LGFX_Sprite& canvas, const ListRow& row, int y) const
+void ListView::drawRow(gfx::Canvas& canvas, const ListRow& row, int y) const
 {
     canvas.fillSmoothRoundRect(RowX, y, RowWidth, RowHeight, RowRadius, _theme.surface);
     if (row.mark != ListMark::None) {
@@ -252,7 +253,7 @@ std::string asciiText(std::string_view text)
     return ascii;
 }
 
-std::string fitText(lgfx::LGFX_Sprite& canvas, const void* font, std::string_view text, int width)
+std::string fitText(gfx::Canvas& canvas, const void* font, std::string_view text, int width)
 {
     const auto* gfx_font = static_cast<const lgfx::LVGLFont*>(font);
     std::string ascii    = asciiText(text);
@@ -265,7 +266,7 @@ std::string fitText(lgfx::LGFX_Sprite& canvas, const void* font, std::string_vie
     return ascii + "...";
 }
 
-void drawSignalBars(lgfx::LGFX_Sprite& canvas, int x, int bottom, int bars, std::uint32_t on, std::uint32_t off)
+void drawSignalBars(gfx::Canvas& canvas, int x, int bottom, int bars, std::uint32_t on, std::uint32_t off)
 {
     for (int bar = 0; bar < 4; ++bar) {
         const int height = 7 + bar * 5;
@@ -273,8 +274,7 @@ void drawSignalBars(lgfx::LGFX_Sprite& canvas, int x, int bottom, int bars, std:
     }
 }
 
-void drawBusyDot(lgfx::LGFX_Sprite& canvas, int x, int y, std::uint32_t now, std::uint32_t color,
-                 std::uint32_t background)
+void drawBusyDot(gfx::Canvas& canvas, int x, int y, std::uint32_t now, std::uint32_t color, std::uint32_t background)
 {
     const float wave = 0.5F + 0.5F * std::sin(static_cast<float>(now % 1200U) / 1200.0F * 6.2831853F);
     const auto halo =

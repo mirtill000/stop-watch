@@ -6,6 +6,7 @@
 #include "drawing.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/gfx/canvas_pixels.h>
 #include <array>
 #include <cmath>
@@ -20,9 +21,9 @@ Point around(float degrees, float radius, int x, int y)
             y - static_cast<int>(std::lround(std::cos(degrees * Radians) * radius))};
 }
 
-std::unique_ptr<lgfx::LGFX_Sprite> createSprite(int width, int height, int margin)
+std::unique_ptr<gfx::Canvas> createSprite(int width, int height, int margin)
 {
-    auto sprite = std::make_unique<lgfx::LGFX_Sprite>(&GetHAL().gfxCanvas());
+    auto sprite = std::make_unique<gfx::Canvas>(&GetHAL().gfxCanvas());
     sprite->setColorDepth(GetHAL().gfxCanvas().getColorDepth());
     sprite->setPsram(true);
     sprite->setMargin(static_cast<std::uint16_t>(margin));
@@ -32,14 +33,14 @@ std::unique_ptr<lgfx::LGFX_Sprite> createSprite(int width, int height, int margi
     return sprite;
 }
 
-rotated_picture::Picture pictureOf(lgfx::LGFX_Sprite& sprite)
+rotated_picture::Picture pictureOf(gfx::Canvas& sprite)
 {
     const gfx::CanvasPixels<std::uint16_t> pixels(sprite);
     return {pixels.row(0), sprite.width(), sprite.height(),
             (sprite.getColorDepth() & lgfx::color_depth_t::nonswapped) == 0, -pixels.first};
 }
 
-void write(lgfx::LGFX_Sprite& canvas, const char* text, int x, int y, const lgfx::IFont& font, std::uint32_t color,
+void write(gfx::Canvas& canvas, const char* text, int x, int y, const lgfx::IFont& font, std::uint32_t color,
            std::uint32_t background, lgfx::textdatum_t datum)
 {
     canvas.setFont(&font);
@@ -49,7 +50,7 @@ void write(lgfx::LGFX_Sprite& canvas, const char* text, int x, int y, const lgfx
     canvas.drawString(text, x, y);
 }
 
-void drawDevice(lgfx::LGFX_Sprite& canvas, int x, int y, float degrees, std::uint32_t outline, std::uint32_t body)
+void drawDevice(gfx::Canvas& canvas, int x, int y, float degrees, std::uint32_t outline, std::uint32_t body)
 {
     constexpr float Reach    = 56.57F;
     constexpr float Corner   = 18.0F;

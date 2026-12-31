@@ -6,6 +6,7 @@
 #include "slider_item.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <assets/assets.h>
 #include <cmath>
@@ -151,7 +152,7 @@ bool SliderItem::update(std::uint32_t currentTime)
     return changed;
 }
 
-void SliderItem::draw(lgfx::LGFX_Sprite& canvas, const ItemVisualState& state) const
+void SliderItem::draw(gfx::Canvas& canvas, const ItemVisualState& state) const
 {
     const auto& frame                 = state.frame;
     const float edit_mix              = std::clamp(_last_edit_mix, EditVisualMin, EditVisualMax);

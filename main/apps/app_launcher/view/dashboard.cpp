@@ -7,6 +7,7 @@
 
 #include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <array>
 #include <apps/app_alarms/alarm_service.h>
@@ -46,9 +47,6 @@ constexpr int TileStep  = TileWidth + 12;
 
 constexpr int SelectorPadding = 6;
 
-// Half of those of the launcher.
-constexpr int IconSize = 50;
-
 // The same bar of the launcher.
 constexpr int PanelX      = glass::First;
 constexpr int PanelY      = 212;
@@ -80,7 +78,7 @@ void configure(uitk::AnimateValue& animation, float duration, float bounce)
     animation.springOptions().bounce         = bounce;
 }
 
-void drawText(lgfx::LGFX_Sprite& canvas, const lgfx::LVGLFont& font, std::uint32_t color, std::uint32_t background,
+void drawText(gfx::Canvas& canvas, const lgfx::LVGLFont& font, std::uint32_t color, std::uint32_t background,
               const std::string& text, int x, int y)
 {
     canvas.setFont(&font);
@@ -498,7 +496,7 @@ void DashboardView::draw()
     }
 }
 
-void DashboardView::drawHold(lgfx::LGFX_Sprite& canvas, int y) const
+void DashboardView::drawHold(gfx::Canvas& canvas, int y) const
 {
     const auto& colors = night::palette();
     const int filled   = std::clamp(roundToInt(_hold_progress * glass::Size), 0, glass::Size);
@@ -515,7 +513,7 @@ void DashboardView::drawHold(lgfx::LGFX_Sprite& canvas, int y) const
     canvas.clearClipRect();
 }
 
-void DashboardView::drawMissed(lgfx::LGFX_Sprite& canvas) const
+void DashboardView::drawMissed(gfx::Canvas& canvas) const
 {
     constexpr int Height   = 22;
     constexpr int Longest  = 142;
@@ -529,7 +527,7 @@ void DashboardView::drawMissed(lgfx::LGFX_Sprite& canvas) const
     drawText(canvas, SmallFont, 0xFFFFFFU, alarms::Theme.accent, shown, ScreenSize / 2, -10);
 }
 
-void DashboardView::drawClock(lgfx::LGFX_Sprite& canvas, int shift) const
+void DashboardView::drawClock(gfx::Canvas& canvas, int shift) const
 {
     const int y = ClockY + shift;
     canvas.fillSmoothRoundRect(Margin, y, ScreenSize - Margin * 2, ClockHeight, TileRadius, night::palette().tile);
@@ -543,7 +541,7 @@ void DashboardView::drawClock(lgfx::LGFX_Sprite& canvas, int shift) const
     }
 }
 
-void DashboardView::drawWeather(lgfx::LGFX_Sprite& canvas, int x, int y) const
+void DashboardView::drawWeather(gfx::Canvas& canvas, int x, int y) const
 {
     using Kind = weather::Outlook::Kind;
     canvas.setTextDatum(lgfx::textdatum_t::middle_center);
@@ -571,7 +569,7 @@ void DashboardView::drawWeather(lgfx::LGFX_Sprite& canvas, int x, int y) const
              caption("Low " + degrees(_outlook.minimum)), center, y + 58);
 }
 
-void DashboardView::drawAlarm(lgfx::LGFX_Sprite& canvas, int x, int y) const
+void DashboardView::drawAlarm(gfx::Canvas& canvas, int x, int y) const
 {
     const int center       = x + TileWidth / 2;
     const auto& colors     = night::palette();
@@ -591,7 +589,7 @@ void DashboardView::drawAlarm(lgfx::LGFX_Sprite& canvas, int x, int y) const
     drawText(canvas, SmallFont, colors.secondary, colors.tile, on ? "Next alarm" : "No alarm", center, y + 58);
 }
 
-void DashboardView::drawTile(lgfx::LGFX_Sprite& canvas, Item item, int x, int y) const
+void DashboardView::drawTile(gfx::Canvas& canvas, Item item, int x, int y) const
 {
     using Kind       = launcher::Shortcut::Kind;
     const auto& tile = _tiles[static_cast<std::size_t>(item)];
@@ -616,7 +614,10 @@ void DashboardView::drawTile(lgfx::LGFX_Sprite& canvas, Item item, int x, int y)
             break;
         case Kind::App:
             if (!tile.smallIcon.empty()) {
-                canvas.pushImage(center - IconSize / 2, y + 3, IconSize, IconSize, tile.smallIcon.data());
+                const float half = static_cast<float>(tile.iconSide) / canvas.scale() / 2.0F;
+                canvas.pixels().pushImage(roundToInt(canvas.pixelX(static_cast<float>(center) - half)),
+                                          roundToInt(canvas.pixelY(static_cast<float>(y + 28) - half)), tile.iconSide,
+                                          tile.iconSide, tile.smallIcon.data());
             }
             text = tile.shortcut.name;
             break;
@@ -632,22 +633,29 @@ void DashboardView::shrinkIcon(ShortcutTile& tile)
 {
     const auto* icon = tile.icon;
     tile.smallIcon.clear();
-    if (tile.shortcut.kind != launcher::Shortcut::Kind::App || icon == nullptr || icon->width != IconSize * 2 ||
-        icon->height != IconSize * 2) {
+    if (icon != nullptr && icon->sharp != nullptr && GetHAL().gfxCanvas().isDense()) {
+        icon = icon->sharp;
+    }
+    std::array<std::uint16_t, 280> rows;
+    if (tile.shortcut.kind != launcher::Shortcut::Kind::App || icon == nullptr || icon->height != icon->width ||
+        icon->width % 2 != 0 || static_cast<std::size_t>(icon->width) * 2 > rows.size()) {
         return;
     }
-    std::array<std::uint16_t, IconSize * 4> rows;
-    gfx::ImageReader reader(*icon);
-    tile.smallIcon.reserve(static_cast<std::size_t>(IconSize) * IconSize);
-    for (int y = 0; y < IconSize && reader.read(rows.data(), rows.size()); ++y) {
-        gfx::replaceIconBackground(rows.data(), rows.size(), night::palette().tile);
+    const int side = icon->width / 2;
+    tile.iconSide  = side;
+    const gfx::IconPalette palette(*icon, night::palette().tile);
+    gfx::ImageReader reader(*icon, palette.colors());
+    tile.smallIcon.reserve(static_cast<std::size_t>(side) * side);
+    const std::size_t count = static_cast<std::size_t>(side) * 4;
+    for (int y = 0; y < side && reader.read(rows.data(), count); ++y) {
+        gfx::replaceIconBackground(rows.data(), count, night::palette().tile);
         const auto* pixels = reinterpret_cast<const lgfx::swap565_t*>(rows.data());
-        for (int x = 0; x < IconSize; ++x) {
+        for (int x = 0; x < side; ++x) {
             const auto* corner = pixels + x * 2;
             int red            = 0;
             int green          = 0;
             int blue           = 0;
-            for (const auto* pixel : {corner, corner + 1, corner + IconSize * 2, corner + IconSize * 2 + 1}) {
+            for (const auto* pixel : {corner, corner + 1, corner + side * 2, corner + side * 2 + 1}) {
                 red += pixel->R8();
                 green += pixel->G8();
                 blue += pixel->B8();
@@ -659,7 +667,7 @@ void DashboardView::shrinkIcon(ShortcutTile& tile)
 }
 
 // A button to press, which fills up while the signals leave.
-void DashboardView::drawMacro(lgfx::LGFX_Sprite& canvas, Item item, int tile_x, int y) const
+void DashboardView::drawMacro(gfx::Canvas& canvas, Item item, int tile_x, int y) const
 {
     constexpr int Width  = 54;
     constexpr int Height = 36;

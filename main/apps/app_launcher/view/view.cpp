@@ -9,6 +9,8 @@
 
 #include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
+#include <apps/app_launcher/folders.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/image.h>
 #include <apps/common/night/night.h>
@@ -104,7 +106,7 @@ bool navigationButtonsReleased()
     return !hal.btnB.isPressed() && !hal.btnC.isPressed();
 }
 
-void drawRectangle(lgfx::LGFX_Sprite& canvas, int x, int y, int width, int height, std::uint32_t color, int radius)
+void drawRectangle(gfx::Canvas& canvas, int x, int y, int width, int height, std::uint32_t color, int radius)
 {
     if (!isVisible(x, y, width, height)) {
         return;
@@ -118,7 +120,7 @@ void drawRectangle(lgfx::LGFX_Sprite& canvas, int x, int y, int width, int heigh
     canvas.fillSmoothRoundRect(x, y, width, height, clamped_radius, color);
 }
 
-void drawImage(lgfx::LGFX_Sprite& canvas, const gfx_image_dsc_t* image, int x, int y)
+void drawImage(gfx::Canvas& canvas, const gfx_image_dsc_t* image, int x, int y)
 {
     if (image == nullptr || image->width != IconImageSize || image->height != IconImageSize ||
         !isVisible(x, y, IconImageSize, IconImageSize)) {
@@ -136,7 +138,7 @@ view::StatusBarPalette statusPalette()
 }
 
 // With many pages the dots slide, and a small one at an end says that there are more.
-void drawPageIndicator(lgfx::LGFX_Sprite& canvas, int pageCount, int selectedIndex)
+void drawPageIndicator(gfx::Canvas& canvas, int pageCount, int selectedIndex)
 {
     const int shown = std::min(pageCount, IndicatorMaximum);
     const int first = std::clamp(selectedIndex - shown / 2, 0, pageCount - shown);
@@ -348,11 +350,12 @@ bool LauncherView::atNavigationEdge(int direction)
 
 std::uint32_t LauncherView::selectedThemeColor() const
 {
-    const auto& info = _app_props[_data.selected_option_index].info;
+    const auto& item = _app_props[_data.selected_option_index];
+    const auto& info = item.info;
     if (info.userData == nullptr) {
         return DefaultThemeColor;
     }
-    return *static_cast<const std::uint32_t*>(info.userData);
+    return launcher::coverColor(item.appID, *static_cast<const std::uint32_t*>(info.userData));
 }
 
 void LauncherView::redraw()
@@ -649,7 +652,7 @@ void LauncherView::_update_camera_keyframe()
     _data.camera_offset.move(selected.x - IconX, 0.0F);
 }
 
-void LauncherView::drawCards(lgfx::LGFX_Sprite& canvas) const
+void LauncherView::drawCards(gfx::Canvas& canvas) const
 {
     for (std::size_t index = 0; index < _app_props.size(); ++index) {
         const int card_x = _render_state.contentX + static_cast<int>(index) * IconStep;

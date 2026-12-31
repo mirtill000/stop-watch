@@ -6,6 +6,7 @@
 #include "snow_globe_screensaver.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/gfx/glass.h>
 #include <algorithm>
 #include <apps/common/night/night.h>
@@ -78,7 +79,7 @@ bool SnowGlobeScreensaver::update(std::uint32_t now)
 }
 
 // From its edge to the bottom of the glass.
-void SnowGlobeScreensaver::drawHill(lgfx::LGFX_Sprite& canvas, bool far) const
+void SnowGlobeScreensaver::drawHill(gfx::Canvas& canvas, bool far) const
 {
     const auto color = far ? (_night ? Night : Day).far : (_night ? Night : Day).snow;
     for (int x = -Radius + 1; x < Radius; ++x) {
@@ -94,7 +95,7 @@ void SnowGlobeScreensaver::drawHill(lgfx::LGFX_Sprite& canvas, bool far) const
     }
 }
 
-void SnowGlobeScreensaver::drawTree(lgfx::LGFX_Sprite& canvas, int x, int height) const
+void SnowGlobeScreensaver::drawTree(gfx::Canvas& canvas, int x, int height) const
 {
     const auto& colors = _night ? Night : Day;
     const int foot     = CenterY + static_cast<int>(_globe.ground(static_cast<float>(x))) + 3;
@@ -113,7 +114,7 @@ void SnowGlobeScreensaver::drawTree(lgfx::LGFX_Sprite& canvas, int x, int height
     }
 }
 
-void SnowGlobeScreensaver::drawHouse(lgfx::LGFX_Sprite& canvas, int x) const
+void SnowGlobeScreensaver::drawHouse(gfx::Canvas& canvas, int x) const
 {
     const auto& colors = _night ? Night : Day;
     const int foot     = CenterY + static_cast<int>(_globe.ground(static_cast<float>(x))) + 6;
@@ -140,7 +141,7 @@ void SnowGlobeScreensaver::drawHouse(lgfx::LGFX_Sprite& canvas, int x) const
 }
 
 // The glass of the device is that of the globe: its foot is a slice below.
-void SnowGlobeScreensaver::drawBase(lgfx::LGFX_Sprite& canvas) const
+void SnowGlobeScreensaver::drawBase(gfx::Canvas& canvas) const
 {
     constexpr int Top = CenterY + 128;
     canvas.fillRect(glass::First, Top, glass::Size, glass::Last + 1 - Top, Ink);
@@ -148,7 +149,7 @@ void SnowGlobeScreensaver::drawBase(lgfx::LGFX_Sprite& canvas) const
     canvas.fillSmoothRoundRect(_center_x - 40, Top + 12, 80, 15, 7, Lamp);
 }
 
-void SnowGlobeScreensaver::draw(lgfx::LGFX_Sprite& canvas) const
+void SnowGlobeScreensaver::draw(gfx::Canvas& canvas) const
 {
     const auto& colors = _night ? Night : Day;
     canvas.fillScreen(Ink);

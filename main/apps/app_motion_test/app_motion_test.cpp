@@ -6,6 +6,7 @@
 #include "app_motion_test.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/flight/flight_view.h>
@@ -48,7 +49,7 @@ int rounded(float value)
     return static_cast<int>(std::lround(value));
 }
 
-void write(lgfx::LGFX_Sprite& canvas, const char* text, int x, int y, const lgfx::LVGLFont& font, std::uint32_t color,
+void write(gfx::Canvas& canvas, const char* text, int x, int y, const lgfx::LVGLFont& font, std::uint32_t color,
            std::uint32_t background, lgfx::textdatum_t datum = lgfx::textdatum_t::middle_center)
 {
     canvas.setFont(&font);

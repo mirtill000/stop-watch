@@ -9,11 +9,9 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace aquarium {
 
@@ -32,6 +30,6 @@ struct WaterLine {
 
 // Fills what is below the line with water, over what is already there, and draws its bright edge. Places are not
 // rounded: small waves move smoothly.
-void drawWater(lgfx::LGFX_Sprite& canvas, const WaterLine& line, std::uint32_t water, std::uint32_t edge);
+void drawWater(gfx::Canvas& canvas, const WaterLine& line, std::uint32_t water, std::uint32_t edge);
 
 }  // namespace aquarium

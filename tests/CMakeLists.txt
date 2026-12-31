@@ -186,6 +186,7 @@ capitano_test(wake_guard_test)
 capitano_test(round_screen_test
     "${ROOT}/main/hal/round_screen.cpp"
 )
+capitano_test(look_test)
 capitano_test(touch_keys_test)
 capitano_test(link_session_test
     "${ROOT}/main/apps/common/link/link_session.cpp"

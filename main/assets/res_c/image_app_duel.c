@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_duel_sharp;
+
 static const uint16_t image_app_duel_palette[] = {
     0x0372, 0x0472, 0x0493, 0x05b4, 0x06d5, 0x07f6, 0x07fe, 0x0883, 0x088b, 0x08f5, 0x09e3, 0x09ec, 0x0ca4, 0x10bd, 0x15d6, 0x19ef,
     0x2372, 0x2472, 0x2493, 0x25b4, 0x25bc, 0x26dd, 0x27cb, 0x27fe, 0x288b, 0x28ec, 0x29e3, 0x2ca4, 0x2da4, 0x35d6, 0x39ef, 0x3aef,
@@ -172,4 +174,5 @@ const gfx_image_dsc_t image_app_duel = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_duel_palette,
+    .sharp = &image_app_duel_sharp,
 };

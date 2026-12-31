@@ -5,6 +5,7 @@
  */
 #include "score_book.h"
 
+#include <apps/common/edge_light/edge_light.h>
 #include <algorithm>
 #include <apps/common/calendar/calendar.h>
 #include <cstdlib>
@@ -83,6 +84,9 @@ std::string gameEnded(const char* app, int score)
         save(FlightKey, std::to_string(passed + 1));
         news = (passed + 1) % 4 == 0 ? std::string(flightRank(passed + 1)) + "!" : "Lesson passed!";
     }
+    constexpr std::uint32_t Gold = 0xFFC53D;
+    constexpr std::uint32_t Sky  = 0x8FC7FF;
+    edge_light::flash(news.empty() ? Sky : Gold, news.empty() ? 1000 : 1800);
     return news;
 }
 

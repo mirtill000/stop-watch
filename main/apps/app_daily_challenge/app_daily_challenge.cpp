@@ -6,6 +6,7 @@
 #include "app_daily_challenge.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/app_launcher/next_app.h>
 #include <apps/common/audio/audio.h>
 #include <apps/common/scores/score_book.h>

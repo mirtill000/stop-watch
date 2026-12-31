@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_recorder_sharp;
+
 static const uint16_t image_app_recorder_palette[] = {
     0x135b, 0x167c, 0x177c, 0x199d, 0x19a5, 0x1bbe, 0x1cc6, 0x1de7, 0x1fdf, 0x3463, 0x38a5, 0x39a5, 0x3aa5, 0x3ba5, 0x3bc6, 0x3cc6,
     0x3fe7, 0x5463, 0x5884, 0x59a5, 0x5aad, 0x5dc6, 0x5def, 0x5fc6, 0x778c, 0x79ad, 0x7bad, 0x7cad, 0x7dce, 0x7eef, 0x956b, 0x978c,
@@ -152,4 +154,5 @@ const gfx_image_dsc_t image_app_recorder = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_recorder_palette,
+    .sharp = &image_app_recorder_sharp,
 };

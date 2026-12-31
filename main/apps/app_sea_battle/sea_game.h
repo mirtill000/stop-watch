@@ -7,6 +7,7 @@
 
 #include "sea_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/duo_game/duo_game.h>
 #include <string>
 
@@ -25,8 +26,8 @@ public:
     void start(const duo::Round& round, std::uint32_t now) override;
     void step(const duo::Controls& controls, duo::Line& line) override;
     void receive(const duo::Message& message, duo::Line& line) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     std::string hint() const override
     {
         return "Tap the sea twice to fire";
@@ -58,10 +59,10 @@ private:
     void begin();
     void moveCursor(int change);
     void show(const Answer& answer, bool mine);
-    void drawSea(lgfx::LGFX_Sprite& canvas, bool mine) const;
-    void drawShip(lgfx::LGFX_Sprite& canvas, const Ship& ship, bool sunk) const;
-    void drawMark(lgfx::LGFX_Sprite& canvas, int cell, Mark mark, bool on_ship) const;
-    void drawFleets(lgfx::LGFX_Sprite& canvas) const;
+    void drawSea(gfx::Canvas& canvas, bool mine) const;
+    void drawShip(gfx::Canvas& canvas, const Ship& ship, bool sunk) const;
+    void drawMark(gfx::Canvas& canvas, int cell, Mark mark, bool on_ship) const;
+    void drawFleets(gfx::Canvas& canvas) const;
 
     Rules _rules;
     Stage _stage      = Stage::Placing;

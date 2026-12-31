@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_stopwatch_sharp;
+
 static const uint16_t image_app_stopwatch_palette[] = {
     0x0a1b, 0x0a23, 0x0d44, 0x0d4c, 0x0e4c, 0x1275, 0x158e, 0x15ae, 0x16ae, 0x19af, 0x19d7, 0x1adf, 0x2a23, 0x2e54, 0x3285, 0x358e,
     0x368e, 0x36ae, 0x39b7, 0x3abf, 0x3adf, 0x4a23, 0x4b2b, 0x4e4c, 0x4e54, 0x4f4c, 0x4f5c, 0x526d, 0x5285, 0x538d, 0x568e, 0x5696,
@@ -166,4 +168,5 @@ const gfx_image_dsc_t image_app_stopwatch = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_stopwatch_palette,
+    .sharp = &image_app_stopwatch_sharp,
 };

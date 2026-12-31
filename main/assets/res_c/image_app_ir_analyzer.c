@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_ir_analyzer_sharp;
+
 static const uint16_t image_app_ir_analyzer_palette[] = {
     0x0e6a, 0x0f72, 0x118b, 0x13a4, 0x1493, 0x149b, 0x16bd, 0x18bc, 0x19bc, 0x2f72, 0x3072, 0x307a, 0x318b, 0x34a4, 0x36bd, 0x38d6,
     0x39bc, 0x3de6, 0x4f72, 0x517a, 0x518b, 0x5293, 0x59c4, 0x59d6, 0x59de, 0x5ac4, 0x5de6, 0x6f7a, 0x7182, 0x77c5, 0x79de, 0x7ac4,
@@ -160,4 +162,5 @@ const gfx_image_dsc_t image_app_ir_analyzer = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_ir_analyzer_palette,
+    .sharp = &image_app_ir_analyzer_sharp,
 };

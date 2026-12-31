@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_spectrum_sharp;
+
 static const uint16_t image_app_spectrum_palette[] = {
     0x136b, 0x13f5, 0x158c, 0x19c6, 0x1be7, 0x2fde, 0x314a, 0x3152, 0x3252, 0x3293, 0x339e, 0x376c, 0x37ad, 0x38ad, 0x509c, 0x5152,
     0x524a, 0x5293, 0x5694, 0x5d8e, 0x70e5, 0x725a, 0x727c, 0x729b, 0x7694, 0x7cf7, 0x9193, 0xaff6, 0xb193, 0xb25a, 0xb3dc, 0xbef7,
@@ -203,4 +205,5 @@ const gfx_image_dsc_t image_app_spectrum = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_spectrum_palette,
+    .sharp = &image_app_spectrum_sharp,
 };

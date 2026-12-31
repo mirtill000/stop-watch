@@ -5,6 +5,7 @@
  */
 #include "splash.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/gfx/glass.h>
 #include <algorithm>
 #include <apps/common/night/night.h>
@@ -44,7 +45,7 @@ float angleAt(float seconds)
     return -2.2F * std::exp(-3.2F * seconds) * std::cos(4.5F * seconds);
 }
 
-void drawSpokes(lgfx::LGFX_Sprite& canvas, float angle, float from, float to, float radius, std::uint32_t color,
+void drawSpokes(gfx::Canvas& canvas, float angle, float from, float to, float radius, std::uint32_t color,
                 std::uint32_t first)
 {
     // The first one last, above the others.
@@ -58,7 +59,7 @@ void drawSpokes(lgfx::LGFX_Sprite& canvas, float angle, float from, float to, fl
     }
 }
 
-void drawWheel(lgfx::LGFX_Sprite& canvas, float angle)
+void drawWheel(gfx::Canvas& canvas, float angle)
 {
     constexpr float Handle = 47.0F;
     drawSpokes(canvas, angle, 30.0F, Handle, 9.0F, Halo, Halo);
@@ -74,7 +75,7 @@ void drawWheel(lgfx::LGFX_Sprite& canvas, float angle)
     canvas.fillSmoothCircle(Middle, WheelY, 7, Light);
 }
 
-void drawScene(lgfx::LGFX_Sprite& canvas, float seconds, const char* status)
+void drawScene(gfx::Canvas& canvas, float seconds, const char* status)
 {
     const auto& palette = night::palette();
     canvas.fillScreen(palette.background);
@@ -94,7 +95,7 @@ void drawScene(lgfx::LGFX_Sprite& canvas, float seconds, const char* status)
 
 }  // namespace
 
-void draw(lgfx::LGFX_Sprite& canvas, float seconds, const std::string& version)
+void draw(gfx::Canvas& canvas, float seconds, const std::string& version)
 {
     drawScene(canvas, seconds, version.c_str());
     const lgfx::LVGLFont font{&font_noto_sans_semibold_20};
@@ -104,7 +105,7 @@ void draw(lgfx::LGFX_Sprite& canvas, float seconds, const std::string& version)
     canvas.drawString("Capitano", Middle, PanelY + 14);
 }
 
-void drawProgress(lgfx::LGFX_Sprite& canvas, const char* text, int percent)
+void drawProgress(gfx::Canvas& canvas, const char* text, int percent)
 {
     constexpr int Width = 160;
     constexpr int Size  = 10;

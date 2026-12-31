@@ -7,6 +7,7 @@
 
 #include "pong_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <array>
@@ -34,8 +35,8 @@ public:
 
     void start() override;
     void step(const motion_game::Controls& controls) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     bool over() const override
     {
         return _rules.phase() == Phase::Over;
@@ -50,14 +51,14 @@ private:
     static constexpr std::size_t TrailLength = 6;
 
     void playSounds(std::uint8_t events) const;
-    void drawField(lgfx::LGFX_Sprite& canvas) const;
-    void drawBall(lgfx::LGFX_Sprite& canvas) const;
-    void drawScore(lgfx::LGFX_Sprite& canvas);
+    void drawField(gfx::Canvas& canvas) const;
+    void drawBall(gfx::Canvas& canvas) const;
+    void drawScore(gfx::Canvas& canvas);
 
     Rules _rules;
     // The parts that never move.
-    std::unique_ptr<lgfx::LGFX_Sprite> _field;
-    std::unique_ptr<lgfx::LGFX_Sprite> _number;
+    std::unique_ptr<gfx::Canvas> _field;
+    std::unique_ptr<gfx::Canvas> _number;
     float _angle      = 0.0F;
     float _time       = 0.0F;
     float _pulse_left = 0.0F;

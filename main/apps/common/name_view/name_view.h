@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <apps/common/list_view/list_view.h>
 #include <cstddef>
@@ -44,7 +45,7 @@ private:
     void changeSet();
     std::string_view characters() const;
     int wrap(int position) const;
-    std::string visibleName(lgfx::LGFX_Sprite& canvas, const void* font, int width) const;
+    std::string visibleName(gfx::Canvas& canvas, const void* font, int width) const;
     std::string label(int index) const;
     bool startsWord() const;
 

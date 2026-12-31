@@ -4,6 +4,7 @@
  */
 #pragma once
 #include "../screensaver.h"
+#include <apps/common/gfx/canvas.h>
 #include <array>
 
 namespace screensaver {
@@ -12,7 +13,7 @@ class RpsScreensaver final : public Screensaver {
 public:
     void init(int width, int height, std::uint32_t now) override;
     bool update(std::uint32_t now) override;
-    void draw(lgfx::LGFX_Sprite& canvas) const override;
+    void draw(gfx::Canvas& canvas) const override;
 
 private:
     enum class Kind { Rock, Scissors, Paper };

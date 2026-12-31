@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/link/link_session.h>
 #include <apps/common/motion/motion_input.h>
 #include <apps/common/motion_game/motion_game.h>
@@ -93,13 +94,13 @@ public:
     {
     }
     // The whole screen.
-    virtual void draw(lgfx::LGFX_Sprite& canvas) = 0;
+    virtual void draw(gfx::Canvas& canvas) = 0;
     // What was drawn is now on the display.
     virtual void shown(std::uint32_t)
     {
     }
     // Above y 176, on the background color, and the line under it.
-    virtual void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) = 0;
+    virtual void drawHint(gfx::Canvas& canvas, float seconds)       = 0;
     virtual std::string hint() const                                = 0;
     virtual bool over() const                                       = 0;
     virtual Outcome outcome() const                                 = 0;

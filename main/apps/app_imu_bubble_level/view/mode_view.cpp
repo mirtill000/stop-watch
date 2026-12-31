@@ -5,6 +5,7 @@
  */
 #include "mode_view.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/glass.h>
 #include <cmath>
@@ -34,7 +35,7 @@ FloatPoint rotateAroundScreenCenter(const FloatPoint& point, float angle)
     };
 }
 
-void fillHorizontalSpan(lgfx::LGFX_Sprite& canvas, int y, int startX, int endX, std::uint32_t color)
+void fillHorizontalSpan(gfx::Canvas& canvas, int y, int startX, int endX, std::uint32_t color)
 {
     const int clipped_start = std::clamp(startX, glass::First, glass::Last + 1);
     const int clipped_end   = std::clamp(endX, glass::First, glass::Last + 1);
@@ -43,7 +44,7 @@ void fillHorizontalSpan(lgfx::LGFX_Sprite& canvas, int y, int startX, int endX, 
     }
 }
 
-void fillVerticalSpan(lgfx::LGFX_Sprite& canvas, int x, int startY, int endY, std::uint32_t color)
+void fillVerticalSpan(gfx::Canvas& canvas, int x, int startY, int endY, std::uint32_t color)
 {
     const int clipped_start = std::clamp(startY, glass::First, glass::Last + 1);
     const int clipped_end   = std::clamp(endY, glass::First, glass::Last + 1);
@@ -52,7 +53,7 @@ void fillVerticalSpan(lgfx::LGFX_Sprite& canvas, int x, int startY, int endY, st
     }
 }
 
-void fillBoundaryPixel(lgfx::LGFX_Sprite& canvas, int x, int y, float coverage, std::uint32_t color)
+void fillBoundaryPixel(gfx::Canvas& canvas, int x, int y, float coverage, std::uint32_t color)
 {
     if (!glass::shows(x, y, 1, 1) || coverage <= 0.0F) {
         return;
@@ -79,8 +80,7 @@ LevelTransitionOffset levelTransitionOffset(float distance, float lockedOrientat
     };
 }
 
-void drawLevelSurface(lgfx::LGFX_Sprite& canvas, float orientation, const LevelTransitionOffset& offset,
-                      std::uint32_t color)
+void drawLevelSurface(gfx::Canvas& canvas, float orientation, const LevelTransitionOffset& offset, std::uint32_t color)
 {
     const float radians  = orientation * Pi / 180.0F;
     const float normal_x = std::sin(radians);

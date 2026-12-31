@@ -9,11 +9,9 @@
 #include <cstdint>
 #include <string>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace game {
 
@@ -39,7 +37,7 @@ public:
     // Called every StepMs of play.
     virtual void step() = 0;
     // The progress goes from 0 to 1 between two steps.
-    virtual void draw(lgfx::LGFX_Sprite& canvas, float progress) = 0;
+    virtual void draw(gfx::Canvas& canvas, float progress) = 0;
     // Called once a frame has reached the display.
     virtual void presented()
     {

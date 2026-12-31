@@ -7,6 +7,7 @@
 
 #include "fishing_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <cstdint>
@@ -29,8 +30,8 @@ public:
 
     void start() override;
     void step(const motion_game::Controls& controls) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     bool over() const override
     {
         return _rules.phase() == Phase::Over;
@@ -44,7 +45,7 @@ public:
     {
         return 2;
     }
-    void drawTitlePage(lgfx::LGFX_Sprite& canvas, int page) override;
+    void drawTitlePage(gfx::Canvas& canvas, int page) override;
     void save() override;
 
 private:
@@ -57,12 +58,12 @@ private:
 
     Place placeAt(float distance) const;
     void showEvents(std::uint8_t events);
-    void drawLake(lgfx::LGFX_Sprite& canvas) const;
-    void drawLine(lgfx::LGFX_Sprite& canvas) const;
-    void drawTension(lgfx::LGFX_Sprite& canvas) const;
-    void drawMessage(lgfx::LGFX_Sprite& canvas) const;
-    void drawCatch(lgfx::LGFX_Sprite& canvas) const;
-    void drawTop(lgfx::LGFX_Sprite& canvas) const;
+    void drawLake(gfx::Canvas& canvas) const;
+    void drawLine(gfx::Canvas& canvas) const;
+    void drawTension(gfx::Canvas& canvas) const;
+    void drawMessage(gfx::Canvas& canvas) const;
+    void drawCatch(gfx::Canvas& canvas) const;
+    void drawTop(gfx::Canvas& canvas) const;
 
     Rules _rules;
     Album _album;

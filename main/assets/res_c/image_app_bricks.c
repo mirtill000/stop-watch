@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_bricks_sharp;
+
 static const uint16_t image_app_bricks_palette[] = {
     0x0a8a, 0x14cd, 0x18f6, 0x1aff, 0x1bff, 0x1dcf, 0x2a92, 0x2b92, 0x34cd, 0x38cf, 0x3da6, 0x51bc, 0x58de, 0x58e6, 0x59d7, 0x59f6,
     0x59ff, 0x6fab, 0x72bc, 0x74e4, 0x78e6, 0x7de7, 0x8ef5, 0x8ff5, 0x92bc, 0x949e, 0x94e4, 0x9ae7, 0x9bef, 0xac9a, 0xb3c4, 0xb4a6,
@@ -111,4 +113,5 @@ const gfx_image_dsc_t image_app_bricks = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_bricks_palette,
+    .sharp = &image_app_bricks_sharp,
 };

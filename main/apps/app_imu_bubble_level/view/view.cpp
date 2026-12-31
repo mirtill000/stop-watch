@@ -8,6 +8,7 @@
 #include "horizontal_level_view.h"
 #include "vertical_level_view.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <cmath>
 
 namespace {

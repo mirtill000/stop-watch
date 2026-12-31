@@ -6,6 +6,7 @@
 #include "view.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
@@ -145,7 +146,7 @@ std::uint32_t blendColor(std::uint32_t from, std::uint32_t to, float progress)
     return (red << 16U) | (green << 8U) | blue;
 }
 
-void drawSurface(lgfx::LGFX_Sprite& canvas, int x, int y, int width, int height, int radius, int borderWidth,
+void drawSurface(gfx::Canvas& canvas, int x, int y, int width, int height, int radius, int borderWidth,
                  std::uint32_t fill, std::uint32_t border)
 {
     if (width <= 0 || height <= 0 || !glass::shows(x, y, width, height)) {
@@ -165,7 +166,7 @@ int indicatorCenterX(int index)
     return ScreenWidth / 2 + (index - static_cast<int>(ir_copy::SlotCount - 1) / 2) * IndicatorStep;
 }
 
-void drawPageIndicator(lgfx::LGFX_Sprite& canvas, int selectedIndex, int offsetX)
+void drawPageIndicator(gfx::Canvas& canvas, int selectedIndex, int offsetX)
 {
     for (int index = 0; index < static_cast<int>(ir_copy::SlotCount); ++index) {
         const bool selected = index == selectedIndex;
@@ -573,7 +574,7 @@ IrCopyView::RenderState IrCopyView::sampleRenderState()
     return result;
 }
 
-void IrCopyView::drawPageBadge(lgfx::LGFX_Sprite& canvas, int slot, int offsetX, int offsetY) const
+void IrCopyView::drawPageBadge(gfx::Canvas& canvas, int slot, int offsetX, int offsetY) const
 {
     if (slot < 0 || slot >= static_cast<int>(SlotCount)) return;
     const int badgeX = BadgeX + offsetX;
@@ -587,7 +588,7 @@ void IrCopyView::drawPageBadge(lgfx::LGFX_Sprite& canvas, int slot, int offsetX,
     canvas.drawString(number, badgeX + 55, badgeY + 37);
 }
 
-void IrCopyView::drawWaveformPanel(lgfx::LGFX_Sprite& canvas, int slot, int offsetX, int offsetY) const
+void IrCopyView::drawWaveformPanel(gfx::Canvas& canvas, int slot, int offsetX, int offsetY) const
 {
     if (slot < 0 || slot >= static_cast<int>(SlotCount)) return;
     const int cardX = CardX + offsetX;

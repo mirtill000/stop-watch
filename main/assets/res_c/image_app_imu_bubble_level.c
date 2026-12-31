@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_imu_bubble_level_sharp;
+
 static const uint16_t image_app_imu_bubble_level_palette[] = {
     0x0aac, 0x0ffe, 0x10fe, 0x11fe, 0x16ff, 0x17ff, 0x18ef, 0x18f7, 0x269b, 0x28c4, 0x2afd, 0x30fe, 0x31fe, 0x34de, 0x37ff, 0x38ff,
     0x49c4, 0x49cc, 0x4afd, 0x4de5, 0x50c5, 0x51fe, 0x52fe, 0x53ee, 0x54e6, 0x58ff, 0x59ff, 0x5af7, 0x69cc, 0x6ac4, 0x6bb4, 0x6bfd,
@@ -229,4 +231,5 @@ const gfx_image_dsc_t image_app_imu_bubble_level = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_imu_bubble_level_palette,
+    .sharp = &image_app_imu_bubble_level_sharp,
 };

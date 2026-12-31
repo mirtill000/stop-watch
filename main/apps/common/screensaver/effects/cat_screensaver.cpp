@@ -8,6 +8,7 @@
 #ifdef CHAIN_CAPTAIN_ENABLE_CAT_SPRITES
 #include "cat_sprites.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <cmath>
 #include <iterator>
@@ -47,7 +48,7 @@ constexpr int CatTopPad   = 60;  // empty pixels from frame top to the cat's bod
 constexpr int EdgeReach   = 18;  // breathing room left at each border
 
 template <typename DestinationPixel>
-void blitCatFrame(lgfx::LGFX_Sprite& canvas, const gfx_image_dsc_t& image, int base_x, int base_y)
+void blitCatFrame(gfx::Canvas& canvas, const gfx_image_dsc_t& image, int base_x, int base_y)
 {
     const auto* source = reinterpret_cast<const lgfx::swap565_t*>(image.data);
     const gfx::CanvasPixels<DestinationPixel> pixels(canvas);
@@ -299,7 +300,7 @@ void CatScreensaver::transition()
     }
 }
 
-void CatScreensaver::drawShadow(lgfx::LGFX_Sprite& canvas) const
+void CatScreensaver::drawShadow(gfx::Canvas& canvas) const
 {
     // Anchor to the original tile's ground line, not the cropped frame bounds:
     // jump frames already contain the cat's vertical displacement.
@@ -317,7 +318,7 @@ void CatScreensaver::drawShadow(lgfx::LGFX_Sprite& canvas) const
 }
 #endif
 
-void CatScreensaver::draw(lgfx::LGFX_Sprite& canvas) const
+void CatScreensaver::draw(gfx::Canvas& canvas) const
 {
     _garden.draw(canvas);
 #ifdef CHAIN_CAPTAIN_ENABLE_CAT_SPRITES

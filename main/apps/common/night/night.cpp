@@ -5,6 +5,7 @@
  */
 #include "night.h"
 
+#include <apps/common/look/look.h>
 #include <hal/hal.h>
 #include <mooncake_log.h>
 #include <optional>
@@ -18,6 +19,10 @@ constexpr night::Palette Day  = {0xCBDEEE, 0x899BB9, 0x6C7FA2, 0x7C8FAE, 0x9CAFC
                                  0xF4F4F5, 0x4A5A78, 0x7C8FAE, 0x63717D};
 constexpr night::Palette Dark = {0x1D2536, 0x5B6F98, 0x3A4968, 0x9AABC9, 0x465473,
                                  0x2D3850, 0xDCE4F2, 0x93A3C2, 0xA9B6CE};
+
+// The background is off, and the tiles are as dark as their icons allow.
+constexpr night::Palette Black = {0x000000, 0x6F9BFF, 0x000000, 0x9DB8FF, 0x34405C,
+                                  0x161B28, 0xF2F6FF, 0x8FA3CC, 0xB4C2E0};
 
 std::optional<night::Mode> chosen;
 bool dark                = false;
@@ -75,7 +80,7 @@ bool active()
 
 const Palette& palette()
 {
-    return active() ? Dark : Day;
+    return look::isBlack() ? Black : (active() ? Dark : Day);
 }
 
 int light(int usual)

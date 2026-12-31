@@ -6,6 +6,7 @@
 #include "water_picture.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/canvas_pixels.h>
 #include <cmath>
@@ -34,7 +35,7 @@ Pixel blend(const Pixel& under, const Pixel& over, float part)
 }
 
 template <typename Pixel>
-void drawPixels(lgfx::LGFX_Sprite& canvas, const WaterLine& line, std::uint32_t water_color, std::uint32_t edge_color)
+void drawPixels(gfx::Canvas& canvas, const WaterLine& line, std::uint32_t water_color, std::uint32_t edge_color)
 {
     const gfx::CanvasPixels<Pixel> pixels(canvas);
     // The canvas is as large as the glass.
@@ -90,7 +91,7 @@ void drawPixels(lgfx::LGFX_Sprite& canvas, const WaterLine& line, std::uint32_t 
 
 namespace aquarium {
 
-void drawWater(lgfx::LGFX_Sprite& canvas, const WaterLine& line, std::uint32_t water, std::uint32_t edge)
+void drawWater(gfx::Canvas& canvas, const WaterLine& line, std::uint32_t water, std::uint32_t edge)
 {
     // The display of the device swaps the bytes, the simulator does not.
     if ((canvas.getColorDepth() & lgfx::color_depth_t::nonswapped) != 0) {

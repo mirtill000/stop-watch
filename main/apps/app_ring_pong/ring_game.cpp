@@ -6,6 +6,7 @@
 #include "ring_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/duo_game/feel.h>
@@ -61,7 +62,7 @@ Point onScreen(float x, float y, float angle)
             Middle + static_cast<int>(std::lround((y * cosine - x * sine) * Zoom))};
 }
 
-void drawBand(lgfx::LGFX_Sprite& canvas, int x, int y, float outer, float inner, float center, float half,
+void drawBand(gfx::Canvas& canvas, int x, int y, float outer, float inner, float center, float half,
               std::uint32_t color, bool ends = true)
 {
     canvas.fillArc(x, y, static_cast<int>(outer), static_cast<int>(inner), center - half - 90.0F, center + half - 90.0F,
@@ -199,14 +200,14 @@ void RingGame::happen(std::uint8_t events)
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void RingGame::drawField(lgfx::LGFX_Sprite& canvas) const
+void RingGame::drawField(gfx::Canvas& canvas) const
 {
     canvas.fillScreen(Theme.background);
     canvas.fillSmoothCircle(Middle, Middle, TrackOuter, Theme.accent);
     canvas.fillSmoothCircle(Middle, Middle, TrackInner, Theme.surface);
 }
 
-void RingGame::drawScore(lgfx::LGFX_Sprite& canvas)
+void RingGame::drawScore(gfx::Canvas& canvas)
 {
     if (_number == nullptr) {
         return;
@@ -217,7 +218,7 @@ void RingGame::drawScore(lgfx::LGFX_Sprite& canvas)
                           static_cast<float>(Middle), -_angle);
 }
 
-void RingGame::drawBall(lgfx::LGFX_Sprite& canvas) const
+void RingGame::drawBall(gfx::Canvas& canvas) const
 {
     const Vector ball = _rules.ball();
     const Point place = onScreen(ball.x, ball.y, _angle);
@@ -240,7 +241,7 @@ void RingGame::drawBall(lgfx::LGFX_Sprite& canvas) const
     canvas.fillSmoothCircle(place.x, place.y, BallSize, Ball);
 }
 
-void RingGame::draw(lgfx::LGFX_Sprite& canvas)
+void RingGame::draw(gfx::Canvas& canvas)
 {
     if (_field != nullptr) {
         if (_steps <= 1) {
@@ -274,7 +275,7 @@ void RingGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void RingGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void RingGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     constexpr int Y   = 94;
     const float angle = std::sin(seconds * 1.6F) * 42.0F;

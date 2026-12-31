@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_folder_flying_sharp;
+
 static const uint16_t image_folder_flying_palette[] = {
     0x1043, 0x113b, 0x136c, 0x155c, 0x1595, 0x18be, 0x1975, 0x1a75, 0x1adf, 0x1bdf, 0x1d8e, 0x1e8e, 0x3043, 0x304b, 0x3143, 0x314b,
     0x3243, 0x336c, 0x365c, 0x3695, 0x38be, 0x3a75, 0x3a7d, 0x3be7, 0x514b, 0x5153, 0x5243, 0x5374, 0x5474, 0x565c, 0x58be, 0x58c6,
@@ -179,4 +181,5 @@ const gfx_image_dsc_t image_folder_flying = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_folder_flying_palette,
+    .sharp = &image_folder_flying_sharp,
 };

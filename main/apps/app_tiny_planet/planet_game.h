@@ -8,6 +8,7 @@
 #include "planet_look.h"
 #include "planet_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <cstdint>
@@ -30,8 +31,8 @@ public:
 
     void start() override;
     void step(const motion_game::Controls& controls) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     bool over() const override
     {
         return _rules.over();
@@ -50,15 +51,15 @@ public:
     {
         return static_cast<int>(Looks.size());
     }
-    void drawTitlePage(lgfx::LGFX_Sprite& canvas, int page) override;
+    void drawTitlePage(gfx::Canvas& canvas, int page) override;
     void save() override;
 
 private:
     void showEvents(std::uint8_t events);
-    void drawStars(lgfx::LGFX_Sprite& canvas) const;
-    void drawBodies(lgfx::LGFX_Sprite& canvas, bool large) const;
-    void drawPlanet(lgfx::LGFX_Sprite& canvas) const;
-    void drawTop(lgfx::LGFX_Sprite& canvas) const;
+    void drawStars(gfx::Canvas& canvas) const;
+    void drawBodies(gfx::Canvas& canvas, bool large) const;
+    void drawPlanet(gfx::Canvas& canvas) const;
+    void drawTop(gfx::Canvas& canvas) const;
 
     Rules _rules;
     float _time             = 0.0F;

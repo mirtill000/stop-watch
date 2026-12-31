@@ -7,6 +7,7 @@
 
 #include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <assets/assets.h>
 #include <cmath>
@@ -367,7 +368,7 @@ bool Toast::update(std::uint32_t currentTime)
            std::abs(current_width - previous_width) > AnimationDifference;
 }
 
-void Toast::draw(lgfx::LGFX_Sprite& canvas) const
+void Toast::draw(gfx::Canvas& canvas) const
 {
     if (_state == State::Closed) {
         return;
@@ -503,7 +504,7 @@ bool ToastManager::update(std::uint32_t currentTime)
     return changed;
 }
 
-void ToastManager::draw(lgfx::LGFX_Sprite& canvas, std::uint32_t backdropColor, bool backdropEnabled) const
+void ToastManager::draw(gfx::Canvas& canvas, std::uint32_t backdropColor, bool backdropEnabled) const
 {
     if (backdropEnabled) {
         const int backdrop_bottom =

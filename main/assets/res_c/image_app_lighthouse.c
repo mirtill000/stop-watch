@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_lighthouse_sharp;
+
 static const uint16_t image_app_lighthouse_palette[] = {
     0x0e42, 0x0e9b, 0x0f3a, 0x0f42, 0x115b, 0x11ff, 0x12ff, 0x137c, 0x147c, 0x18c6, 0x1be7, 0x2e42, 0x2ea3, 0x2eab, 0x2f3a, 0x2f42,
     0x3094, 0x3163, 0x3263, 0x32ff, 0x33ff, 0x3484, 0x34ff, 0x36a5, 0x37a5, 0x397c, 0x39c6, 0x3ac6, 0x3be7, 0x4e52, 0x4eab, 0x4eb3,
@@ -142,4 +144,5 @@ const gfx_image_dsc_t image_app_lighthouse = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_lighthouse_palette,
+    .sharp = &image_app_lighthouse_sharp,
 };

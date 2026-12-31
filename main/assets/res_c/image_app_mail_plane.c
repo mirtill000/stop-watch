@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_mail_plane_sharp;
+
 static const uint16_t image_app_mail_plane_palette[] = {
     0x0e33, 0x0e3b, 0x0f33, 0x0f3b, 0x0f43, 0x115c, 0x1164, 0x1264, 0x129c, 0x12a4, 0x13ac, 0x17b6, 0x1adf, 0x2c63, 0x2f3b, 0x2f4b,
     0x2f53, 0x3264, 0x33ac, 0x33b4, 0x358d, 0x3595, 0x38b6, 0x38be, 0x3bdf, 0x3be7, 0x4f3b, 0x4f43, 0x4f53, 0x5053, 0x505b, 0x526c,
@@ -145,4 +147,5 @@ const gfx_image_dsc_t image_app_mail_plane = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_mail_plane_palette,
+    .sharp = &image_app_mail_plane_sharp,
 };

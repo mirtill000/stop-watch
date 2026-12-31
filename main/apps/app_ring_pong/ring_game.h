@@ -7,6 +7,7 @@
 
 #include "ring_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/duo_game/duo_game.h>
 #include <apps/common/particles/particles.h>
 #include <array>
@@ -33,8 +34,8 @@ public:
     void step(const duo::Controls& controls, duo::Line& line) override;
     void receive(const duo::Message& message, duo::Line& line) override;
     void receiveState(const duo::Message& message) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     std::string hint() const override
     {
         return "Turn it to move your paddle";
@@ -56,13 +57,13 @@ private:
     static constexpr std::size_t TrailLength = 6;
 
     void happen(std::uint8_t events);
-    void drawField(lgfx::LGFX_Sprite& canvas) const;
-    void drawScore(lgfx::LGFX_Sprite& canvas);
-    void drawBall(lgfx::LGFX_Sprite& canvas) const;
+    void drawField(gfx::Canvas& canvas) const;
+    void drawScore(gfx::Canvas& canvas);
+    void drawBall(gfx::Canvas& canvas) const;
 
     Rules _rules;
-    std::unique_ptr<lgfx::LGFX_Sprite> _field;
-    std::unique_ptr<lgfx::LGFX_Sprite> _number;
+    std::unique_ptr<gfx::Canvas> _field;
+    std::unique_ptr<gfx::Canvas> _number;
     // Of the field on the screen: the paddle of this player is always at the bottom.
     float _angle       = 0.0F;
     float _their_goal  = 0.0F;

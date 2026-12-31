@@ -6,6 +6,7 @@
 #include "app_spectrum.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/app_alarms/alarm_service.h>
 #include <apps/common/audio/audio.h>
@@ -122,7 +123,7 @@ void AppSpectrum::onClose()
     std::vector<std::int16_t>().swap(_samples);
 }
 
-void AppSpectrum::drawBars(lgfx::LGFX_Sprite& canvas) const
+void AppSpectrum::drawBars(gfx::Canvas& canvas) const
 {
     constexpr int Step  = 9;
     constexpr int Width = 7;
@@ -141,7 +142,7 @@ void AppSpectrum::drawBars(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void AppSpectrum::drawWave(lgfx::LGFX_Sprite& canvas) const
+void AppSpectrum::drawWave(gfx::Canvas& canvas) const
 {
     constexpr int Width = PanelWidth - 16;
     constexpr int Y     = PanelY + PanelHeight / 2;

@@ -6,6 +6,7 @@
 #include "motion_game_app.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/image.h>
 #include <apps/common/audio/audio.h>
@@ -42,7 +43,7 @@ const lgfx::LVGLFont HeaderFont{&font_noto_sans_semibold_20};
 const lgfx::LVGLFont TitleFont{&font_noto_sans_semibold_24};
 const lgfx::LVGLFont ScoreFont{&font_noto_sans_semibold_32};
 
-void write(lgfx::LGFX_Sprite& canvas, const char* text, int y, const lgfx::LVGLFont& font, std::uint32_t color,
+void write(gfx::Canvas& canvas, const char* text, int y, const lgfx::LVGLFont& font, std::uint32_t color,
            std::uint32_t background)
 {
     canvas.setFont(&font);
@@ -335,7 +336,7 @@ void MotionGameApp::draw(std::uint32_t now)
     }
 }
 
-void MotionGameApp::drawTitle(lgfx::LGFX_Sprite& canvas) const
+void MotionGameApp::drawTitle(gfx::Canvas& canvas) const
 {
     if (_title_page > 0) {
         _game->drawTitlePage(canvas, _title_page - 1);
@@ -359,7 +360,7 @@ void MotionGameApp::drawTitle(lgfx::LGFX_Sprite& canvas) const
     write(canvas, "OK to play", 214, SmallFont, theme.text, theme.background);
 }
 
-void MotionGameApp::drawHint(lgfx::LGFX_Sprite& canvas, std::uint32_t now)
+void MotionGameApp::drawHint(gfx::Canvas& canvas, std::uint32_t now)
 {
     const auto& theme = _info.theme;
     canvas.fillScreen(theme.background);
@@ -371,7 +372,7 @@ void MotionGameApp::drawHint(lgfx::LGFX_Sprite& canvas, std::uint32_t now)
     write(canvas, "OK to start", 216, SmallFont, theme.secondary, theme.background);
 }
 
-void MotionGameApp::drawPitch(lgfx::LGFX_Sprite& canvas) const
+void MotionGameApp::drawPitch(gfx::Canvas& canvas) const
 {
     constexpr int Y   = 160;
     const auto& theme = _info.theme;
@@ -381,7 +382,7 @@ void MotionGameApp::drawPitch(lgfx::LGFX_Sprite& canvas) const
     write(canvas, _inverted_pitch ? "Pull: nose down" : "Pull: nose up", Y, SmallFont, theme.text, theme.surface);
 }
 
-void MotionGameApp::drawCalibration(lgfx::LGFX_Sprite& canvas) const
+void MotionGameApp::drawCalibration(gfx::Canvas& canvas) const
 {
     const auto& theme    = _info.theme;
     const float progress = _sensor.input().calibrationProgress();
@@ -391,7 +392,7 @@ void MotionGameApp::drawCalibration(lgfx::LGFX_Sprite& canvas) const
     write(canvas, "Hold it still", 182, HeaderFont, theme.text, theme.background);
 }
 
-void MotionGameApp::drawCard(lgfx::LGFX_Sprite& canvas)
+void MotionGameApp::drawCard(gfx::Canvas& canvas)
 {
     const auto& theme   = _info.theme;
     std::string caption = "Paused";

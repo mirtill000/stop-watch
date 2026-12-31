@@ -10,7 +10,7 @@ import re
 import shutil
 import subprocess
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
@@ -53,6 +53,7 @@ LVGL_ALPHA_FORMATS = {
     "LVGL_ARGB8888",
     "LVGL_RGB565A8",
 }
+SHARP_SUFFIX = "_sharp"
 GENERATED_MARKERS = {IMAGE_MARKER, FONT_MARKER}
 
 
@@ -69,6 +70,8 @@ class ImageAsset:
     width: Optional[int]
     height: Optional[int]
     stride_align: int
+    # Made again, larger, for the canvas that has the pixels of the panel.
+    sharp: bool = False
 
 
 @dataclass(frozen=True)
@@ -81,6 +84,7 @@ class FontAsset:
     ranges: tuple[str, ...]
     symbols: str
     args: tuple[str, ...]
+    sharp: bool = False
 
 
 @dataclass(frozen=True)
@@ -182,12 +186,40 @@ def _symbol(value: dict[str, Any], source_name: str, prefix: str, label: str, su
     return symbol
 
 
+def _sharp(value: dict[str, Any], label: str) -> bool:
+    result = value.get("sharp", False)
+    if not isinstance(result, bool):
+        raise AssetError(f"{label}.sharp must be true or false")
+    return result
+
+
+# As in apps/common/gfx/density.h: eleven pixels for eight. A font never becomes wider than its place.
+def _with_sharp_images(images: Iterable[ImageAsset]) -> Iterable[ImageAsset]:
+    for asset in images:
+        yield asset
+        if asset.sharp:
+            yield replace(
+                asset,
+                symbol=f"{asset.symbol}{SHARP_SUFFIX}",
+                width=(asset.width * 11 + 4) // 8,
+                height=(asset.height * 11 + 4) // 8,
+                sharp=False,
+            )
+
+
+def _with_sharp_fonts(fonts: Iterable[FontAsset]) -> Iterable[FontAsset]:
+    for asset in fonts:
+        yield asset
+        if asset.sharp:
+            yield replace(asset, symbol=f"{asset.symbol}{SHARP_SUFFIX}", size=asset.size * 11 // 8, sharp=False)
+
+
 def _parse_image(root: Path, raw: Any, index: int) -> ImageAsset:
     label = f"images[{index}]"
     value = _expect_object(raw, label)
     _reject_unknown_keys(
         value,
-        {"format", "height", "source", "stride_align", "symbol", "width"},
+        {"format", "height", "sharp", "source", "stride_align", "symbol", "width"},
         label,
     )
 
@@ -228,6 +260,7 @@ def _parse_image(root: Path, raw: Any, index: int) -> ImageAsset:
         width=width,
         height=height,
         stride_align=stride_align,
+        sharp=_sharp(value, label) and width is not None,
     )
 
 
@@ -245,7 +278,7 @@ def _string_list(value: dict[str, Any], key: str, label: str) -> tuple[str, ...]
 def _parse_font(root: Path, raw: Any, index: int) -> FontAsset:
     label = f"fonts[{index}]"
     value = _expect_object(raw, label)
-    _reject_unknown_keys(value, {"args", "bpp", "ranges", "size", "source", "symbol", "symbols"}, label)
+    _reject_unknown_keys(value, {"args", "bpp", "ranges", "sharp", "size", "source", "symbol", "symbols"}, label)
 
     source, source_name = _source_path(root, _required_string(value, "source", label), "fonts", label)
     extension = source.suffix.lower()
@@ -286,6 +319,7 @@ def _parse_font(root: Path, raw: Any, index: int) -> FontAsset:
         ranges=ranges,
         symbols=symbols,
         args=args,
+        sharp=_sharp(value, label),
     )
 
 
@@ -313,6 +347,9 @@ def load_manifest(path: Path) -> AssetManifest:
         _parse_font(root, item, index)
         for index, item in enumerate(_expect_list(value.get("fonts", []), "fonts"))
     )
+
+    images = tuple(_with_sharp_images(images))
+    fonts = tuple(_with_sharp_fonts(fonts))
 
     used_symbols: dict[str, str] = {}
     for asset in (*images, *fonts):
@@ -504,6 +541,116 @@ def _encode_runs(indexes: list[int]) -> list[int]:
     return encoded
 
 
+# Behind the icons there is this color. The sharp ones are cut out of it, to be drawn on any other.
+ICON_BACKGROUND = (0xF4, 0xF4, 0xF5)
+ICON_OUTLINE = (0xFD, 0xFC, 0xE7)
+SVG_BACKGROUND = '<rect width="100" height="100" fill="#F4F4F5"/>'
+
+
+def _cut_png(image: Any) -> Any:
+    """Makes the background transparent, from the edges to the outline of the picture."""
+    from PIL import Image
+
+    image = image.convert("RGBA")
+    pixels = image.load()
+    width, height = image.size
+    waiting = [(x, y) for x in range(width) for y in (0, height - 1)]
+    waiting += [(x, y) for y in range(height) for x in (0, width - 1)]
+    outside = set()
+    while waiting:
+        place = waiting.pop()
+        if place in outside or not (0 <= place[0] < width and 0 <= place[1] < height):
+            continue
+        if any(abs(part - wanted) > 1 for part, wanted in zip(pixels[place], ICON_BACKGROUND)):
+            continue
+        outside.add(place)
+        waiting += [(place[0] + 1, place[1]), (place[0] - 1, place[1]), (place[0], place[1] + 1), (place[0], place[1] - 1)]
+    result = image.copy()
+    target = result.load()
+    for x, y in outside:
+        target[x, y] = (*ICON_OUTLINE, 0)
+        for near in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if near in outside or not (0 <= near[0] < width and 0 <= near[1] < height):
+                continue
+            red, green, blue, _ = pixels[near]
+            # A soft pixel between the background and the outline.
+            if red >= ICON_BACKGROUND[0] and green >= ICON_BACKGROUND[1] and blue > ICON_OUTLINE[2]:
+                cover = (ICON_BACKGROUND[2] - blue) / (ICON_BACKGROUND[2] - ICON_OUTLINE[2])
+                target[near] = (*ICON_OUTLINE, round(255 * max(0.0, min(1.0, cover))))
+                continue
+            # The same on a side without the outline: between the background and the color that comes after it.
+            after = (2 * near[0] - x, 2 * near[1] - y)
+            if after in outside or not (0 <= after[0] < width and 0 <= after[1] < height):
+                continue
+            inside = pixels[after][:3]
+            depth = [back - part for back, part in zip(ICON_BACKGROUND, inside)]
+            length = sum(part * part for part in depth)
+            if length < 900:
+                continue
+            lost = [back - part for back, part in zip(ICON_BACKGROUND, (red, green, blue))]
+            cover = sum(one * two for one, two in zip(lost, depth)) / length
+            if 0.0 < cover < 0.97 and all(abs(one - cover * two) < 14 for one, two in zip(lost, depth)):
+                target[near] = (*inside, min(target[near][3], round(255 * cover)))
+    return result
+
+
+def _cut_icon(asset: ImageAsset, temp_dir: Path) -> Any:
+    from PIL import Image
+
+    if asset.source.suffix.lower() != ".svg":
+        with Image.open(asset.source) as source:
+            cut = _cut_png(source).convert("RGBa")
+        return cut.resize((asset.width, asset.height), Image.Resampling.LANCZOS).convert("RGBA")
+    content = asset.source.read_text(encoding="utf-8")
+    if content.count(SVG_BACKGROUND) != 1:
+        raise AssetError(f"{asset.source_name} has no background to cut")
+    source = temp_dir / f"{asset.symbol}.svg"
+    source.write_text(content.replace(SVG_BACKGROUND, ""), encoding="utf-8")
+    output = temp_dir / f"{asset.symbol}.png"
+    _rasterize_svg(replace(asset, source=source), output)
+    with Image.open(output) as image:
+        return image.convert("RGBA")
+
+
+def gfx_cut_definition(symbol: str, width: int, height: int, pixels: list[tuple[int, int, int, int]]) -> str:
+    """As gfx_indexed_definition, with an opacity for each color. The rarest colors join the nearest one."""
+    colors = []
+    for red, green, blue, alpha in pixels:
+        opacity = (alpha * 15 + 127) // 255 * 17
+        shown = (red, green, blue) if opacity else ICON_OUTLINE
+        colors.append((_rgb565(*shown), opacity))
+    counted: dict[tuple[int, int], int] = {}
+    for color in colors:
+        counted[color] = counted.get(color, 0) + 1
+    palette = sorted(counted, key=lambda color: (-counted[color], color))[:256]
+
+    def distance(first: tuple[int, int], second: tuple[int, int]) -> int:
+        parts = lambda value: ((value >> 11) * 2, value >> 5 & 63, (value & 31) * 2)
+        near = sum((one - other) ** 2 for one, other in zip(parts(first[0]), parts(second[0])))
+        return near + ((first[1] - second[1]) // 4) ** 2
+
+    position = {color: index for index, color in enumerate(palette)}
+    for color in counted:
+        if color not in position:
+            position[color] = min(range(len(palette)), key=lambda index: distance(color, palette[index]))
+    runs = _encode_runs([position[color] for color in colors])
+    return (
+        f"static const uint16_t {symbol}_palette[] = {{\n{_hex_lines([_swap_u16(item[0]) for item in palette], 4)}\n}};\n\n"
+        f"static const uint8_t {symbol}_opacity[] = {{\n{_hex_lines([item[1] for item in palette], 2)}\n}};\n\n"
+        f"static const uint8_t {symbol}_map[] = {{\n{_hex_lines(runs, 2)}\n}};\n\n"
+        f"const gfx_image_dsc_t {symbol} = {{\n"
+        f"    .data = {symbol}_map,\n"
+        f"    .data_size = sizeof({symbol}_map),\n"
+        f"    .width = {width},\n"
+        f"    .height = {height},\n"
+        f"    .stride = {len(palette)},\n"
+        "    .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,\n"
+        f"    .palette = {symbol}_palette,\n"
+        f"    .opacity = {symbol}_opacity,\n"
+        "};\n"
+    )
+
+
 def _hex_lines(values: list[int], digits: int) -> str:
     return "\n".join(
         "    " + ", ".join(f"0x{value:0{digits}x}" for value in values[offset : offset + 16]) + ","
@@ -511,7 +658,9 @@ def _hex_lines(values: list[int], digits: int) -> str:
     )
 
 
-def gfx_indexed_definition(symbol: str, width: int, height: int, rgb_pixels: Iterable[tuple[int, int, int]]) -> str:
+def gfx_indexed_definition(
+    symbol: str, width: int, height: int, rgb_pixels: Iterable[tuple[int, int, int]], sharp: str = ""
+) -> str:
     pixels = [_swap_u16(_rgb565(r, g, b)) for r, g, b in rgb_pixels]
     palette = sorted(set(pixels))
     if len(palette) > 256:
@@ -529,7 +678,8 @@ def gfx_indexed_definition(symbol: str, width: int, height: int, rgb_pixels: Ite
         f"    .stride = 0,\n"
         "    .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,\n"
         f"    .palette = {symbol}_palette,\n"
-        "};\n"
+        + (f"    .sharp = &{sharp},\n" if sharp else "")
+        + "};\n"
     )
 
 
@@ -544,15 +694,26 @@ def _generate_gfx_image(asset: ImageAsset, temp_dir: Path) -> str:
             "GFX image conversion requires Pillow; install assets/requirements.txt"
         ) from exc
 
+    if asset.symbol.endswith(SHARP_SUFFIX) and asset.format == "GFX_INDEXED_RUNS":
+        image = _cut_icon(asset, temp_dir)
+        definition = gfx_cut_definition(asset.symbol, *image.size, list(image.get_flattened_data()))
+        return f'{IMAGE_MARKER}\n#include "../gfx_image.h"\n\n{definition}'
+
     input_path = _prepare_raster_image(asset, temp_dir)
     try:
         with Image.open(input_path) as source:
             image = source.convert("RGB")
-            define = gfx_indexed_definition if asset.format == "GFX_INDEXED_RUNS" else gfx_image_definition
-            definition = define(asset.symbol, *image.size, image.get_flattened_data())
+            declaration = ""
+            if asset.format == "GFX_INDEXED_RUNS":
+                sharp = f"{asset.symbol}{SHARP_SUFFIX}" if asset.sharp else ""
+                if sharp:
+                    declaration = f"extern const gfx_image_dsc_t {sharp};\n\n"
+                definition = gfx_indexed_definition(asset.symbol, *image.size, image.get_flattened_data(), sharp)
+            else:
+                definition = gfx_image_definition(asset.symbol, *image.size, image.get_flattened_data())
     except Exception as exc:
         raise AssetError(f"failed to convert {asset.source_name}: {exc}") from exc
-    return f'{IMAGE_MARKER}\n#include "../gfx_image.h"\n\n{definition}'
+    return f'{IMAGE_MARKER}\n#include "../gfx_image.h"\n\n{declaration}{definition}'
 
 
 def _font_converter(explicit: Optional[Path]) -> str:

@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_tiny_planet_sharp;
+
 static const uint16_t image_app_tiny_planet_palette[] = {
     0x0f42, 0x1163, 0x116b, 0x126b, 0x1296, 0x1484, 0x1564, 0x156c, 0x166c, 0x178e, 0x17a5, 0x188e, 0x18c6, 0x197d, 0x1be7, 0x1c8e,
     0x1ce7, 0x2af6, 0x2e4a, 0x2f42, 0x2f4a, 0x316b, 0x318b, 0x3193, 0x326b, 0x3285, 0x328b, 0x3296, 0x335b, 0x366c, 0x36ad, 0x3796,
@@ -157,4 +159,5 @@ const gfx_image_dsc_t image_app_tiny_planet = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_tiny_planet_palette,
+    .sharp = &image_app_tiny_planet_sharp,
 };

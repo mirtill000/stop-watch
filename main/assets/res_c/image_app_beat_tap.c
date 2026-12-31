@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_beat_tap_sharp;
+
 static const uint16_t image_app_beat_tap_palette[] = {
     0x0b92, 0x0b9a, 0x0cdd, 0x0d92, 0x0dee, 0x0df6, 0x0fa3, 0x11bb, 0x12bc, 0x15cd, 0x18de, 0x1aef, 0x2d92, 0x2d9a, 0x2df6, 0x30ab,
     0x33b4, 0x33bc, 0x35cd, 0x35dc, 0x37cd, 0x38e6, 0x3ade, 0x3bf7, 0x3def, 0x4d9a, 0x4df6, 0x4ea2, 0x50ab, 0x51ab, 0x53bc, 0x56cd,
@@ -159,4 +161,5 @@ const gfx_image_dsc_t image_app_beat_tap = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_beat_tap_palette,
+    .sharp = &image_app_beat_tap_sharp,
 };

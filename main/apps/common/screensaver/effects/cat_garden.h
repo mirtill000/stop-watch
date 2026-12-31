@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <array>
 #include <cstdint>
 #include <vector>
@@ -22,8 +23,8 @@ public:
     }
     void init(std::uint32_t now);
     bool update(std::uint32_t now);
-    void draw(lgfx::LGFX_Sprite& canvas) const;
-    void drawDust(lgfx::LGFX_Sprite& canvas, bool foreground) const;
+    void draw(gfx::Canvas& canvas) const;
+    void drawDust(gfx::Canvas& canvas, bool foreground) const;
 
 private:
     Season _season;

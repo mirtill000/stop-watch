@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_lan_devices_sharp;
+
 static const uint16_t image_app_lan_devices_palette[] = {
     0x09f6, 0x0f44, 0x104c, 0x1375, 0x137d, 0x1475, 0x1ad7, 0x29fe, 0x2d1b, 0x2d23, 0x347d, 0x3adf, 0x3bdf, 0x4c23, 0x4d23, 0x5054,
     0x5134, 0x513c, 0x5154, 0x5485, 0x6b74, 0x6b7c, 0x6d2b, 0x6e2b, 0x715c, 0x7485, 0x748d, 0x7be7, 0x7ddf, 0x7de7, 0x8e2b, 0x958d,
@@ -135,4 +137,5 @@ const gfx_image_dsc_t image_app_lan_devices = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_lan_devices_palette,
+    .sharp = &image_app_lan_devices_sharp,
 };

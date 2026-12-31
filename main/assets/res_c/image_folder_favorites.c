@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_folder_favorites_sharp;
+
 static const uint16_t image_folder_favorites_palette[] = {
     0x10cb, 0x10d3, 0x12dc, 0x13dc, 0x13e4, 0x15e5, 0x16f5, 0x17f5, 0x17fd, 0x18ee, 0x1af7, 0x1bf7, 0x1bff, 0x30d3, 0x31d3, 0x33dc,
     0x34e4, 0x34ec, 0x34f4, 0x35e5, 0x36e5, 0x37f5, 0x37fd, 0x38ee, 0x3afe, 0x3bf7, 0x3bff, 0x50d3, 0x51d3, 0x53dc, 0x54e4, 0x54ec,
@@ -186,4 +188,5 @@ const gfx_image_dsc_t image_folder_favorites = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_folder_favorites_palette,
+    .sharp = &image_folder_favorites_sharp,
 };

@@ -12,11 +12,9 @@
 
 #include <hal/hal.h>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace view {
 
@@ -36,7 +34,7 @@ public:
     void destroy();
     bool update();
     void setWifiSignal(WifiSignal signal);
-    void draw(lgfx::LGFX_Sprite& canvas, const StatusBarPalette& palette = {}) const;
+    void draw(gfx::Canvas& canvas, const StatusBarPalette& palette = {}) const;
 
 private:
     enum class VolumeLevel : std::uint8_t {

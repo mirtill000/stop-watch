@@ -6,6 +6,7 @@
 #include "alarm_editor.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/audio/audio.h>
 #include <assets/assets.h>
 #include <cstdio>

@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_your_turn_sharp;
+
 static const uint16_t image_app_your_turn_palette[] = {
     0x049b, 0x0593, 0x08b4, 0x09b4, 0x0aac, 0x0add, 0x0bec, 0x0dfe, 0x0ec5, 0x0fc5, 0x0ff5, 0x10f5, 0x13d6, 0x14de, 0x14f6, 0x15f6,
     0x15ff, 0x18ef, 0x19ef, 0x19ff, 0x24a3, 0x259b, 0x269b, 0x27c4, 0x2ae5, 0x2bec, 0x2cec, 0x2dfe, 0x2fc5, 0x30c5, 0x30f5, 0x31f5,
@@ -155,4 +157,5 @@ const gfx_image_dsc_t image_app_your_turn = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_your_turn_palette,
+    .sharp = &image_app_your_turn_sharp,
 };

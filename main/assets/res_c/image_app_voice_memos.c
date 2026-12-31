@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_voice_memos_sharp;
+
 static const uint16_t image_app_voice_memos_palette[] = {
     0x058a, 0x068a, 0x0692, 0x09b3, 0x09bb, 0x0aa3, 0x0abb, 0x0ddc, 0x0eb4, 0x11c5, 0x12cd, 0x15de, 0x16de, 0x19ef, 0x1aef, 0x1af7,
     0x268a, 0x2692, 0x2aa3, 0x2abb, 0x2eb4, 0x2ebc, 0x32cd, 0x36de, 0x3af7, 0x4792, 0x479a, 0x4aa3, 0x4ac3, 0x4ba3, 0x4ee4, 0x4eec,
@@ -159,4 +161,5 @@ const gfx_image_dsc_t image_app_voice_memos = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_voice_memos_palette,
+    .sharp = &image_app_voice_memos_sharp,
 };

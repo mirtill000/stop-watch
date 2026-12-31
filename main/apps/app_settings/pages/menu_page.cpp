@@ -5,6 +5,7 @@
  */
 #include "menu_page.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/toast/toast.h>
 #include <utility>
 
@@ -26,7 +27,7 @@ void MenuPage::init()
     auto& toast_manager = ::view::getToastManager();
     toast_manager.clear();
     _menu_view.init(std::move(_sections), false);
-    _menu_view.setOverlayDrawCallback([](lgfx::LGFX_Sprite& canvas) { ::view::getToastManager().draw(canvas); });
+    _menu_view.setOverlayDrawCallback([](gfx::Canvas& canvas) { ::view::getToastManager().draw(canvas); });
 }
 
 void MenuPage::handleInput(input::KeyEvent event)

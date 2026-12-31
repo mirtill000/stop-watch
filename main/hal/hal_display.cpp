@@ -9,6 +9,7 @@
 #include "round_screen.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/splash/splash.h>
 #include <assets/assets.h>
 #include <M5IOE1.h>
@@ -28,6 +29,7 @@
 #include <array>
 #include <atomic>
 #include <cassert>
+#include <utility>
 #include <memory>
 #include <new>
 
@@ -50,7 +52,7 @@ constexpr std::uint8_t LcdResetPin     = M5IOE1_PIN_5;
 constexpr std::uint8_t LcdPowerPin     = M5IOE1_PIN_8;
 constexpr int LcdWriteFrequencyHz      = 80 * 1000 * 1000;
 constexpr int CanvasSize               = round_screen::CanvasSize;
-constexpr std::size_t FrameBufferBytes = round_screen::BufferPixels * sizeof(std::uint16_t);
+constexpr std::size_t FrameBufferBytes = round_screen::DensePixels * sizeof(std::uint16_t);
 constexpr std::size_t StripBytes       = round_screen::StripPixels * sizeof(std::uint16_t);
 // From sleep to a steady picture, and between two changes.
 constexpr std::uint32_t PanelSleepMs   = 120;
@@ -156,7 +158,7 @@ private:
 };
 
 StopWatchDisplay LcdDisplay;
-lgfx::LGFX_Sprite LcdCanvas{&LcdDisplay};
+gfx::Canvas LcdCanvas{&LcdDisplay};
 void* LcdFrameBuffer = nullptr;
 // Two for each core.
 constexpr int StripBuffers = 4;
@@ -241,6 +243,14 @@ void startStripTask()
     }
 }
 
+// The same memory for both.
+void layCanvas(bool dense)
+{
+    LcdCanvas.setDense(dense);
+    LcdCanvas.setBuffer(LcdFrameBuffer, gfx::Canvas::sideOf(dense), gfx::Canvas::sideOf(dense));
+    LcdCanvas.fillScreen(TFT_BLACK);
+}
+
 // The canvas of the apps is in PSRAM: it would leave no internal memory to Wi-Fi and Bluetooth. The parts of the panel
 // are sent by DMA from the internal one.
 bool createCanvas()
@@ -261,22 +271,25 @@ bool createCanvas()
     }
     startStripTask();
     LcdCanvas.setColorDepth(lgfx::color_depth_t::rgb565_2Byte);
-    LcdCanvas.setMargin(round_screen::CanvasMargin);
-    LcdCanvas.setBuffer(LcdFrameBuffer, CanvasSize, CanvasSize);
-    LcdCanvas.fillScreen(TFT_BLACK);
+    layCanvas(false);
     return true;
 }
 
-void sendCanvas()
+void sendCanvas(gfx::Canvas& canvas, const round_screen::EdgeLight& edge)
 {
-    const auto* buffer = static_cast<const std::uint16_t*>(LcdCanvas.getBuffer());
+    static bool was_dense = false;
+    const bool dense      = canvas.isDense();
+    if (std::exchange(was_dense, dense) != dense) {
+        LcdShown.forget();
+    }
+    const auto* buffer = static_cast<const std::uint16_t*>(canvas.getBuffer());
     const int rotation = GetHAL().getDisplayRotation();
     const bool shared  = strip_task != nullptr;
-    LcdRenderers[0]->begin(buffer, rotation);
+    LcdRenderers[0]->begin(buffer, rotation, dense, edge);
     next_strip = 0;
     LcdDisplay.startWrite();
     if (shared) {
-        LcdRenderers[1]->begin(buffer, rotation);
+        LcdRenderers[1]->begin(buffer, rotation, dense, edge);
         xTaskNotifyGive(strip_task);
     }
     sendStrips(0);
@@ -391,10 +404,53 @@ bool Hal::setDisplayRenderer(DisplayRenderer renderer)
     return _display_initialized;
 }
 
-lgfx::LGFX_Sprite& Hal::gfxCanvas()
+gfx::Canvas& Hal::gfxCanvas()
 {
     assert(_display_initialized && _display_renderer == DisplayRenderer::Gfx);
     return LcdCanvas;
+}
+
+void Hal::setCanvasDense(bool dense)
+{
+    if (_display_initialized && dense != LcdCanvas.isDense()) {
+        layCanvas(dense);
+        _picture_shown = false;
+    }
+}
+
+void Hal::setEdgeLight(const round_screen::EdgeLight& edge)
+{
+    if (edge == _edge_light) {
+        return;
+    }
+    _edge_light = edge;
+    if (_picture_shown && !_display_asleep && !_gfx_present_suppressed) {
+        _busy_at = millis();
+        sendCanvas(LcdCanvas, _edge_light);
+    }
+}
+
+void Hal::presentAmbient(gfx::Canvas& canvas)
+{
+    if (!_ambient) {
+        return;
+    }
+    _busy_at = millis();
+    sendCanvas(canvas, {});
+    LcdDisplay.setBrightness(DimmestLevel);
+}
+
+void Hal::setAmbient(bool wanted)
+{
+    _ambient_wanted = wanted;
+    if (!wanted && _ambient) {
+        // Dark as in any other standby.
+        _ambient = false;
+        hal::internal::displayBlankBacklight();
+        LcdDisplay.sleep(true);
+        _display_slept_at = millis();
+        _picture_waiting  = true;
+    }
 }
 
 void Hal::presentGfx()
@@ -409,7 +465,8 @@ void Hal::presentGfx()
     }
     _busy_at                   = millis();
     const std::int64_t started = esp_timer_get_time();
-    sendCanvas();
+    sendCanvas(LcdCanvas, _edge_light);
+    _picture_shown = true;
     ++_sending_cost.pictures;
     _sending_cost.microseconds += static_cast<std::uint64_t>(esp_timer_get_time() - started);
 #if CHAIN_CAPTAIN_DISPLAY_FPS_DEBUG
@@ -458,12 +515,22 @@ void Hal::setDisplayAsleep(bool asleep)
         // Dark before the panel loses its picture.
         _light_waiting = false;
         hal::internal::displayBlankBacklight();
-        LcdDisplay.sleep(true);
         hal::internal::touchSetAsleep(true);
+        _ambient = _ambient_wanted && panel_powered;
+        if (_ambient) {
+            // Its picture comes now, and the one of the app has to come back.
+            _picture_waiting = _picture_shown;
+            return;
+        }
+        LcdDisplay.sleep(true);
         _display_slept_at = millis();
         return;
     }
-    if (!panel_powered) {
+    if (std::exchange(_ambient, false)) {
+        // The panel never slept. No light until the other picture is there.
+        hal::internal::displayBlankBacklight();
+        _display_woke_at = millis() - PanelSleepMs;
+    } else if (!panel_powered) {
         if (!hal::internal::displaySetPower(true) && !hal::internal::displaySetPower(true)) {
             ESP_LOGE(Tag, "the panel did not come back");
         }

@@ -6,6 +6,7 @@
 #include "fishing_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/image.h>
@@ -64,7 +65,7 @@ int rounded(float value)
 }
 
 // Everything that is not the background, in one color.
-void drawOutline(lgfx::LGFX_Sprite& canvas, const gfx_image_dsc_t& image, int x, int y)
+void drawOutline(gfx::Canvas& canvas, const gfx_image_dsc_t& image, int x, int y)
 {
     std::array<std::uint16_t, 100> row;
     if (image.width > row.size()) {
@@ -90,8 +91,7 @@ void drawOutline(lgfx::LGFX_Sprite& canvas, const gfx_image_dsc_t& image, int x,
 }
 
 // A line with a bend in the middle.
-void drawCurve(lgfx::LGFX_Sprite& canvas, Point from, Point bend, Point to, float first, float last,
-               std::uint32_t color)
+void drawCurve(gfx::Canvas& canvas, Point from, Point bend, Point to, float first, float last, std::uint32_t color)
 {
     constexpr int Parts = 10;
     Point old           = from;
@@ -108,13 +108,13 @@ void drawCurve(lgfx::LGFX_Sprite& canvas, Point from, Point bend, Point to, floa
     }
 }
 
-void drawFloat(lgfx::LGFX_Sprite& canvas, int x, int y, float size)
+void drawFloat(gfx::Canvas& canvas, int x, int y, float size)
 {
     canvas.fillSmoothCircle(x, y, std::max(2, rounded(7.0F * size)), White);
     canvas.fillSmoothCircle(x, y - rounded(2.0F * size), std::max(2, rounded(5.0F * size)), Float);
 }
 
-void drawPill(lgfx::LGFX_Sprite& canvas, const char* text, int y, std::uint32_t color, std::uint32_t background)
+void drawPill(gfx::Canvas& canvas, const char* text, int y, std::uint32_t color, std::uint32_t background)
 {
     canvas.setFont(&SmallFont);
     const int width = canvas.textWidth(text) + 30;
@@ -245,7 +245,7 @@ std::string FishingGame::summary() const
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void FishingGame::drawLake(lgfx::LGFX_Sprite& canvas) const
+void FishingGame::drawLake(gfx::Canvas& canvas) const
 {
     canvas.fillRect(glass::First, glass::First, glass::Size, Horizon - glass::First, Sky);
     canvas.fillSmoothCircle(196, 50, 20, Sun);
@@ -271,7 +271,7 @@ void FishingGame::drawLake(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void FishingGame::drawLine(lgfx::LGFX_Sprite& canvas) const
+void FishingGame::drawLine(gfx::Canvas& canvas) const
 {
     const Phase phase    = _rules.phase();
     const float tension  = phase == Phase::Reeling ? _rules.tension() : 0.0F;
@@ -329,7 +329,7 @@ void FishingGame::drawLine(lgfx::LGFX_Sprite& canvas) const
     drawCurve(canvas, handle, rod_bend, tip, 5.0F, 1.6F, Theme.text);
 }
 
-void FishingGame::drawTension(lgfx::LGFX_Sprite& canvas) const
+void FishingGame::drawTension(gfx::Canvas& canvas) const
 {
     constexpr int X      = 12;
     constexpr int Top    = 48;
@@ -347,7 +347,7 @@ void FishingGame::drawTension(lgfx::LGFX_Sprite& canvas) const
     canvas.fillSmoothRoundRect(X - 6, y - 5, Width + 12, 10, 5, Theme.text);
 }
 
-void FishingGame::drawMessage(lgfx::LGFX_Sprite& canvas) const
+void FishingGame::drawMessage(gfx::Canvas& canvas) const
 {
     constexpr int Y = 222;
     switch (_rules.phase()) {
@@ -377,7 +377,7 @@ void FishingGame::drawMessage(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void FishingGame::drawCatch(lgfx::LGFX_Sprite& canvas) const
+void FishingGame::drawCatch(gfx::Canvas& canvas) const
 {
     const auto& image = *Images[_rules.fish()];
     const float grown = std::min(1.0F, _rules.phaseSeconds() * 6.0F);
@@ -398,7 +398,7 @@ void FishingGame::drawCatch(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void FishingGame::drawTop(lgfx::LGFX_Sprite& canvas) const
+void FishingGame::drawTop(gfx::Canvas& canvas) const
 {
     write(canvas, std::to_string(_rules.score()).c_str(), Middle, 17, SmallFont, Theme.text, Sky);
     const float left = _rules.secondsLeft();
@@ -410,7 +410,7 @@ void FishingGame::drawTop(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void FishingGame::draw(lgfx::LGFX_Sprite& canvas)
+void FishingGame::draw(gfx::Canvas& canvas)
 {
     drawLake(canvas);
     drawLine(canvas);
@@ -431,7 +431,7 @@ void FishingGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void FishingGame::drawTitlePage(lgfx::LGFX_Sprite& canvas, int page)
+void FishingGame::drawTitlePage(gfx::Canvas& canvas, int page)
 {
     canvas.fillScreen(Theme.background);
     write(canvas, ("Album  " + std::to_string(_album.count()) + "/" + std::to_string(AllFish.size())).c_str(), Middle,
@@ -460,7 +460,7 @@ void FishingGame::drawTitlePage(lgfx::LGFX_Sprite& canvas, int page)
     }
 }
 
-void FishingGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void FishingGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     constexpr int Y = 92;
     // Slowly back, then a quick flick forward.

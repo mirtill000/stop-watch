@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_i2c_scan_sharp;
+
 static const uint16_t image_app_i2c_scan_palette[] = {
     0x0833, 0x093b, 0x0c4c, 0x0d5c, 0x0d64, 0x0f65, 0x1065, 0x13ff, 0x15b6, 0x18f6, 0x19df, 0x293b, 0x29fe, 0x2afe, 0x2c4c, 0x2d54,
     0x2f8c, 0x3295, 0x34cd, 0x34ff, 0x35b6, 0x35ff, 0x36b6, 0x38f6, 0x3ae7, 0x493b, 0x4a3b, 0x4a43, 0x4c83, 0x4d93, 0x516d, 0x5295,
@@ -149,4 +151,5 @@ const gfx_image_dsc_t image_app_i2c_scan = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_i2c_scan_palette,
+    .sharp = &image_app_i2c_scan_sharp,
 };

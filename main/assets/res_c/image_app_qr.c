@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_qr_sharp;
+
 static const uint16_t image_app_qr_palette[] = {
     0x167b, 0x1894, 0x19b5, 0x1ab5, 0x1ace, 0x367b, 0x377b, 0x39b5, 0x3ab5, 0x3bd6, 0x5bd6, 0x5cef, 0x5cf7, 0x766a, 0x78a4, 0x79a4,
     0x79bd, 0x7aa4, 0x7abd, 0x7bbd, 0x7bd6, 0x7cf7, 0x966a, 0x98a4, 0x99a4, 0x9aac, 0x9abd, 0x9ac5, 0x9bde, 0x9cf7, 0xb66a, 0xb672,
@@ -150,4 +152,5 @@ const gfx_image_dsc_t image_app_qr = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_qr_palette,
+    .sharp = &image_app_qr_sharp,
 };

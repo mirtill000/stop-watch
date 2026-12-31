@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/game/game.h>
 #include <array>
 #include <cstdint>
@@ -27,7 +28,7 @@ public:
     void start() override;
     bool input(input::KeyEvent event) override;
     void step() override;
-    void draw(lgfx::LGFX_Sprite& canvas, float progress) override;
+    void draw(gfx::Canvas& canvas, float progress) override;
     void presented() override;
     bool animating() const override
     {

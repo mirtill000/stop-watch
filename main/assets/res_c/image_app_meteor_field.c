@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_meteor_field_sharp;
+
 static const uint16_t image_app_meteor_field_palette[] = {
     0x105b, 0x1063, 0x10bd, 0x115b, 0x117b, 0x137c, 0x16f7, 0x18c6, 0x1be7, 0x2bf6, 0x2f3a, 0x3063, 0x3183, 0x31c5, 0x328c, 0x3294,
     0x33bd, 0x3484, 0x35ff, 0x36a5, 0x37f5, 0x38c6, 0x3af6, 0x3be7, 0x3df7, 0x4bf6, 0x4bfe, 0x4f3a, 0x4f42, 0x4f4a, 0x506b, 0x5163,
@@ -169,4 +171,5 @@ const gfx_image_dsc_t image_app_meteor_field = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_meteor_field_palette,
+    .sharp = &image_app_meteor_field_sharp,
 };

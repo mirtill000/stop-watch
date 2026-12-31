@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_reflex_sharp;
+
 static const uint16_t image_app_reflex_palette[] = {
     0x07cb, 0x08dc, 0x08ed, 0x09c3, 0x09cb, 0x09fe, 0x0cd4, 0x0ce5, 0x0dd4, 0x0df6, 0x0ff6, 0x11dd, 0x14ff, 0x15ee, 0x16ff, 0x19f7,
     0x27cb, 0x28dc, 0x29cb, 0x29dc, 0x29ed, 0x29fe, 0x2acb, 0x2bed, 0x2dd4, 0x2ed4, 0x32e5, 0x34ff, 0x35ff, 0x36ee, 0x3af7, 0x47cb,
@@ -140,4 +142,5 @@ const gfx_image_dsc_t image_app_reflex = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_reflex_palette,
+    .sharp = &image_app_reflex_sharp,
 };

@@ -6,6 +6,7 @@
 #include "segmented_item.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <assets/assets.h>
 #include <cmath>
@@ -145,7 +146,7 @@ bool SegmentedItem::update(std::uint32_t currentTime)
     return changed;
 }
 
-void SegmentedItem::draw(lgfx::LGFX_Sprite& canvas, const ItemVisualState& state) const
+void SegmentedItem::draw(gfx::Canvas& canvas, const ItemVisualState& state) const
 {
     const auto& frame                    = state.frame;
     const float edit_mix                 = std::clamp(state.editMix, 0.0F, 1.0F);

@@ -6,6 +6,8 @@
 #include "round_screen.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstring>
 
 namespace {
 
@@ -132,8 +134,11 @@ Renderer::Renderer(bool swapped, Shown* shown) : _swapped(swapped), _shown(shown
     }
 }
 
-void Renderer::begin(const std::uint16_t* buffer, int rotation)
+void Renderer::begin(const std::uint16_t* buffer, int rotation, bool dense, const EdgeLight& edge)
 {
+    prepareEdge(edge);
+    _dense       = dense;
+    _side        = dense ? PanelSize : BufferSize;
     _buffer      = buffer;
     _rotation    = rotation & 3;
     _block_start = -1;
@@ -142,58 +147,80 @@ void Renderer::begin(const std::uint16_t* buffer, int rotation)
 // A row as it is seen on the panel.
 const std::uint16_t* Renderer::canvasRow(int row)
 {
-    constexpr int Last = BufferSize - 1;
+    const int side = _side;
+    const int last = side - 1;
     if (_rotation == 0) {
-        return _buffer + row * BufferSize;
+        return _buffer + row * side;
     }
-    const int start = row / BlockRows * BlockRows;
+    const int block_rows = _dense ? StripRows : BlockRows;
+    const int start      = row / block_rows * block_rows;
     if (_block_start != start) {
         _block_start    = start;
-        const int count = std::min(BlockRows, BufferSize - start);
-        for (int line = 0; line < BufferSize; ++line) {
+        const int count = std::min(block_rows, side - start);
+        for (int line = 0; line < side; ++line) {
             auto* target = _block.data() + line;
             if (_rotation == 1) {
-                const auto* source = _buffer + (Last - line) * BufferSize + start;
+                const auto* source = _buffer + (last - line) * side + start;
                 for (int index = 0; index < count; ++index) {
-                    target[index * BufferSize] = source[index];
+                    target[index * side] = source[index];
                 }
             } else if (_rotation == 3) {
-                const auto* source = _buffer + line * BufferSize + Last - start;
+                const auto* source = _buffer + line * side + last - start;
                 for (int index = 0; index < count; ++index) {
-                    target[index * BufferSize] = source[-index];
+                    target[index * side] = source[-index];
                 }
             }
         }
         if (_rotation == 2) {
             for (int index = 0; index < count; ++index) {
-                const auto* source = _buffer + (Last - start - index) * BufferSize;
-                std::reverse_copy(source, source + BufferSize, _block.data() + index * BufferSize);
+                const auto* source = _buffer + (last - start - index) * side;
+                std::reverse_copy(source, source + side, _block.data() + index * side);
             }
         }
     }
-    return _block.data() + (row - start) * BufferSize;
+    return _block.data() + (row - start) * side;
+}
+
+int Renderer::lastPixel(int panel) const
+{
+    return _dense ? panel : std::min<int>(_places[static_cast<std::size_t>(panel)].index + 1, BufferSize - 1);
 }
 
 void Renderer::skipShown(int index, Strip& strip)
 {
     constexpr int SmallestStrip = 8;
     constexpr int Block         = Shown::BlockPixels;
-    const auto place            = [this](int panel) { return _places[static_cast<std::size_t>(panel)].index; };
-    const int first_block       = place(strip.x) / Block;
-    const int last_block        = std::min<int>(place(strip.x + strip.width - 1) + 1, BufferSize - 1) / Block;
-    const int last_row          = std::min<int>(place(strip.y + strip.height - 1) + 1, BufferSize - 1);
+    const int first_block       = firstPixel(strip.x) / Block;
+    const int last_block        = lastPixel(strip.x + strip.width - 1) / Block;
+    const int last_row          = lastPixel(strip.y + strip.height - 1);
     Shown::Row sums             = {};
     constexpr std::uint32_t Mix = 0x9E3779B1U;
-    for (int row = place(strip.y); row <= last_row; ++row) {
-        const auto* source = canvasRow(row) + first_block * Block;
+    for (int row = firstPixel(strip.y); row <= last_row; ++row) {
+        const auto* const pixels = canvasRow(row);
+        const auto* source       = pixels + first_block * Block;
         for (int block = first_block; block <= last_block; ++block) {
             // Each step can be undone, so that one change is always noticed, and two of them never cancel by habit.
-            std::uint32_t sum = sums[static_cast<std::size_t>(block)];
-            for (const auto* const end = source + Block; source != end; source += 2) {
+            std::uint32_t sum     = sums[static_cast<std::size_t>(block)];
+            const auto* const end = pixels + std::min((block + 1) * Block, _side);
+            for (; source != end; source += 2) {
                 sum = (sum ^ readPair(source)) * Mix;
                 sum ^= sum >> 15;
             }
             sums[static_cast<std::size_t>(block)] = sum;
+        }
+    }
+    if (_edge.isOn()) {
+        // The row that is the farthest from the middle has the longest part of the ring.
+        const int farthest  = strip.y + strip.height / 2 < PanelSize / 2 ? strip.y : strip.y + strip.height - 1;
+        const int ring      = _ring[static_cast<std::size_t>(farthest)];
+        const int left_end  = lastPixel(ring) / Block;
+        const int right_end = firstPixel(PanelSize - 1 - ring) / Block;
+        const auto left     = edgeState(strip, false);
+        const auto right    = edgeState(strip, true);
+        for (int block = first_block; block <= last_block; ++block) {
+            auto& sum = sums[static_cast<std::size_t>(block)];
+            sum ^= block <= left_end ? left : 0U;
+            sum = block >= right_end ? (sum ^ right) * Mix : sum;
         }
     }
     auto& shown = _shown->row(index);
@@ -216,8 +243,8 @@ void Renderer::skipShown(int index, Strip& strip)
     // A pixel comes from the one at its place and from the next one.
     const int start = strip.x;
     const int end   = strip.x + strip.width;
-    const int left  = first == 0 ? 0 : _starts[static_cast<std::size_t>(first * Block - 1)];
-    const int right = _starts[static_cast<std::size_t>((last + 1) * Block)];
+    const int left  = _dense || first == 0 ? first * Block : _starts[static_cast<std::size_t>(first * Block - 1)];
+    const int right = _dense ? (last + 1) * Block : _starts[static_cast<std::size_t>((last + 1) * Block)];
     strip.x         = std::max(strip.x, left & ~1);
     strip.width     = std::min(end, (right + 1) & ~1) - strip.x;
     // The bus sends a few bytes in another way, that is not for two cores.
@@ -305,6 +332,110 @@ void Renderer::fillRows(const Strip& strip, std::uint16_t* pixels)
     }
 }
 
+void Renderer::prepareEdge(const EdgeLight& edge)
+{
+    if (edge.isOn() && (!_edge.isOn() || edge.width != _edge.width)) {
+        const int inner = PanelSize - 2 * edge.width - 2;
+        for (int row = 0; row < PanelSize; ++row) {
+            const int y = 2 * row + 1 - PanelSize;
+            int x       = _inside[static_cast<std::size_t>(row)];
+            while (x < PanelSize / 2 && (2 * x + 1 - PanelSize) * (2 * x + 1 - PanelSize) + y * y > inner * inner) {
+                ++x;
+            }
+            _ring[static_cast<std::size_t>(row)] = static_cast<std::uint16_t>(x);
+        }
+    }
+    if (edge.amount != _edge.amount) {
+        const float angle = static_cast<float>(edge.amount) * 2.0F * 3.14159265F / EdgeLight::Whole;
+        _edge_end         = {static_cast<int>(std::lround(std::sin(angle) * 1024.0F)),
+                             static_cast<int>(std::lround(-std::cos(angle) * 1024.0F))};
+    }
+    _edge = edge;
+}
+
+bool Renderer::isLit(int x, int y) const
+{
+    if (_edge.amount <= 0 || _edge.amount >= EdgeLight::Whole) {
+        return _edge.amount > 0;
+    }
+    // As the picture is turned, so is the ring.
+    const Point place = _rotation == 0   ? Point{x, y}
+                        : _rotation == 1 ? Point{y, -x}
+                        : _rotation == 2 ? Point{-x, -y}
+                                         : Point{-y, x};
+    const bool before = place.x * _edge_end.y - place.y * _edge_end.x >= 0;
+    return _edge.amount * 2 <= EdgeLight::Whole ? place.x >= 0 && before : place.x >= 0 || before;
+}
+
+void Renderer::paintEdge(const Strip& strip, std::uint16_t* pixels) const
+{
+    constexpr int Whole = PanelSize * PanelSize;
+    const auto mixed    = [this](std::uint16_t under, std::uint32_t over, int weight) {
+        const std::uint32_t color = _swapped ? swapBytes(over) : over;
+        return weight >= 32 ? static_cast<std::uint16_t>(color)
+                  : _swapped   ? blend<true>(under, color, static_cast<std::uint32_t>(weight))
+                               : blend<false>(under, color, static_cast<std::uint32_t>(weight));
+    };
+    for (int row = strip.y; row < strip.y + strip.height; ++row, pixels += strip.width) {
+        const int y      = 2 * row + 1 - PanelSize;
+        const int inside = _inside[static_cast<std::size_t>(row)];
+        const int ring   = _ring[static_cast<std::size_t>(row)];
+        const auto paint = [&](int first, int last) {
+            for (int at = std::max(first, strip.x); at < std::min(last, strip.x + strip.width); ++at) {
+                const int x = 2 * at + 1 - PanelSize;
+                // Soft on its inner side.
+                const int depth           = (Whole - x * x - y * y) * 32 / (4 * PanelSize);
+                const int weight          = std::clamp(_edge.width * 32 + 16 - depth, 0, 32);
+                const std::uint32_t color = isLit(x, y) ? _edge.color : _edge.track;
+                if (color != 0 && weight > 0) {
+                    pixels[at - strip.x] = mixed(pixels[at - strip.x], color, weight);
+                }
+            }
+        };
+        paint(inside, ring);
+        paint(std::max(ring, PanelSize - ring), PanelSize - inside);
+    }
+}
+
+std::uint32_t Renderer::edgeState(const Strip& strip, bool right) const
+{
+    std::uint32_t state = 1;
+    for (int row = strip.y; row < strip.y + strip.height; ++row) {
+        const int first = _inside[static_cast<std::size_t>(row)];
+        const int x     = 2 * (right ? PanelSize - 1 - first : first) + 1 - PanelSize;
+        state           = state << 1U | (isLit(x, 2 * row + 1 - PanelSize) ? 1U : 0U);
+    }
+    // Where it ends every step counts.
+    const Point end = _rotation == 0   ? _edge_end
+                      : _rotation == 1 ? Point{-_edge_end.y, _edge_end.x}
+                      : _rotation == 2 ? Point{-_edge_end.x, -_edge_end.y}
+                                       : Point{_edge_end.y, -_edge_end.x};
+    const int row   = PanelSize / 2 + end.y * (PanelSize / 2) / 1024;
+    const int near  = _edge.width + 4;
+    if (row >= strip.y - near && row < strip.y + strip.height + near) {
+        state ^= static_cast<std::uint32_t>(_edge.amount) << 12U;
+    }
+    return (state ^ static_cast<std::uint32_t>(_edge.color) << 16U ^ _edge.track ^
+            static_cast<std::uint32_t>(_edge.width) << 8U) *
+           0x9E3779B1U;
+}
+
+void Renderer::copyRows(const Strip& strip, std::uint16_t* pixels)
+{
+    const int left  = strip.x;
+    const int right = strip.x + strip.width;
+    for (int row = strip.y; row < strip.y + strip.height; ++row, pixels += strip.width) {
+        const int inside   = _inside[static_cast<std::size_t>(row)];
+        const int begin    = std::clamp(inside, left, right);
+        const int end      = std::clamp(PanelSize - inside, begin, right);
+        auto* const line   = pixels - left;
+        const auto* source = canvasRow(row);
+        std::fill(line + left, line + begin, std::uint16_t{0});
+        std::memcpy(line + begin, source + begin, static_cast<std::size_t>(end - begin) * sizeof(std::uint16_t));
+        std::fill(line + end, line + right, std::uint16_t{0});
+    }
+}
+
 Strip Renderer::fill(int index, std::uint16_t* pixels)
 {
     Strip strip;
@@ -318,8 +449,13 @@ Strip Renderer::fill(int index, std::uint16_t* pixels)
     if (_shown != nullptr) {
         skipShown(index, strip);
     }
-    if (strip.width > 0) {
+    if (strip.width > 0 && _dense) {
+        copyRows(strip, pixels);
+    } else if (strip.width > 0) {
         _swapped ? fillRows<true>(strip, pixels) : fillRows<false>(strip, pixels);
+    }
+    if (strip.width > 0 && _edge.isOn()) {
+        paintEdge(strip, pixels);
     }
     return strip;
 }

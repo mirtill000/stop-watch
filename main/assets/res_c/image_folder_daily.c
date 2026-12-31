@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_folder_daily_sharp;
+
 static const uint16_t image_folder_daily_palette[] = {
     0x08e5, 0x09e5, 0x09fe, 0x0bfe, 0x0fee, 0x10ee, 0x16f7, 0x17f7, 0x29e5, 0x29fe, 0x2ae5, 0x2afe, 0x2bfe, 0x30ee, 0x31ee, 0x34ff,
     0x35ff, 0x43dc, 0x44dc, 0x48ed, 0x4ae5, 0x4bfe, 0x4cfe, 0x51ee, 0x55ff, 0x57ff, 0x64dc, 0x6ce5, 0x6cfe, 0x6dfe, 0x72ee, 0x73f6,
@@ -152,4 +154,5 @@ const gfx_image_dsc_t image_folder_daily = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_folder_daily_palette,
+    .sharp = &image_folder_daily_sharp,
 };

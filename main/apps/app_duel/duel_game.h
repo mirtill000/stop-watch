@@ -7,6 +7,7 @@
 
 #include "duel_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/duo_game/duo_game.h>
 #include <apps/common/particles/particles.h>
 #include <string>
@@ -26,9 +27,9 @@ public:
     void start(const duo::Round& round, std::uint32_t now) override;
     void step(const duo::Controls& controls, duo::Line& line) override;
     void receive(const duo::Message& message, duo::Line& line) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
+    void draw(gfx::Canvas& canvas) override;
     void shown(std::uint32_t now) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     std::string hint() const override
     {
         return "Yellow and blue beat touch";
@@ -47,8 +48,8 @@ public:
     }
 
 private:
-    void drawLand(lgfx::LGFX_Sprite& canvas) const;
-    void drawResult(lgfx::LGFX_Sprite& canvas) const;
+    void drawLand(gfx::Canvas& canvas) const;
+    void drawResult(gfx::Canvas& canvas) const;
 
     Rules _rules;
     std::uint32_t _now     = 0;

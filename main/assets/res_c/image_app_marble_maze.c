@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_marble_maze_sharp;
+
 static const uint16_t image_app_marble_maze_palette[] = {
     0x0383, 0x04b4, 0x05ac, 0x0ac5, 0x0bc5, 0x11d6, 0x11de, 0x1543, 0x154b, 0x156c, 0x1574, 0x1643, 0x1674, 0x16f7, 0x17ef, 0x18ef,
     0x1a64, 0x1eae, 0x25ac, 0x25b4, 0x26b4, 0x32de, 0x364b, 0x3674, 0x36f7, 0x36ff, 0x38f7, 0x3a64, 0x3b64, 0x3fdf, 0x46b4, 0x4cc5,
@@ -195,4 +197,5 @@ const gfx_image_dsc_t image_app_marble_maze = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_marble_maze_palette,
+    .sharp = &image_app_marble_maze_sharp,
 };

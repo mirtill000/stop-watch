@@ -22,8 +22,10 @@
 #include <apps/app_remotes/remote_book.h>
 #include <array>
 #include <cstdio>
+#include <apps/common/ambient/ambient.h>
 #include <apps/common/audio/audio.h>
 #include <apps/common/haptics/haptics.h>
+#include <apps/common/look/look.h>
 #include <apps/common/motion/motion_sensor.h>
 #include <apps/common/night/night.h>
 #include <apps/common/power_save/power_save.h>
@@ -142,6 +144,8 @@ void AppSettings::onCreate()
 void AppSettings::onOpen()
 {
     mclog::tagInfo(getAppInfo().name, "on open");
+    // It has its own.
+    look::useAppColors(false);
 
     _power_button_double_click_was_enabled  = GetHAL().isPowerButtonDoubleClickEnabled();
     _power_button_double_click_guard_active = GetHAL().setPowerButtonDoubleClickEnabled(false);
@@ -622,6 +626,16 @@ void AppSettings::buildDisplay(Sections& sections)
             return true;
         },
         [](int brightness) { GetHAL().setBackLightBrightness(brightness); });
+    display.addItem<SegmentedItem>(
+        "Theme", std::vector<std::string_view>(std::begin(look::ThemeNames), std::end(look::ThemeNames)),
+        static_cast<int>(look::theme()), false, SegmentedItem::ChangedCallback{},
+        [this](int index) { return saved(look::setTheme(static_cast<look::Theme>(index)), "the theme"); });
+    display.addItem<SwitchItem>("Full Sharpness", look::isSharp(), [this](bool sharp) {
+        // From the next page: this one has pictures of the other kind.
+        return saved(look::setSharp(sharp), "the sharpness");
+    });
+    display.addItem<SwitchItem>("Edge Light", look::hasEdge(),
+                                [this](bool shown) { return saved(look::setEdge(shown), "the edge light"); });
     display.addItem<RollerItem>(
         "Night Mode", std::vector<std::string_view>(std::begin(night::Names), std::end(night::Names)),
         static_cast<int>(night::mode()), false, RollerItem::ChangedCallback{},
@@ -855,6 +869,10 @@ void AppSettings::buildStandby(Sections& sections)
                                       next.screensaver = screensaver::registry()[static_cast<std::size_t>(index)].id;
                                   });
                               });
+    saver.addItem<RollerItem>(
+        "Always On", std::vector<std::string_view>(std::begin(ambient::Names), std::end(ambient::Names)),
+        static_cast<int>(ambient::mode()), false, RollerItem::ChangedCallback{},
+        [this](int index) { return saved(ambient::setMode(static_cast<ambient::Mode>(index)), "the time"); });
     saver.addItem<ActionItem>("Preview", [this]() { _preview_screensaver_requested = true; });
 
     auto& standby = sections.emplace_back("Display off");

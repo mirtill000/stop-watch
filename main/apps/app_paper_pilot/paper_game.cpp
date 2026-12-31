@@ -6,6 +6,7 @@
 #include "paper_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
@@ -50,7 +51,7 @@ int rounded(float value)
 }
 
 // A folded sheet that goes to the right.
-void drawPlane(lgfx::LGFX_Sprite& canvas, int x, int y, float pitch, float size)
+void drawPlane(gfx::Canvas& canvas, int x, int y, float pitch, float size)
 {
     const float sine   = std::sin(pitch * Radians) * size;
     const float cosine = std::cos(pitch * Radians) * size;
@@ -155,7 +156,7 @@ std::string PaperGame::summary() const
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void PaperGame::drawHills(lgfx::LGFX_Sprite& canvas) const
+void PaperGame::drawHills(gfx::Canvas& canvas) const
 {
     canvas.fillScreen(Sky);
     canvas.fillSmoothCircle(186, 62, 22, Sun);
@@ -175,7 +176,7 @@ void PaperGame::drawHills(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void PaperGame::drawCurrents(lgfx::LGFX_Sprite& canvas) const
+void PaperGame::drawCurrents(gfx::Canvas& canvas) const
 {
     for (const auto& current : _rules.currents()) {
         const int left  = screenX(current.x);
@@ -207,7 +208,7 @@ void PaperGame::drawCurrents(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void PaperGame::drawGround(lgfx::LGFX_Sprite& canvas) const
+void PaperGame::drawGround(gfx::Canvas& canvas) const
 {
     // Trees behind the edge, always the same.
     const int first = static_cast<int>(std::floor((_view_x + glass::First / PixelsMetre) / 14.0F)) - 1;
@@ -242,7 +243,7 @@ void PaperGame::drawGround(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void PaperGame::draw(lgfx::LGFX_Sprite& canvas)
+void PaperGame::draw(gfx::Canvas& canvas)
 {
     drawHills(canvas);
     drawCurrents(canvas);
@@ -269,7 +270,7 @@ void PaperGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void PaperGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void PaperGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     constexpr int Y = 74;
     canvas.fillSmoothRoundRect(24, 16, 192, 118, 26, Sky);

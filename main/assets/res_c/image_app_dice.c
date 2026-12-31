@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_dice_sharp;
+
 static const uint16_t image_app_dice_palette[] = {
     0x0bb2, 0x0cb2, 0x0cba, 0x0fc3, 0x0fcb, 0x0fd3, 0x11cc, 0x12cc, 0x12d4, 0x13f4, 0x14dd, 0x15dd, 0x16e5, 0x17e6, 0x18fe, 0x19f6,
     0x1af7, 0x1bff, 0x1cff, 0x2cb2, 0x2cba, 0x2fc3, 0x30c3, 0x32cc, 0x32d4, 0x33d4, 0x33f4, 0x34f4, 0x35dd, 0x36e5, 0x36fd, 0x38ee,
@@ -202,4 +204,5 @@ const gfx_image_dsc_t image_app_dice = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_dice_palette,
+    .sharp = &image_app_dice_sharp,
 };

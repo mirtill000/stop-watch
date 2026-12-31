@@ -7,6 +7,7 @@
 
 #include "menu_item.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <functional>
 #include <smooth_ui_toolkit.hpp>
 #include <string_view>
@@ -31,7 +32,7 @@ public:
     void commitEdit() override;
     void cancelEdit() override;
     bool update(std::uint32_t currentTime) override;
-    void draw(lgfx::LGFX_Sprite& canvas, const ItemVisualState& state) const override;
+    void draw(gfx::Canvas& canvas, const ItemVisualState& state) const override;
 
     int selectedIndex() const
     {

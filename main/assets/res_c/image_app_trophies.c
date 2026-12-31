@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_trophies_sharp;
+
 static const uint16_t image_app_trophies_palette[] = {
     0x0383, 0x057b, 0x05a4, 0x07cd, 0x0994, 0x0a94, 0x0a9c, 0x0fb5, 0x13ce, 0x14ce, 0x19ef, 0x2483, 0x257b, 0x2583, 0x25a4, 0x29f6,
     0x2fb5, 0x34ce, 0x34d6, 0x34ff, 0x39ef, 0x448b, 0x4683, 0x46ac, 0x46b4, 0x48d5, 0x49f6, 0x49fe, 0x4afe, 0x50bd, 0x54d6, 0x54ff,
@@ -132,4 +134,5 @@ const gfx_image_dsc_t image_app_trophies = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_trophies_palette,
+    .sharp = &image_app_trophies_sharp,
 };

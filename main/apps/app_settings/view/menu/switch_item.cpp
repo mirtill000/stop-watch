@@ -8,6 +8,7 @@
 #include "label_resolver.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <assets/assets.h>
 #include <cmath>
@@ -94,7 +95,7 @@ bool SwitchItem::update(std::uint32_t currentTime)
     return changed;
 }
 
-void SwitchItem::draw(lgfx::LGFX_Sprite& canvas, const ItemVisualState& state) const
+void SwitchItem::draw(gfx::Canvas& canvas, const ItemVisualState& state) const
 {
     const auto& frame     = state.frame;
     const int track_x     = frame.x + frame.width - HorizontalInset - TrackWidth;

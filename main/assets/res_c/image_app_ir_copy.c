@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_ir_copy_sharp;
+
 static const uint16_t image_app_ir_copy_palette[] = {
     0x1466, 0x1476, 0x18b7, 0x199f, 0x19a7, 0x19c7, 0x1a9f, 0x1aa7, 0x1aaf, 0x303d, 0x3476, 0x3586, 0x39c7, 0x3aa7, 0x3aaf, 0x3ab7,
     0x3baf, 0x3bb7, 0x3bbf, 0x514d, 0x557e, 0x59d7, 0x5ab7, 0x5abf, 0x5ac7, 0x5acf, 0x5ad7, 0x5bb7, 0x5bbf, 0x5cc7, 0x5ccf, 0x714d,
@@ -242,4 +244,5 @@ const gfx_image_dsc_t image_app_ir_copy = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_ir_copy_palette,
+    .sharp = &image_app_ir_copy_sharp,
 };

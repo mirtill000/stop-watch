@@ -7,6 +7,7 @@
 
 #include "motion_game.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <apps/common/motion/motion_sensor.h>
 #include <assets/gfx_image.h>
@@ -69,12 +70,12 @@ private:
     int framesPerSecond() const;
     void draw(std::uint32_t now);
     void turnPage(int direction);
-    void drawPitch(lgfx::LGFX_Sprite& canvas) const;
+    void drawPitch(gfx::Canvas& canvas) const;
     bool hasRecord() const;
-    void drawTitle(lgfx::LGFX_Sprite& canvas) const;
-    void drawHint(lgfx::LGFX_Sprite& canvas, std::uint32_t now);
-    void drawCalibration(lgfx::LGFX_Sprite& canvas) const;
-    void drawCard(lgfx::LGFX_Sprite& canvas);
+    void drawTitle(gfx::Canvas& canvas) const;
+    void drawHint(gfx::Canvas& canvas, std::uint32_t now);
+    void drawCalibration(gfx::Canvas& canvas) const;
+    void drawCard(gfx::Canvas& canvas);
 
     GameInfo _info;
     std::unique_ptr<MotionGame> _game;

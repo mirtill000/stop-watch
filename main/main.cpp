@@ -34,6 +34,7 @@ extern "C" void app_main(void)
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppAssistant>());
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppLists>());
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppPomodoroTimer>());
+    launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppWatch>());
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppNightClock>());
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppVoiceMemos>());
     launcher::installInFolder(launcher::Folder::Daily, std::make_unique<AppQr>());

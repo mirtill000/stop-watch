@@ -8,6 +8,7 @@
 #include "pitch.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <array>
 #include <cstddef>
@@ -30,8 +31,8 @@ public:
 private:
     void listen(std::uint32_t now);
     void draw();
-    void drawGauge(lgfx::LGFX_Sprite& canvas, std::uint32_t background, bool tuned) const;
-    void drawStrings(lgfx::LGFX_Sprite& canvas, std::uint32_t background) const;
+    void drawGauge(gfx::Canvas& canvas, std::uint32_t background, bool tuned) const;
+    void drawStrings(gfx::Canvas& canvas, std::uint32_t background) const;
 
     std::uint32_t _theme_color;
     input::KeyManager _key_manager;

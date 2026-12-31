@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_safe_cracker_sharp;
+
 static const uint16_t image_app_safe_cracker_palette[] = {
     0x0aee, 0x0af6, 0x0b2b, 0x0b33, 0x0e5c, 0x0f44, 0x0f4c, 0x0f5c, 0x0f64, 0x1064, 0x128d, 0x1385, 0x1485, 0x1676, 0x16ae, 0x16b6,
     0x177e, 0x17ae, 0x1adf, 0x1bd7, 0x1cd7, 0x2943, 0x2abd, 0x2ac5, 0x2af6, 0x2b2b, 0x2b33, 0x2b3b, 0x2c33, 0x2f4c, 0x2f64, 0x3064,
@@ -219,4 +221,5 @@ const gfx_image_dsc_t image_app_safe_cracker = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_safe_cracker_palette,
+    .sharp = &image_app_safe_cracker_sharp,
 };

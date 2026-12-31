@@ -8,6 +8,7 @@
 #include "angle.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <hal/hal.h>
 
 namespace view {
@@ -23,7 +24,7 @@ public:
     {
         _meter.setZero();
     }
-    void draw(lgfx::LGFX_Sprite& canvas) const;
+    void draw(gfx::Canvas& canvas) const;
 
 private:
     AngleMeter _meter;

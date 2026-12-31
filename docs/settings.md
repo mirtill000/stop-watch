@@ -1,4 +1,4 @@
-# Settings, version 0.37.0
+# Settings, version 0.37.0, with the display of 0.41.0
 
 Reorganized at the request of the user, together with a button to set the clock from the network. Status: compiled, tested with logic
 tests and in the simulator; not tried on the device yet.
@@ -10,12 +10,12 @@ The first menu went from 17 items to 10. Under each name there is its value, kep
 | Section | Item | Inside |
 |---|---|---|
 | Device | Wi-Fi | Saved networks, Add network, Set up by phone (was Configure Wi-Fi) |
-| | Display | Brightness, Night Mode, Rotation |
+| | Display | Brightness, Theme, Full Sharpness, Edge Light, Night Mode, Rotation (`docs/oled.md`) |
 | | Sound | Volume, Key Sounds |
 | | Date & Time | **Sync Now**, Automatic Sync, Time Zone, Set by hand, 24-Hour Clock |
 | | Battery | Power Save, Turn off after, Charge, Last standby |
 | Personal | Home & Buttons | Dashboard, Favorites, Shortcuts |
-| | Standby | Screensaver, Preview, Screen Off, Pocket Lock (were in Display) |
+| | Standby | Screensaver, Always On, Preview, Screen Off, Pocket Lock (were in Display) |
 | | Motion | Sensitivity, Inverted flight (only in Motion Test and in the games before), Motion Test |
 | System | Update | |
 | | Device check | Check-up, LED Test, I2C Scan, Version |

@@ -6,6 +6,7 @@
 #include "tea_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
@@ -57,7 +58,7 @@ std::uint32_t scatter(int column, int row)
     return value ^ (value >> 16U);
 }
 
-void drawCup(lgfx::LGFX_Sprite& canvas, int x, int y, float size, float tea, float leanX, float leanY)
+void drawCup(gfx::Canvas& canvas, int x, int y, float size, float tea, float leanX, float leanY)
 {
     const auto scaled = [size](float value) { return static_cast<int>(std::lround(value * size)); };
     canvas.fillSmoothCircle(x, y, scaled(tea_time::CupRadius + 5.0F), Saucer);
@@ -154,7 +155,7 @@ std::string TeaGame::summary() const
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void TeaGame::drawPath(lgfx::LGFX_Sprite& canvas) const
+void TeaGame::drawPath(gfx::Canvas& canvas) const
 {
     // The points near the screen.
     const auto visible      = [this](std::size_t index) { return std::abs(_rules.point(index).y - _view.y) < 200.0F; };
@@ -199,7 +200,7 @@ void TeaGame::drawPath(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void TeaGame::drawGarden(lgfx::LGFX_Sprite& canvas) const
+void TeaGame::drawGarden(gfx::Canvas& canvas) const
 {
     canvas.fillRect(glass::First, TopHeight, glass::Size, glass::Last + 1 - TopHeight, Garden);
     // Bushes and flowers in a loose grid.
@@ -225,7 +226,7 @@ void TeaGame::drawGarden(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void TeaGame::drawGuest(lgfx::LGFX_Sprite& canvas) const
+void TeaGame::drawGuest(gfx::Canvas& canvas) const
 {
     const Vector goal = _rules.point(_rules.pointCount() - 1);
     const int x       = Middle + static_cast<int>(std::lround(goal.x - _view.x));
@@ -257,7 +258,7 @@ void TeaGame::drawGuest(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void TeaGame::drawTop(lgfx::LGFX_Sprite& canvas) const
+void TeaGame::drawTop(gfx::Canvas& canvas) const
 {
     canvas.fillRect(glass::First, glass::First, glass::Size, TopHeight - glass::First, Theme.background);
     // The tea in the cup.
@@ -277,7 +278,7 @@ void TeaGame::drawTop(lgfx::LGFX_Sprite& canvas) const
           left <= LastSeconds ? Danger : Theme.secondary, Theme.background, lgfx::textdatum_t::middle_right);
 }
 
-void TeaGame::draw(lgfx::LGFX_Sprite& canvas)
+void TeaGame::draw(gfx::Canvas& canvas)
 {
     drawGarden(canvas);
     drawPath(canvas);
@@ -313,7 +314,7 @@ void TeaGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void TeaGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void TeaGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     constexpr int Y = 92;
     // The device seen from the front, that leans to one side and to the other: the cup slides to the lower side.

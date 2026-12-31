@@ -6,6 +6,7 @@
 #include "action_item.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/list_view/list_view.h>
 #include <assets/assets.h>
 #include <utility>
@@ -79,7 +80,7 @@ bool ActionItem::update(std::uint32_t currentTime)
     return std::exchange(_dirty, false);
 }
 
-void ActionItem::draw(lgfx::LGFX_Sprite& canvas, const ItemVisualState& state) const
+void ActionItem::draw(gfx::Canvas& canvas, const ItemVisualState& state) const
 {
     const auto& frame  = state.frame;
     const auto surface = _enabled ? state.theme.surface : state.theme.disabledSurface;

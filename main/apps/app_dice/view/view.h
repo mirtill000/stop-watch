@@ -11,11 +11,9 @@
 #include <smooth_ui_toolkit.hpp>
 #include <uitk/short_namespace.hpp>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace dice {
 
@@ -48,7 +46,7 @@ private:
     };
 
     void placeDice(bool teleport);
-    void draw(lgfx::LGFX_Sprite& canvas, std::uint32_t now) const;
+    void draw(gfx::Canvas& canvas, std::uint32_t now) const;
 
     std::array<Die, MaximumDice> _dice;
     int _count                    = 2;

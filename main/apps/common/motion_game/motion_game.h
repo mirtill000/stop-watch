@@ -9,11 +9,9 @@
 #include <cstdint>
 #include <string>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace motion_game {
 
@@ -57,9 +55,9 @@ public:
     // Called 60 times for each second of play.
     virtual void step(const Controls& controls) = 0;
     // The whole screen.
-    virtual void draw(lgfx::LGFX_Sprite& canvas) = 0;
+    virtual void draw(gfx::Canvas& canvas) = 0;
     // The movement to do, above y 176, on the background color.
-    virtual void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) = 0;
+    virtual void drawHint(gfx::Canvas& canvas, float seconds)       = 0;
     virtual bool over() const                                       = 0;
     virtual int score() const                                       = 0;
     virtual std::string scoreText(int score) const
@@ -81,7 +79,7 @@ public:
     {
         return 0;
     }
-    virtual void drawTitlePage(lgfx::LGFX_Sprite&, int)
+    virtual void drawTitlePage(gfx::Canvas&, int)
     {
     }
     // The game ended or is being closed: what lasts longer than a game goes to NVS now, if it changed.

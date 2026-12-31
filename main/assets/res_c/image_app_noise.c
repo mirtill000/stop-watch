@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_noise_sharp;
+
 static const uint16_t image_app_noise_palette[] = {
     0x05a3, 0x08c4, 0x0aed, 0x0af5, 0x0ba4, 0x0bac, 0x10bd, 0x14d6, 0x19ef, 0x237a, 0x2cac, 0x30c5, 0x35d6, 0x39ef, 0x3aef, 0x3af7,
     0x437a, 0x4382, 0x4793, 0x48d4, 0x4cac, 0x51c5, 0x55de, 0x56de, 0x5af7, 0x6382, 0x6482, 0x66ab, 0x689b, 0x6db4, 0x71c5, 0x72cd,
@@ -159,4 +161,5 @@ const gfx_image_dsc_t image_app_noise = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_noise_palette,
+    .sharp = &image_app_noise_sharp,
 };

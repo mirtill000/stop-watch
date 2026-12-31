@@ -6,6 +6,7 @@
 #pragma once
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/app_pet/pet.h>
 #include <apps/app_launcher/macro_runner.h>
 #include <apps/app_launcher/shortcut.h>
@@ -35,6 +36,8 @@ struct ShortcutTile {
     const gfx_image_dsc_t* icon = nullptr;
     // The icon of an app, half as large. Filled by the dashboard.
     std::vector<lgfx::swap565_t> smallIcon = {};
+    // In its own pixels.
+    int iconSide = 0;
 };
 
 // The first screen: time, date and the tiles chosen in Settings, two at a time. It uses the network only to update an
@@ -111,14 +114,14 @@ private:
     void open(Item item, std::uint32_t color);
     bool refresh();
     void draw();
-    void drawHold(lgfx::LGFX_Sprite& canvas, int y) const;
-    void drawMissed(lgfx::LGFX_Sprite& canvas) const;
-    void drawClock(lgfx::LGFX_Sprite& canvas, int shift) const;
-    void drawTile(lgfx::LGFX_Sprite& canvas, Item item, int x, int y) const;
-    void drawWeather(lgfx::LGFX_Sprite& canvas, int x, int y) const;
-    void drawAlarm(lgfx::LGFX_Sprite& canvas, int x, int y) const;
+    void drawHold(gfx::Canvas& canvas, int y) const;
+    void drawMissed(gfx::Canvas& canvas) const;
+    void drawClock(gfx::Canvas& canvas, int shift) const;
+    void drawTile(gfx::Canvas& canvas, Item item, int x, int y) const;
+    void drawWeather(gfx::Canvas& canvas, int x, int y) const;
+    void drawAlarm(gfx::Canvas& canvas, int x, int y) const;
     static void shrinkIcon(ShortcutTile& tile);
-    void drawMacro(lgfx::LGFX_Sprite& canvas, Item item, int x, int y) const;
+    void drawMacro(gfx::Canvas& canvas, Item item, int x, int y) const;
     void updateWeather(std::uint32_t now);
     std::string nameOf(Item item) const;
     std::uint32_t colorOf(Item item) const;

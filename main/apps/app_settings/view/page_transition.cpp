@@ -6,6 +6,7 @@
 #include "page_transition.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/canvas_pixels.h>
 #include <apps/common/gfx/glass.h>
@@ -114,19 +115,9 @@ bool PageTransition::ensureBuffers()
         return true;
     }
 
-    auto create_snapshot = []() {
-        auto snapshot = std::make_unique<lgfx::LGFX_Sprite>(&GetHAL().gfxCanvas());
-        snapshot->setColorDepth(lgfx::color_depth_t::rgb565_2Byte);
-        snapshot->setPsram(true);
-        snapshot->setMargin(static_cast<std::uint16_t>(-glass::First));
-        if (snapshot->createSprite(GetHAL().gfxCanvas().width(), GetHAL().gfxCanvas().height()) == nullptr) {
-            return std::unique_ptr<lgfx::LGFX_Sprite>{};
-        }
-        return snapshot;
-    };
-
-    _root_snapshot = create_snapshot();
-    _page_snapshot = create_snapshot();
+    auto& canvas   = GetHAL().gfxCanvas();
+    _root_snapshot = gfx::Canvas::like(canvas);
+    _page_snapshot = gfx::Canvas::like(canvas);
     _buffers_ready = _root_snapshot != nullptr && _page_snapshot != nullptr;
     if (!_buffers_ready) {
         _root_snapshot.reset();
@@ -164,13 +155,15 @@ void PageTransition::compose(float progress)
     const int page_x          = roundToInt(glass::Size * (push ? 1.0F - progress : progress));
     const float root_progress = std::clamp(progress, 0.0F, 1.0F);
     const int root_x          = -roundToInt(RootTravel * (push ? root_progress : 1.0F - root_progress));
-    const auto copy           = [&output](const gfx::CanvasPixels<std::uint16_t>& from, int x) {
-        const int first = std::max(glass::First, glass::First + x);
-        const int width = glass::Size - std::abs(x);
+    const auto copy           = [&](const gfx::CanvasPixels<std::uint16_t>& from, int distance) {
+        const int size  = output.last_x - output.first + 1;
+        const int x     = roundToInt(static_cast<float>(distance) * canvas.scale());
+        const int first = std::max(output.first, output.first + x);
+        const int width = size - std::abs(x);
         if (width <= 0) {
             return;
         }
-        for (int y = glass::First; y <= glass::Last; ++y) {
+        for (int y = output.first; y <= output.last_y; ++y) {
             std::memcpy(output.row(y) + first, from.row(y) + first - x,
                                   static_cast<std::size_t>(width) * sizeof(std::uint16_t));
         }
@@ -187,9 +180,9 @@ void PageTransition::compose(float progress)
     }
 }
 
-void PageTransition::copyCanvasTo(lgfx::LGFX_Sprite& snapshot)
+void PageTransition::copyCanvasTo(gfx::Canvas& snapshot)
 {
-    std::memcpy(snapshot.getBuffer(), GetHAL().gfxCanvas().getBuffer(), snapshot.bufferLength());
+    snapshot.copy(GetHAL().gfxCanvas());
 }
 
 }  // namespace settings::view

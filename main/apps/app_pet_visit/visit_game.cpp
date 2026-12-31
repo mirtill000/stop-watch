@@ -6,6 +6,7 @@
 #include "visit_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/app_pet/pet_clock.h>
 #include <apps/app_pet/pet_draw.h>
@@ -215,7 +216,7 @@ void VisitGame::receive(const duo::Message& message, duo::Line&)
 
 /* --------------------------------- Drawing -------------------------------- */
 
-void VisitGame::drawPet(lgfx::LGFX_Sprite& canvas, const pet::Pet& pet, const Walk& walk, int side) const
+void VisitGame::drawPet(gfx::Canvas& canvas, const pet::Pet& pet, const Walk& walk, int side) const
 {
     if (!walk.visible()) {
         return;
@@ -240,7 +241,7 @@ void VisitGame::drawPet(lgfx::LGFX_Sprite& canvas, const pet::Pet& pet, const Wa
     pet::draw(canvas, pet, x, GroundY, PetSize, pose);
 }
 
-void VisitGame::draw(lgfx::LGFX_Sprite& canvas)
+void VisitGame::draw(gfx::Canvas& canvas)
 {
     const auto& own = _visit.own();
     canvas.fillScreen(Theme.background);
@@ -302,7 +303,7 @@ void VisitGame::draw(lgfx::LGFX_Sprite& canvas)
     }
 }
 
-void VisitGame::drawHint(lgfx::LGFX_Sprite& canvas, float seconds)
+void VisitGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     // From one device to the other.
     const float turn = std::fmod(seconds, 3.0F) / 3.0F;

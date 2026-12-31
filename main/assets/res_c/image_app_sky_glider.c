@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_sky_glider_sharp;
+
 static const uint16_t image_app_sky_glider_palette[] = {
     0x07e5, 0x07ed, 0x07f5, 0x098c, 0x0994, 0x0b2b, 0x0b33, 0x0f54, 0x0f5c, 0x1054, 0x105c, 0x1285, 0x138d, 0x147d, 0x16ae, 0x16b6,
     0x17ae, 0x189e, 0x199e, 0x19a6, 0x1adf, 0x1dc7, 0x27f5, 0x2994, 0x299c, 0x29a4, 0x2a3b, 0x2a43, 0x2b33, 0x2b3b, 0x2c33, 0x2c3b,
@@ -204,4 +206,5 @@ const gfx_image_dsc_t image_app_sky_glider = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_sky_glider_palette,
+    .sharp = &image_app_sky_glider_sharp,
 };

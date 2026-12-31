@@ -5,6 +5,7 @@
  */
 #include "angle_view.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
@@ -33,7 +34,7 @@ const lgfx::LVGLFont AngleFont{&font_noto_sans_semibold_64};
 
 namespace view {
 
-void AngleView::draw(lgfx::LGFX_Sprite& canvas) const
+void AngleView::draw(gfx::Canvas& canvas) const
 {
     // From left to right over half a circle.
     const auto place = [](float degrees, float radius) {

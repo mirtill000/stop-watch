@@ -7,6 +7,7 @@
 
 #include "mode_view.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <array>
 #include <cstdint>
 #include <smooth_ui_toolkit.hpp>
@@ -20,7 +21,7 @@ public:
 
     void init() override;
     void update(std::uint32_t currentTime) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
+    void draw(gfx::Canvas& canvas) override;
     void setImuData(const ImuData& data) override;
     void setDataLabelsVisible(bool visible) override;
     bool renderRequested() const override;

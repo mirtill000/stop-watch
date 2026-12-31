@@ -6,6 +6,7 @@
 #include "alpha_renderer.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -129,7 +130,7 @@ void rotateQuarterTurn(int x, int y, int quarterTurns, int& rotatedX, int& rotat
 
 namespace gfx {
 
-void drawRotatedA8Mask(lgfx::LGFX_Sprite& canvas, const std::uint8_t* mask, int width, int height, int stride,
+void drawRotatedA8Mask(gfx::Canvas& canvas, const std::uint8_t* mask, int width, int height, int stride,
                        const AlphaMaskBounds& bounds, float centerX, float centerY, float angle, std::uint32_t color,
                        std::uint8_t opacity)
 {
@@ -138,9 +139,14 @@ void drawRotatedA8Mask(lgfx::LGFX_Sprite& canvas, const std::uint8_t* mask, int 
         return;
     }
 
-    const float radians          = angle * Pi / 180.0F;
-    const float cosine           = std::cos(radians);
-    const float sine             = std::sin(radians);
+    const float radians = angle * Pi / 180.0F;
+    color               = canvas.tint(color);
+    // For each pixel, that may be smaller than those of the mask.
+    const float scale            = canvas.scale();
+    const float cosine           = std::cos(radians) / scale;
+    const float sine             = std::sin(radians) / scale;
+    centerX                      = canvas.pixelX(centerX);
+    centerY                      = canvas.pixelY(centerY);
     const float half_width       = static_cast<float>(width) / 2.0F;
     const float half_height      = static_cast<float>(height) / 2.0F;
     const float source_minimum_x = static_cast<float>(std::max(0, bounds.left - 1));
@@ -149,9 +155,9 @@ void drawRotatedA8Mask(lgfx::LGFX_Sprite& canvas, const std::uint8_t* mask, int 
     const float source_maximum_y = static_cast<float>(std::min(height - 1, bounds.bottom));
     const fpm::fixed_16_16 source_step_x(cosine);
     const fpm::fixed_16_16 source_step_y(-sine);
-    const int first_pixel   = -static_cast<int>(canvas.margin());
-    const int canvas_width  = canvas.width() - first_pixel;
-    const int canvas_height = canvas.height() - first_pixel;
+    const int first_pixel   = -canvas.pixelMargin();
+    const int canvas_width  = canvas.pixelWidth() - first_pixel;
+    const int canvas_height = canvas.pixelHeight() - first_pixel;
 
     for (int y = first_pixel; y < canvas_height; ++y) {
         const float destination_y = static_cast<float>(y) + 0.5F - centerY;
@@ -194,7 +200,7 @@ void drawRotatedA8Mask(lgfx::LGFX_Sprite& canvas, const std::uint8_t* mask, int 
             }
             alpha = static_cast<std::uint8_t>((static_cast<std::uint32_t>(alpha) * opacity + 127U) / 255U);
             if (alpha != 0U) {
-                canvas.fillRectAlpha(x, y, 1, 1, alpha, color);
+                canvas.pixels().fillRectAlpha(x, y, 1, 1, alpha, color);
             }
             source_x += source_step_x;
             source_y += source_step_y;
@@ -202,13 +208,19 @@ void drawRotatedA8Mask(lgfx::LGFX_Sprite& canvas, const std::uint8_t* mask, int 
     }
 }
 
-void drawCenteredLvglText(lgfx::LGFX_Sprite& canvas, const char* text, const lv_font_t* font, float baselineCenterX,
+void drawCenteredLvglText(gfx::Canvas& canvas, const char* text, const lv_font_t* font, float baselineCenterX,
                           float baselineCenterY, int quarterTurns, std::uint32_t color, std::uint8_t opacity)
 {
     if (text == nullptr || text[0] == '\0' || font == nullptr || opacity == 0U) {
         return;
     }
 
+    color = canvas.tint(color);
+    if (canvas.isDense()) {
+        font            = sharpFont(font);
+        baselineCenterX = canvas.pixelX(baselineCenterX);
+        baselineCenterY = canvas.pixelY(baselineCenterY);
+    }
     float text_width   = 0.0F;
     const char* cursor = text;
     while (*cursor != '\0') {
@@ -248,7 +260,7 @@ void drawCenteredLvglText(lgfx::LGFX_Sprite& canvas, const char* text, const lv_
                                           quarterTurns, rotated_x, rotated_y);
                         const int destination_x = static_cast<int>(std::lround(baselineCenterX)) + rotated_x;
                         const int destination_y = static_cast<int>(std::lround(baselineCenterY)) + rotated_y;
-                        canvas.fillRectAlpha(destination_x, destination_y, 1, 1, alpha, color);
+                        canvas.pixels().fillRectAlpha(destination_x, destination_y, 1, 1, alpha, color);
                     }
                 }
             }

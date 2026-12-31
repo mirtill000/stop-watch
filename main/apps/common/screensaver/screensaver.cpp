@@ -10,6 +10,8 @@
 #include "effects/snow_globe_screensaver.h"
 #include "effects/starry_night_screensaver.h"
 
+#include "effects/watch_screensaver.h"
+
 #include <array>
 #include <tools/random/random.hpp>
 
@@ -21,6 +23,7 @@ const std::vector<Registration>& registry()
         {"off", "Off", nullptr},
         {"aquarium", "Aquarium",
          []() -> std::unique_ptr<Screensaver> { return std::make_unique<AquariumScreensaver>(); }},
+        {"watch", "Watch", []() -> std::unique_ptr<Screensaver> { return std::make_unique<WatchScreensaver>(); }, true},
         {"snow-globe", "Snow Globe",
          []() -> std::unique_ptr<Screensaver> { return std::make_unique<SnowGlobeScreensaver>(); }},
         {"rps", "RPS", []() -> std::unique_ptr<Screensaver> { return std::make_unique<RpsScreensaver>(); }},

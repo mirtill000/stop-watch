@@ -7,6 +7,7 @@
 
 #include "duo_game.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <apps/common/motion/motion_sensor.h>
 #include <assets/gfx_image.h>
@@ -75,13 +76,12 @@ private:
     std::string partnerName() const;
 
     void draw(std::uint32_t now);
-    void drawTitle(lgfx::LGFX_Sprite& canvas) const;
-    void drawSearch(lgfx::LGFX_Sprite& canvas, std::uint32_t now) const;
-    void drawHint(lgfx::LGFX_Sprite& canvas, std::uint32_t now) const;
-    void drawCalibration(lgfx::LGFX_Sprite& canvas) const;
-    void drawWaiting(lgfx::LGFX_Sprite& canvas, std::uint32_t now) const;
-    void drawCard(lgfx::LGFX_Sprite& canvas, const std::string& caption, const std::string& title,
-                  const char* button) const;
+    void drawTitle(gfx::Canvas& canvas) const;
+    void drawSearch(gfx::Canvas& canvas, std::uint32_t now) const;
+    void drawHint(gfx::Canvas& canvas, std::uint32_t now) const;
+    void drawCalibration(gfx::Canvas& canvas) const;
+    void drawWaiting(gfx::Canvas& canvas, std::uint32_t now) const;
+    void drawCard(gfx::Canvas& canvas, const std::string& caption, const std::string& title, const char* button) const;
 
     GameInfo _info;
     std::unique_ptr<DuoGame> _game;

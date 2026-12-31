@@ -7,6 +7,7 @@
 
 #include "beat_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/game/game.h>
 #include <cstdint>
 #include <string>
@@ -27,7 +28,7 @@ public:
     void start() override;
     bool input(input::KeyEvent event) override;
     void step() override;
-    void draw(lgfx::LGFX_Sprite& canvas, float progress) override;
+    void draw(gfx::Canvas& canvas, float progress) override;
     bool animating() const override
     {
         return true;

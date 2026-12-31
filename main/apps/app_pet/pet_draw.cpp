@@ -6,6 +6,7 @@
 #include "pet_draw.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <cmath>
 
@@ -23,7 +24,7 @@ constexpr std::uint32_t ShineColor   = 0xFFFFFF;
 
 class Painter {
 public:
-    Painter(lgfx::LGFX_Sprite& canvas, float x, float y, float size) : _canvas(canvas), _x(x), _y(y), _size(size)
+    Painter(gfx::Canvas& canvas, float x, float y, float size) : _canvas(canvas), _x(x), _y(y), _size(size)
     {
     }
 
@@ -76,7 +77,7 @@ private:
         return outline > 0.0F ? std::max(1, static_cast<int>(std::lround(outline * _size))) : 0;
     }
 
-    lgfx::LGFX_Sprite& _canvas;
+    gfx::Canvas& _canvas;
     float _x;
     float _y;
     float _size;
@@ -141,8 +142,9 @@ void drawLeaves(Painter& painter, pet::Stage stage, float top, float root, float
 
 namespace pet {
 
-void draw(lgfx::LGFX_Sprite& canvas, const Pet& pet, int x, int y, int size, const Pose& pose)
+void draw(gfx::Canvas& canvas, const Pet& pet, int x, int y, int size, const Pose& pose)
 {
+    const gfx::TrueColors keep(canvas);
     const Stage stage = pet.stage();
     if (stage == Stage::Egg) {
         Painter painter(canvas, static_cast<float>(x), static_cast<float>(y), static_cast<float>(size));

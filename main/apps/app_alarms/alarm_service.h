@@ -38,6 +38,10 @@ public:
     {
         return _due.has_value();
     }
+    bool ringing() const
+    {
+        return _view != nullptr;
+    }
     // Something will ring, or is ringing: turning the device off could lose it.
     bool awaited() const
     {

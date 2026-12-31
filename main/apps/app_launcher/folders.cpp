@@ -5,6 +5,7 @@
  */
 #include "folders.h"
 
+#include <apps/common/look/look.h>
 #include <array>
 #include <assets/assets.h>
 #include <cstddef>
@@ -52,6 +53,18 @@ std::optional<Folder> folderOf(int appId)
 {
     const auto entry = app_folders.find(appId);
     return entry == app_folders.end() ? std::nullopt : std::optional<Folder>(entry->second);
+}
+
+bool isGame(int appId)
+{
+    const auto folder = folderOf(appId);
+    return folder && (*folder == Folder::Games || *folder == Folder::Motion || *folder == Folder::Flying ||
+                      *folder == Folder::Classics || *folder == Folder::Duo);
+}
+
+std::uint32_t coverColor(int appId, std::uint32_t own)
+{
+    return look::isBlack() && !isGame(appId) ? 0U : own;
 }
 
 std::optional<Folder> parentOf(Folder folder)

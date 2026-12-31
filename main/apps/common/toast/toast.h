@@ -14,11 +14,9 @@
 #include <string_view>
 #include <uitk/short_namespace.hpp>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace view {
 
@@ -51,7 +49,7 @@ public:
     explicit Toast(Config config);
 
     bool update(std::uint32_t currentTime);
-    void draw(lgfx::LGFX_Sprite& canvas) const;
+    void draw(gfx::Canvas& canvas) const;
 
     void close(bool teleport = false);
     void open(bool teleport = false);
@@ -96,7 +94,7 @@ public:
 
     bool push(std::string_view message, ToastType type = ToastType::Info, std::uint32_t durationMs = 1600);
     bool update(std::uint32_t currentTime);
-    void draw(lgfx::LGFX_Sprite& canvas, std::uint32_t backdropColor = 0xFFFFFF, bool backdropEnabled = true) const;
+    void draw(gfx::Canvas& canvas, std::uint32_t backdropColor = 0xFFFFFF, bool backdropEnabled = true) const;
 
     // Discard queued requests and animate every visible toast closed.
     bool dismiss();

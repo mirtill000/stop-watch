@@ -9,6 +9,7 @@
 #include "this_device.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/frame_log/frame_log.h>
@@ -511,7 +512,7 @@ void DuoGameApp::draw(std::uint32_t now)
     }
 }
 
-void DuoGameApp::drawTitle(lgfx::LGFX_Sprite& canvas) const
+void DuoGameApp::drawTitle(gfx::Canvas& canvas) const
 {
     const auto& theme = _info.theme;
     canvas.fillScreen(theme.background);
@@ -523,7 +524,7 @@ void DuoGameApp::drawTitle(lgfx::LGFX_Sprite& canvas) const
     write(canvas, "OK to find the other", Center, 214, SmallFont, theme.text, theme.background);
 }
 
-void DuoGameApp::drawSearch(lgfx::LGFX_Sprite& canvas, std::uint32_t now) const
+void DuoGameApp::drawSearch(gfx::Canvas& canvas, std::uint32_t now) const
 {
     constexpr int Y   = 84;
     const auto& theme = _info.theme;
@@ -566,7 +567,7 @@ void DuoGameApp::drawSearch(lgfx::LGFX_Sprite& canvas, std::uint32_t now) const
     }
 }
 
-void DuoGameApp::drawHint(lgfx::LGFX_Sprite& canvas, std::uint32_t now) const
+void DuoGameApp::drawHint(gfx::Canvas& canvas, std::uint32_t now) const
 {
     const auto& theme = _info.theme;
     canvas.fillScreen(theme.background);
@@ -576,7 +577,7 @@ void DuoGameApp::drawHint(lgfx::LGFX_Sprite& canvas, std::uint32_t now) const
           theme.background);
 }
 
-void DuoGameApp::drawCalibration(lgfx::LGFX_Sprite& canvas) const
+void DuoGameApp::drawCalibration(gfx::Canvas& canvas) const
 {
     const auto& theme    = _info.theme;
     const float progress = _sensor.input().calibrationProgress();
@@ -586,7 +587,7 @@ void DuoGameApp::drawCalibration(lgfx::LGFX_Sprite& canvas) const
     write(canvas, "Hold it still", Center, 182, HeaderFont, theme.text, theme.background);
 }
 
-void DuoGameApp::drawWaiting(lgfx::LGFX_Sprite& canvas, std::uint32_t now) const
+void DuoGameApp::drawWaiting(gfx::Canvas& canvas, std::uint32_t now) const
 {
     const auto& theme = _info.theme;
     canvas.fillScreen(theme.background);
@@ -599,7 +600,7 @@ void DuoGameApp::drawWaiting(lgfx::LGFX_Sprite& canvas, std::uint32_t now) const
     write(canvas, "Waiting for the other", Center, 184, SmallFont, theme.secondary, theme.background);
 }
 
-void DuoGameApp::drawCard(lgfx::LGFX_Sprite& canvas, const std::string& caption, const std::string& title,
+void DuoGameApp::drawCard(gfx::Canvas& canvas, const std::string& caption, const std::string& title,
                           const char* button) const
 {
     constexpr int Width  = 192;

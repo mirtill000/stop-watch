@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_sound_maker_sharp;
+
 static const uint16_t image_app_sound_maker_palette[] = {
     0x0b23, 0x0f44, 0x10f5, 0x1265, 0x1365, 0x137d, 0x15f6, 0x19ff, 0x2c23, 0x2f44, 0x31f5, 0x3385, 0x35fe, 0x36ae, 0x378e, 0x3adf,
     0x3aff, 0x4c2b, 0x4df4, 0x505c, 0x51f5, 0x52f5, 0x536d, 0x538d, 0x56fe, 0x5ae7, 0x5aff, 0x6d33, 0x6df4, 0x6ef4, 0x72f5, 0x748d,
@@ -149,4 +151,5 @@ const gfx_image_dsc_t image_app_sound_maker = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_sound_maker_palette,
+    .sharp = &image_app_sound_maker_sharp,
 };

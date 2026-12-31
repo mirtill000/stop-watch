@@ -9,6 +9,7 @@
 #include "water_picture.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/app_gone_fishing/fish.h>
 #include <array>
@@ -147,8 +148,8 @@ float AquariumScreensaver::sand(float x) const
 }
 
 // Everything between an edge and a height out of the screen.
-void AquariumScreensaver::drawBand(lgfx::LGFX_Sprite& canvas, float (AquariumScreensaver::*edge)(float x) const,
-                                   float away, std::uint32_t color) const
+void AquariumScreensaver::drawBand(gfx::Canvas& canvas, float (AquariumScreensaver::*edge)(float x) const, float away,
+                                   std::uint32_t color) const
 {
     Pixel near = at(-Far, (this->*edge)(-Far));
     Pixel far  = at(-Far, away);
@@ -163,7 +164,7 @@ void AquariumScreensaver::drawBand(lgfx::LGFX_Sprite& canvas, float (AquariumScr
     }
 }
 
-void AquariumScreensaver::drawWeed(lgfx::LGFX_Sprite& canvas, float x, float height, std::uint32_t color) const
+void AquariumScreensaver::drawWeed(gfx::Canvas& canvas, float x, float height, std::uint32_t color) const
 {
     constexpr int Parts = 5;
     Pixel from          = at(x, sand(x) - 4.0F);
@@ -180,7 +181,7 @@ void AquariumScreensaver::drawWeed(lgfx::LGFX_Sprite& canvas, float x, float hei
     }
 }
 
-void AquariumScreensaver::drawFish(lgfx::LGFX_Sprite& canvas, const aquarium::Fish& fish) const
+void AquariumScreensaver::drawFish(gfx::Canvas& canvas, const aquarium::Fish& fish) const
 {
     // It turns by getting shorter, never thinner than its face.
     const float side  = fish.facing >= 0.0F ? std::max(fish.facing, 0.42F) : std::min(fish.facing, -0.42F);
@@ -210,7 +211,7 @@ void AquariumScreensaver::drawFish(lgfx::LGFX_Sprite& canvas, const aquarium::Fi
     aquarium::drawFish(canvas, fish.kind, pose);
 }
 
-void AquariumScreensaver::drawCrab(lgfx::LGFX_Sprite& canvas) const
+void AquariumScreensaver::drawCrab(gfx::Canvas& canvas) const
 {
     const auto& crab = _aquarium.crab();
     const float base = sand(crab.x) + 6.0F;
@@ -243,7 +244,7 @@ void AquariumScreensaver::drawCrab(lgfx::LGFX_Sprite& canvas) const
     line(spot(0.0F, -2.5F), spot(2.0F, -1.5F), 0.8F, Ink);
 }
 
-void AquariumScreensaver::drawStar(lgfx::LGFX_Sprite& canvas, float x) const
+void AquariumScreensaver::drawStar(gfx::Canvas& canvas, float x) const
 {
     const float y      = sand(x) - 19.0F;
     const Pixel center = at(x, y);
@@ -261,7 +262,7 @@ std::uint32_t AquariumScreensaver::lit(std::uint32_t color) const
     return aquarium::mix(color, aquarium::NightTint, _sky.shade);
 }
 
-void AquariumScreensaver::drawSky(lgfx::LGFX_Sprite& canvas) const
+void AquariumScreensaver::drawSky(gfx::Canvas& canvas) const
 {
     // Across the sky, higher in the middle.
     const auto place = [this](float way) {
@@ -288,7 +289,7 @@ void AquariumScreensaver::drawSky(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void AquariumScreensaver::drawWaterBody(lgfx::LGFX_Sprite& canvas) const
+void AquariumScreensaver::drawWaterBody(gfx::Canvas& canvas) const
 {
     aquarium::WaterLine line;
     line.sine   = _sin;
@@ -310,7 +311,7 @@ void AquariumScreensaver::drawWaterBody(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void AquariumScreensaver::drawRays(lgfx::LGFX_Sprite& canvas) const
+void AquariumScreensaver::drawRays(gfx::Canvas& canvas) const
 {
     if (_sky.sun < 0.0F) {
         return;
@@ -331,7 +332,7 @@ void AquariumScreensaver::drawRays(lgfx::LGFX_Sprite& canvas) const
     }
 }
 
-void AquariumScreensaver::draw(lgfx::LGFX_Sprite& canvas) const
+void AquariumScreensaver::draw(gfx::Canvas& canvas) const
 {
     canvas.fillScreen(_sky.air);
     drawSky(canvas);

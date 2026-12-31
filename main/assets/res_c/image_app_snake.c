@@ -1,6 +1,8 @@
 /* Generated image: assets/generate_assets.py. Do not edit. */
 #include "../gfx_image.h"
 
+extern const gfx_image_dsc_t image_app_snake_sharp;
+
 static const uint16_t image_app_snake_palette[] = {
     0x0b55, 0x0c5d, 0x0d65, 0x0dec, 0x0eec, 0x0f7e, 0x11f5, 0x1296, 0x129e, 0x18cf, 0x2b55, 0x2c5d, 0x2d65, 0x2d6d, 0x2eec, 0x2f7e,
     0x2f86, 0x3086, 0x339e, 0x37c7, 0x3aff, 0x4c5d, 0x4c65, 0x4e6d, 0x4e75, 0x5086, 0x53a6, 0x54a6, 0x5ae7, 0x5aff, 0x693c, 0x6944,
@@ -137,4 +139,5 @@ const gfx_image_dsc_t image_app_snake = {
     .stride = 0,
     .format = GFX_IMAGE_FORMAT_INDEXED_RUNS,
     .palette = image_app_snake_palette,
+    .sharp = &image_app_snake_sharp,
 };

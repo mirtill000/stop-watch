@@ -8,6 +8,7 @@
 #include "aquarium_sky.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/fill_polygon.h>
 #include <apps/app_gone_fishing/fish.h>
@@ -156,7 +157,7 @@ constexpr std::array<Dress, OwnFish + gone_fishing::AllFish.size()> Dresses = {{
 }};
 
 struct Brush {
-    lgfx::LGFX_Sprite& canvas;
+    gfx::Canvas& canvas;
     float shade;
 };
 
@@ -435,7 +436,7 @@ private:
 
 }  // namespace
 
-void drawFish(lgfx::LGFX_Sprite& canvas, int kind, const FishPose& pose)
+void drawFish(gfx::Canvas& canvas, int kind, const FishPose& pose)
 {
     Painter({canvas, pose.shade}, Dresses[static_cast<std::size_t>(kind) % Dresses.size()], pose).draw();
 }

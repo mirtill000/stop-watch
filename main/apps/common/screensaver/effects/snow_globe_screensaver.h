@@ -8,6 +8,7 @@
 #include "../screensaver.h"
 #include "snow_globe.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/motion/motion_sensor.h>
 
 namespace screensaver {
@@ -17,13 +18,13 @@ class SnowGlobeScreensaver final : public Screensaver {
 public:
     void init(int width, int height, std::uint32_t now) override;
     bool update(std::uint32_t now) override;
-    void draw(lgfx::LGFX_Sprite& canvas) const override;
+    void draw(gfx::Canvas& canvas) const override;
 
 private:
-    void drawHill(lgfx::LGFX_Sprite& canvas, bool far) const;
-    void drawTree(lgfx::LGFX_Sprite& canvas, int x, int height) const;
-    void drawHouse(lgfx::LGFX_Sprite& canvas, int x) const;
-    void drawBase(lgfx::LGFX_Sprite& canvas) const;
+    void drawHill(gfx::Canvas& canvas, bool far) const;
+    void drawTree(gfx::Canvas& canvas, int x, int height) const;
+    void drawHouse(gfx::Canvas& canvas, int x) const;
+    void drawBase(gfx::Canvas& canvas) const;
 
     snow_globe::SnowGlobe _globe;
     motion::MotionSensor _sensor;

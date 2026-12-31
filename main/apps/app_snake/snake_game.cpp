@@ -6,6 +6,7 @@
 #include "snake_game.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/glass.h>
 #include <apps/common/audio/audio.h>
@@ -176,7 +177,7 @@ void SnakeGame::placeFood()
     }
 }
 
-void SnakeGame::draw(lgfx::LGFX_Sprite& canvas, float progress)
+void SnakeGame::draw(gfx::Canvas& canvas, float progress)
 {
     for (int y = 0; y < Rows; ++y) {
         int first = 0;

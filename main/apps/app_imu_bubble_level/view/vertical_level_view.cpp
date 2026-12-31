@@ -5,6 +5,7 @@
  */
 #include "vertical_level_view.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/alpha_renderer.h>
 #include <assets/assets.h>
@@ -123,7 +124,7 @@ FloatPoint rotateAroundScreenCenter(const FloatPoint& point, float angle)
     };
 }
 
-void drawTick(lgfx::LGFX_Sprite& canvas, const FloatPoint& start, const FloatPoint& end, std::uint32_t color,
+void drawTick(gfx::Canvas& canvas, const FloatPoint& start, const FloatPoint& end, std::uint32_t color,
               const view::LevelTransitionOffset& offset)
 {
     canvas.drawWideLine(static_cast<int>(std::lround(start.x + offset.x)),
@@ -325,7 +326,7 @@ void VerticalLevelView::destroy()
     _angle_mask_bottom = 0;
 }
 
-void VerticalLevelView::draw(lgfx::LGFX_Sprite& canvas)
+void VerticalLevelView::draw(gfx::Canvas& canvas)
 {
     canvas.fillScreen(_background_color.toHex());
 

@@ -15,6 +15,7 @@
 #include <SDL2/SDL.h>
 #include <array>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/splash/splash.h>
 #include <cassert>
 #include <chrono>
@@ -24,16 +25,47 @@
 #include <random>
 #include <string_view>
 #include <thread>
+#include <utility>
+#include <vector>
 
 namespace {
 
 constexpr std::string_view Tag = "HAL";
 std::unique_ptr<Hal> hal_instance;
 M5GFX display;
-std::unique_ptr<lgfx::LGFX_Sprite> gfx_canvas;
+std::unique_ptr<gfx::Canvas> gfx_canvas;
+std::vector<std::uint16_t> gfx_pixels(round_screen::DensePixels);
 // As on the device, only what changed goes to the display.
 round_screen::Shown shown;
 round_screen::Renderer renderer(false, &shown);
+
+void layCanvas(bool dense)
+{
+    const int side = gfx::Canvas::sideOf(dense);
+    gfx_canvas->setDense(dense);
+    gfx_canvas->setBuffer(gfx_pixels.data(), side, side);
+    gfx_canvas->fillScreen(TFT_BLACK);
+}
+
+// The same parts that go to the panel of the device.
+void sendCanvas(gfx::Canvas& canvas, int rotation, const round_screen::EdgeLight& edge)
+{
+    static bool was_dense = false;
+    if (std::exchange(was_dense, canvas.isDense()) != canvas.isDense()) {
+        shown.forget();
+    }
+    alignas(4) static std::array<std::uint16_t, round_screen::StripPixels> pixels;
+    renderer.begin(static_cast<const std::uint16_t*>(canvas.getBuffer()), rotation, canvas.isDense(), edge);
+    display.startWrite();
+    for (int index = 0; index < round_screen::StripCount; ++index) {
+        const auto strip = renderer.fill(index, pixels.data());
+        if (strip.width > 0) {
+            display.pushImage(strip.x, strip.y, strip.width, strip.height,
+                              reinterpret_cast<const lgfx::rgb565_t*>(pixels.data()));
+        }
+    }
+    display.endWrite();
+}
 
 // CHAIN_CAPTAIN_SIMU_FRAMES=1: every second the work of a picture, in microseconds of this computer. Only the
 // proportions tell something about the device.
@@ -185,14 +217,9 @@ void Hal::init()
     display.init(panel);
     display.fillScreen(TFT_BLACK);
 
-    gfx_canvas = std::make_unique<lgfx::LGFX_Sprite>(&display);
+    gfx_canvas = std::make_unique<gfx::Canvas>(&display);
     gfx_canvas->setColorDepth(lgfx::color_depth_t::rgb565_nonswapped);
-    gfx_canvas->setMargin(round_screen::CanvasMargin);
-    if (gfx_canvas->createSprite(round_screen::CanvasSize, round_screen::CanvasSize) == nullptr) {
-        mclog::tagError(Tag, "failed to allocate the shared display surface");
-        std::abort();
-    }
-    gfx_canvas->fillScreen(TFT_BLACK);
+    layCanvas(false);
 
     panel->addKeyCodeMapping(SDLK_q, 3);
     panel->addKeyCodeMapping(SDLK_e, 0);
@@ -353,10 +380,45 @@ bool Hal::setDisplayRenderer(DisplayRenderer renderer)
     return _display_initialized;
 }
 
-lgfx::LGFX_Sprite& Hal::gfxCanvas()
+gfx::Canvas& Hal::gfxCanvas()
 {
     assert(gfx_canvas != nullptr && _display_renderer == DisplayRenderer::Gfx);
     return *gfx_canvas;
+}
+
+void Hal::setCanvasDense(bool dense)
+{
+    if (dense != gfx_canvas->isDense()) {
+        layCanvas(dense);
+        _picture_shown = false;
+    }
+}
+
+void Hal::setEdgeLight(const round_screen::EdgeLight& edge)
+{
+    if (edge == _edge_light) {
+        return;
+    }
+    _edge_light = edge;
+    if (_picture_shown && !_display_asleep && !_gfx_present_suppressed) {
+        sendCanvas(*gfx_canvas, _display_rotation, _edge_light);
+    }
+}
+
+void Hal::setAmbient(bool wanted)
+{
+    _ambient_wanted = wanted;
+    if (!wanted && _ambient) {
+        _ambient         = false;
+        _picture_waiting = true;
+    }
+}
+
+void Hal::presentAmbient(gfx::Canvas& canvas)
+{
+    if (_ambient) {
+        sendCanvas(canvas, _display_rotation, {});
+    }
 }
 
 void Hal::presentGfx()
@@ -373,18 +435,8 @@ void Hal::presentGfx()
         frame_cost.drawn();
     }
     const auto started = std::chrono::steady_clock::now();
-    // The same parts that go to the panel of the device.
-    alignas(4) static std::array<std::uint16_t, round_screen::StripPixels> pixels;
-    renderer.begin(static_cast<const std::uint16_t*>(gfx_canvas->getBuffer()), _display_rotation);
-    display.startWrite();
-    for (int index = 0; index < round_screen::StripCount; ++index) {
-        const auto strip = renderer.fill(index, pixels.data());
-        if (strip.width > 0) {
-            display.pushImage(strip.x, strip.y, strip.width, strip.height,
-                              reinterpret_cast<const lgfx::rgb565_t*>(pixels.data()));
-        }
-    }
-    display.endWrite();
+    sendCanvas(*gfx_canvas, _display_rotation, _edge_light);
+    _picture_shown = true;
     ++_sending_cost.pictures;
     _sending_cost.microseconds += static_cast<std::uint64_t>(
         std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count());
@@ -401,6 +453,10 @@ void Hal::setDisplayAsleep(bool asleep)
 {
     _display_asleep = asleep;
     _touch_keys.reset();
+    _ambient = asleep && _ambient_wanted;
+    if (_ambient) {
+        _picture_waiting = _picture_shown;
+    }
     if (asleep) {
         fast_since = std::max<std::uint32_t>(SDL_GetTicks(), 1U);
     } else if (fast_since != 0) {

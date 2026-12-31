@@ -13,11 +13,9 @@
 #include <smooth_ui_toolkit.hpp>
 #include <uitk/short_namespace.hpp>
 
-namespace lgfx {
-inline namespace v1 {
-class LGFX_Sprite;
+namespace gfx {
+class Canvas;
 }
-}  // namespace lgfx
 
 namespace ir_copy {
 
@@ -116,8 +114,8 @@ private:
     void configureStatusAnimation();
     void clearSendFeedback();
     void draw(std::uint32_t currentTime);
-    void drawPageBadge(lgfx::LGFX_Sprite& canvas, int slot, int offsetX, int offsetY) const;
-    void drawWaveformPanel(lgfx::LGFX_Sprite& canvas, int slot, int offsetX, int offsetY) const;
+    void drawPageBadge(gfx::Canvas& canvas, int slot, int offsetX, int offsetY) const;
+    void drawWaveformPanel(gfx::Canvas& canvas, int slot, int offsetX, int offsetY) const;
 
     std::array<bool, SlotCount> _captured{};
     std::array<Waveform, SlotCount> _waveforms{};

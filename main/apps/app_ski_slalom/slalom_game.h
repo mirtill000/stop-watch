@@ -7,6 +7,7 @@
 
 #include "slalom_rules.h"
 
+#include <apps/common/gfx/canvas.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <array>
@@ -28,8 +29,8 @@ class SlalomGame : public motion_game::MotionGame {
 public:
     void start() override;
     void step(const motion_game::Controls& controls) override;
-    void draw(lgfx::LGFX_Sprite& canvas) override;
-    void drawHint(lgfx::LGFX_Sprite& canvas, float seconds) override;
+    void draw(gfx::Canvas& canvas) override;
+    void drawHint(gfx::Canvas& canvas, float seconds) override;
     bool over() const override
     {
         // The last moment can be seen.
@@ -55,10 +56,10 @@ private:
     };
 
     int screenY(float y) const;
-    void drawTracks(lgfx::LGFX_Sprite& canvas) const;
-    void drawGate(lgfx::LGFX_Sprite& canvas, const Gate& gate) const;
-    void drawFinish(lgfx::LGFX_Sprite& canvas) const;
-    void drawTop(lgfx::LGFX_Sprite& canvas) const;
+    void drawTracks(gfx::Canvas& canvas) const;
+    void drawGate(gfx::Canvas& canvas, const Gate& gate) const;
+    void drawFinish(gfx::Canvas& canvas) const;
+    void drawTop(gfx::Canvas& canvas) const;
 
     Rules _rules;
     std::array<Track, 40> _tracks{};

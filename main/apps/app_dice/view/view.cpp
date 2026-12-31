@@ -6,6 +6,7 @@
 #include "view.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <assets/assets.h>
@@ -73,7 +74,7 @@ std::uint32_t settleTime(int index)
 
 class DiePainter {
 public:
-    DiePainter(lgfx::LGFX_Sprite& canvas, float x, float y, float size, float degrees)
+    DiePainter(gfx::Canvas& canvas, float x, float y, float size, float degrees)
         : _canvas(canvas),
           _x(x),
           _y(y),
@@ -109,7 +110,7 @@ public:
     }
 
 private:
-    lgfx::LGFX_Sprite& _canvas;
+    gfx::Canvas& _canvas;
     float _x;
     float _y;
     float _size;
@@ -249,7 +250,7 @@ void DiceView::update(std::uint32_t now)
     }
 }
 
-void DiceView::draw(lgfx::LGFX_Sprite& canvas, std::uint32_t now) const
+void DiceView::draw(gfx::Canvas& canvas, std::uint32_t now) const
 {
     canvas.fillScreen(BackgroundColor);
 

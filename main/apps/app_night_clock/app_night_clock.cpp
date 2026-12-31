@@ -6,10 +6,12 @@
 #include "app_night_clock.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/app_alarms/alarm_service.h>
 #include <apps/app_pet/pet_clock.h>
 #include <apps/common/audio/audio.h>
+#include <apps/common/look/look.h>
 #include <apps/common/motion_game/drawing.h>
 #include <apps/common/screen_off/screen_off.h>
 #include <assets/assets.h>
@@ -80,6 +82,8 @@ void AppNightClock::onCreate()
 void AppNightClock::onOpen()
 {
     mclog::tagInfo(getAppInfo().name, "on open");
+    // It is already black.
+    look::useAppColors(false);
 
     if (!GetHAL().setDisplayRenderer(DisplayRenderer::Gfx)) {
         mclog::tagError(getAppInfo().name, "failed to activate GFX renderer");

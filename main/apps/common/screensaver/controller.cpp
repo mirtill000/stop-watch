@@ -6,6 +6,8 @@
 #include "controller.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
+#include <apps/common/look/look.h>
 #include <apps/common/power_save/power_save.h>
 #include <apps/common/screen_off/screen_off.h>
 #include <assets/assets.h>
@@ -24,7 +26,7 @@ constexpr std::uint32_t BatteryFrameMs = 33;
 
 const lgfx::LVGLFont HintFont{&font_noto_sans_semibold_16};
 
-void drawHint(lgfx::LGFX_Sprite& canvas)
+void drawHint(gfx::Canvas& canvas)
 {
     constexpr std::uint32_t Background = 0x3E4A63;
     canvas.fillSmoothRoundRect(48, 196, 144, 30, 15, Background);
@@ -48,9 +50,22 @@ void Controller::stop()
         screen_off::endFade();
         _fading = false;
     }
-    _screensaver.reset();
+    if (_screensaver != nullptr) {
+        _screensaver.reset();
+        GetHAL().setCanvasDense(_was_dense);
+    }
     _preview_mode = false;
     _hint         = false;
+}
+
+// Its picture moves all the time, and some of them write to the pixels.
+void Controller::begin(const Registration& registration, std::uint32_t now)
+{
+    auto& canvas = GetHAL().gfxCanvas();
+    _was_dense   = canvas.isDense();
+    GetHAL().setCanvasDense(registration.sharp && look::isSharp());
+    _screensaver = registration.create();
+    _screensaver->init(canvas.width(), canvas.height(), now);
 }
 
 void Controller::reset(std::uint32_t now)
@@ -68,9 +83,8 @@ bool Controller::preview(std::uint32_t now)
         mclog::tagWarn("Screensaver", "preview skipped: screensaver is off");
         return false;
     }
-    _screensaver = registration.create();
-    auto& canvas = GetHAL().gfxCanvas();
-    _screensaver->init(canvas.width(), canvas.height(), now);
+    begin(registration, now);
+    auto& canvas  = GetHAL().gfxCanvas();
     _preview_mode = true;
     mclog::tagInfo("Screensaver", "preview {}", registration.id);
     _screensaver->draw(canvas);
@@ -102,9 +116,7 @@ bool Controller::update(std::uint32_t now, bool inputActive)
         if (registration.create == nullptr) {
             return false;
         }
-        _screensaver = registration.create();
-        auto& canvas = GetHAL().gfxCanvas();
-        _screensaver->init(canvas.width(), canvas.height(), now);
+        begin(registration, now);
         redraw = true;
         mclog::tagInfo("Screensaver", "start {}", registration.id);
     }

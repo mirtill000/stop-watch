@@ -7,6 +7,7 @@
 
 #include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/toast/toast.h>
 #include <array>
@@ -80,7 +81,7 @@ std::uint32_t blendColor(std::uint32_t from, std::uint32_t to, float progress)
     return (red << 16U) | (green << 8U) | blue;
 }
 
-void drawSurface(lgfx::LGFX_Sprite& canvas, int x, int y, int width, int height, int radius, int borderWidth,
+void drawSurface(gfx::Canvas& canvas, int x, int y, int width, int height, int radius, int borderWidth,
                  std::uint32_t fill, std::uint32_t border)
 {
     if (width <= 0 || height <= 0 || !glass::shows(x, y, width, height)) {

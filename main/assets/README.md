@@ -130,3 +130,9 @@ plus selected unit symbols can be declared as follows:
 ```
 
 Keep the upstream license alongside downloaded Material and Noto source files.
+
+`NotoSans-ExtraLight-Digits.ttf` has only the digits and the colon, taken from the Extra Light weight of the package
+`@fontsource/noto-sans`. The license of Noto Sans is in `fonts/NotoSans/LICENSE.txt`.
+
+`"sharp": true` makes a second version, `NAME_sharp`, 11/8 as large, for the screens with all the pixels of the panel. A sharp
+icon is cut out of its background, to be drawn on any color.

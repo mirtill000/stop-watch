@@ -6,6 +6,7 @@
 #include "turn_view.h"
 
 #include <M5GFX.h>
+#include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/gfx/canvas_pixels.h>
 #include <apps/common/gfx/image.h>
@@ -71,7 +72,7 @@ std::string timeText(std::uint32_t milliseconds, bool up)
     return text;
 }
 
-std::unique_ptr<lgfx::LGFX_Sprite> loadSide(const gfx_image_dsc_t& image)
+std::unique_ptr<gfx::Canvas> loadSide(const gfx_image_dsc_t& image)
 {
     auto side = motion_game::createSprite(CoinSize, CoinSize);
     if (side != nullptr) {
@@ -81,7 +82,7 @@ std::unique_ptr<lgfx::LGFX_Sprite> loadSide(const gfx_image_dsc_t& image)
 }
 
 // Flattened to a height, around a middle line. The corners of the picture are left out.
-void drawFlattened(lgfx::LGFX_Sprite& canvas, lgfx::LGFX_Sprite& side, int middle, int height)
+void drawFlattened(gfx::Canvas& canvas, gfx::Canvas& side, int middle, int height)
 {
     const auto* source = static_cast<const std::uint16_t*>(side.getBuffer());
     const gfx::CanvasPixels<std::uint16_t> target(canvas);
