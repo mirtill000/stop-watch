@@ -7,6 +7,7 @@
 
 #include <M5GFX.h>
 #include <apps/common/gfx/canvas.h>
+#include <apps/common/gfx/skyline.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
@@ -158,22 +159,28 @@ std::string PaperGame::summary() const
 
 void PaperGame::drawHills(gfx::Canvas& canvas) const
 {
-    canvas.fillScreen(Sky);
-    canvas.fillSmoothCircle(186, 62, 22, Sun);
+    canvas.beginScreen(Sky);
     const int low = rounded(_view_y * 0.8F);
+    gfx::Skyline far{};
+    gfx::Skyline near{};
+    gfx::Skyline end{};
+    int lowest = glass::First;
     for (int x = glass::First; x <= glass::Last; ++x) {
+        const auto column  = static_cast<std::size_t>(x - glass::First);
         const float far_x  = static_cast<float>(x) + _view_x * 0.7F;
         const float near_x = static_cast<float>(x) + _view_x * 1.6F;
         const int far_y    = 158 + low + rounded(13.0F * std::sin(far_x / 47.0F) + 7.0F * std::sin(far_x / 19.0F));
         const int near_y =
             184 + low + rounded(11.0F * std::sin(near_x / 39.0F + 2.0F) + 5.0F * std::sin(near_x / 15.0F));
-        if (far_y <= glass::Last) {
-            canvas.drawFastVLine(x, far_y, std::max(0, std::min(near_y, glass::Last + 1) - far_y), FarHill);
-        }
-        if (near_y <= glass::Last) {
-            canvas.drawFastVLine(x, near_y, glass::Last + 1 - near_y, NearHill);
-        }
+        far[column]  = static_cast<std::int16_t>(std::min(far_y, glass::Last + 1));
+        near[column] = static_cast<std::int16_t>(std::min(near_y, glass::Last + 1));
+        end[column]  = static_cast<std::int16_t>(glass::Last + 1);
+        lowest       = std::max(lowest, std::min(far_y, near_y));
     }
+    canvas.fillRect(glass::First, glass::First, glass::Size, std::min(lowest, glass::Last + 1) - glass::First, Sky);
+    canvas.fillSmoothCircle(186, 62, 22, Sun);
+    gfx::fillBetween(canvas, far, near, FarHill);
+    gfx::fillBetween(canvas, near, end, NearHill);
 }
 
 void PaperGame::drawCurrents(gfx::Canvas& canvas) const
@@ -224,13 +231,18 @@ void PaperGame::drawGround(gfx::Canvas& canvas) const
         canvas.drawWideLine(x, y + 2, x, y - height, 2.0F, Trunk);
         canvas.fillSmoothCircle(x, y - height - 4, 9 + static_cast<int>(seed >> 16U & 3U), Leaves);
     }
+    gfx::Skyline tops{};
+    gfx::Skyline grass{};
+    gfx::Skyline end{};
     for (int x = glass::First; x <= glass::Last; ++x) {
-        const int top = screenY(_rules.ground(_view_x + static_cast<float>(x) / PixelsMetre));
-        if (top <= glass::Last) {
-            canvas.drawFastVLine(x, top, 4, Edge);
-            canvas.drawFastVLine(x, top + 4, glass::Last + 1 - top, Grass);
-        }
+        const auto column = static_cast<std::size_t>(x - glass::First);
+        const int top     = screenY(_rules.ground(_view_x + static_cast<float>(x) / PixelsMetre));
+        tops[column]      = static_cast<std::int16_t>(std::clamp(top, glass::First - 4, glass::Last + 1));
+        grass[column]     = static_cast<std::int16_t>(tops[column] + 4);
+        end[column]       = static_cast<std::int16_t>(glass::Last + 1);
     }
+    gfx::fillBetween(canvas, tops, grass, Edge);
+    gfx::fillBetween(canvas, grass, end, Grass);
     // A post every 100 metres.
     const int post =
         (static_cast<int>(std::max(0.0F, _view_x + glass::First / PixelsMetre)) / PostEvery + 1) * PostEvery;

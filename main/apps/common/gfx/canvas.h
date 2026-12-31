@@ -7,6 +7,7 @@
 
 #include "dark_colors.h"
 #include "density.h"
+#include "smooth_shapes.h"
 
 #include <cstdio>
 #include <M5GFX.h>
@@ -77,6 +78,13 @@ public:
         setGround(lgfx::convert_to_rgb888(color));
         beginPicture();
         Base::fillScreen(tint(color));
+    }
+    // As fillScreen(), for a game that then covers every pixel by itself: nothing is written here.
+    template <typename Color>
+    void beginScreen(const Color& color)
+    {
+        setGround(lgfx::convert_to_rgb888(color));
+        beginPicture();
     }
     template <typename Color>
     void clear(const Color& color)
@@ -243,9 +251,9 @@ public:
     {
         if (_dense) {
             const auto to = place(x, y, width, height);
-            Base::fillSmoothRoundRect(to.x, to.y, to.width, to.height, density::edge(radius), tint(color));
+            smooth::fillRoundRect(*this, to.x, to.y, to.width, to.height, density::edge(radius), tint(color));
         } else {
-            Base::fillSmoothRoundRect(x, y, width, height, radius, tint(color));
+            smooth::fillRoundRect(*this, x, y, width, height, radius, tint(color));
         }
     }
     template <typename Color>
@@ -254,9 +262,9 @@ public:
         if (_dense) {
             // Always as wide as it is high.
             const int size = density::edge(2 * radius + 1);
-            Base::fillSmoothRoundRect(edgeX(x - radius), edgeY(y - radius), size, size, size / 2, tint(color));
+            smooth::fillRoundRect(*this, edgeX(x - radius), edgeY(y - radius), size, size, size / 2, tint(color));
         } else {
-            Base::fillSmoothCircle(x, y, radius, tint(color));
+            smooth::fillRoundRect(*this, x - radius, y - radius, 2 * radius + 1, 2 * radius + 1, radius, tint(color));
         }
     }
     template <typename Color>
@@ -327,20 +335,18 @@ public:
     template <typename Color>
     void drawWideLine(int x0, int y0, int x1, int y1, float radius, const Color& color)
     {
-        if (_dense) {
-            Base::drawWideLine(centerX(x0), centerY(y0), centerX(x1), centerY(y1), density::real(radius), tint(color));
-        } else {
-            Base::drawWideLine(x0, y0, x1, y1, radius, tint(color));
-        }
+        drawWedgeLine(x0, y0, x1, y1, radius, radius, color);
     }
     template <typename Color>
     void drawWedgeLine(int x0, int y0, int x1, int y1, float start, float end, const Color& color)
     {
         if (_dense) {
-            Base::drawWedgeLine(centerX(x0), centerY(y0), centerX(x1), centerY(y1), density::real(start),
-                                density::real(end), tint(color));
+            smooth::drawWedge(*this, static_cast<float>(centerX(x0)), static_cast<float>(centerY(y0)),
+                              static_cast<float>(centerX(x1)), static_cast<float>(centerY(y1)), density::real(start),
+                              density::real(end), tint(color));
         } else {
-            Base::drawWedgeLine(x0, y0, x1, y1, start, end, tint(color));
+            smooth::drawWedge(*this, static_cast<float>(x0), static_cast<float>(y0), static_cast<float>(x1),
+                              static_cast<float>(y1), start, end, tint(color));
         }
     }
     // A picture made for the other density has larger pixels.

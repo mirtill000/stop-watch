@@ -37,19 +37,42 @@ namespace flight {
 
 void drawLandscape(gfx::Canvas& canvas, const Camera& camera, const Colors& colors)
 {
-    canvas.fillScreen(colors.sky);
-    const auto fill = [&canvas, &camera](int offset, std::uint32_t color) {
-        for (int row = glass::First; row <= glass::Last; ++row) {
-            int first = 0;
-            int last  = 0;
-            camera.groundInRow(row + offset, first, last);
-            if (first <= last) {
-                canvas.drawFastHLine(first, row, last - first + 1, color);
-            }
+    // Each pixel once: writing in the large memory is a good part of a picture.
+    canvas.beginScreen(colors.sky);
+    const auto run = [&canvas](int row, int from, int to, std::uint32_t color) {
+        if (from <= to) {
+            canvas.drawFastHLine(from, row, to - from + 1, color);
         }
     };
-    fill(HazeRows, colors.haze);
-    fill(0, colors.ground);
+    for (int row = glass::First; row <= glass::Last; ++row) {
+        int haze_first   = 0;
+        int haze_last    = 0;
+        int ground_first = 0;
+        int ground_last  = 0;
+        camera.groundInRow(row + HazeRows, haze_first, haze_last);
+        camera.groundInRow(row, ground_first, ground_last);
+        const bool ground = ground_first <= ground_last;
+        if (haze_first > haze_last && !ground) {
+            run(row, glass::First, glass::Last, colors.sky);
+            continue;
+        }
+        if (haze_first > haze_last) {
+            haze_first = ground_first;
+            haze_last  = ground_last;
+        } else if (ground) {
+            haze_first = std::min(haze_first, ground_first);
+            haze_last  = std::max(haze_last, ground_last);
+        }
+        run(row, glass::First, haze_first - 1, colors.sky);
+        run(row, haze_last + 1, glass::Last, colors.sky);
+        if (ground) {
+            run(row, haze_first, ground_first - 1, colors.haze);
+            run(row, ground_first, ground_last, colors.ground);
+            run(row, ground_last + 1, haze_last, colors.haze);
+        } else {
+            run(row, haze_first, haze_last, colors.haze);
+        }
+    }
 }
 
 void drawShape(gfx::Canvas& canvas, const Camera& camera, const Point* corners, std::size_t count, std::uint32_t color)
