@@ -1,7 +1,27 @@
 # Speed 0.40.0
 
 Requested by the user after trying the device: games at 14-19 frames per second, and a menu that lags.
-Status: compiled, seen in the simulator, instructions counted in QEMU. **The frames per second on the device are to be measured.**
+Status: 0.40.0 tried on the device, "it all works" reported by the user; 0.40.1 (Lighthouse) compiled and seen in the simulator.
+
+## Measured on the device
+
+Reported by the user from Check-up, with 0.40.0. With 0.39.0 the games made 14-19 frames per second.
+
+| Game | Frames per second | Slowest picture |
+|---|---|---|
+| Sky Glider | 43 | 27 ms |
+| Safe Cracker | 43 | 77 ms |
+| Gyro Pong | 37 | 32 ms |
+| Lighthouse | 23 | 50 ms |
+
+The display takes 4 to 7 ms of the 23 to 43 ms of a picture: 6 of 43 in Lighthouse, 4 of 27, 7 of 23 and 5 of 23 in the others. What is
+left is drawing.
+
+## Lighthouse, 0.40.1
+
+`fillArc` of M5GFX tries every pixel of the half circle: the light took about a million instructions, twice in each picture, more than
+all the rest. `gfx::Sector` finds the two ends of each row: 14 times fewer instructions (74 thousand), and the same pixels in 28 slices
+compared in QEMU and in `tests/sector_test.cpp`. Use it for each large slice. Frames per second to be measured again.
 
 ## Where the time went
 

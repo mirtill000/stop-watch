@@ -24,7 +24,7 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 |---|---|---|---|
 | SW | Port to the StopWatch; the whole round glass (0.38.0) | first version started on the device (two photos of the user); 0.38.0 compiled and seen in the simulator | `docs/stopwatch.md`, `docs/ui/stopwatch/`; its tests are to do |
 | W2P | Games for two devices from the Captain (0.39.0): Duel, Sea Battle, Ring Pong, Safe Heist, Pet Visit, with ESP-NOW | compiled and seen in the simulator, also with a Captain; radio and motor never tried | `docs/two-player-games.md`, `docs/ui/two-players/` |
-| SP | Speed (0.40.0): only what changed goes to the panel, program in PSRAM, quicker buttons; on the device the games of 0.39.0 made 14-19 fps and the menu lagged | compiled and seen in the simulator, fps to measure | `docs/speed.md` |
+| SP | Speed (0.40.0): only what changed goes to the panel, program in PSRAM, quicker buttons; on the device the games of 0.39.0 made 14-19 fps and the menu lagged | tried on the device: "it all works", Sky Glider and Safe Cracker 43 fps, Gyro Pong 37, Lighthouse 23; 0.40.1 with a faster Lighthouse compiled and seen in the simulator | `docs/speed.md` |
 | 0 | Original simulator | seen in the simulator | 8 screens in `docs/ui/original/` |
 | 0 | Original firmware | compiled | 2476912 bytes, `dependencies.lock` unchanged |
 | 0 | 16 MB backup and `docs/restore.md` | tried on the device | `Backup OK` reported by the user; SHA-256 not given; restore not tried |
@@ -67,9 +67,10 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 
 Update this section before every interruption: what is halfway, what blocks, next step.
 
-- **StopWatch, next step:** the user reported 14-19 fps and a menu that lags. 0.40.0 is the answer: flash with their ok, after deleting
-  `.pio` and `sdkconfig.capitano`, then Check-up after some games (fps and "Display N of M ms"). If Display is the small part, speed up
-  the drawing; the other ideas are at the end of `docs/speed.md`. Then the tests of `docs/stopwatch.md`.
+- **StopWatch, next step:** 0.40.0 works on the device, 37-43 fps except Lighthouse. The display takes only 4-7 ms of a picture: what is
+  slow now is drawing. Ok to ask for the flash of 0.40.1, then the fps of Lighthouse and of the games not measured yet
+  (`docs/speed.md`). Large slices with `gfx::Sector`, never `fillArc`. Then the tests of `docs/stopwatch.md`.
+- The Mac of the user: `pio` needs Python 3.10-3.14, and the upload needs the download mode (power button held until the green light blinks).
 - `round_screen::Shown` remembers what the panel shows: whoever turns the panel off or writes to it without `presentGfx()` must call
   `forget()`.
 - The canvas is 240x240 with a margin of 50 pixels all around: draw from `glass::First` to `glass::Last` (`common/gfx/glass.h`), texts

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/gfx/sector.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -82,8 +83,18 @@ const lgfx::LVGLFont SmallFont{&font_noto_sans_semibold_16};
 
 void drawLight(lgfx::LGFX_Sprite& canvas, int x, int y, float degrees, float half, float reach, std::uint32_t color)
 {
-    // Angles of fillArc start from the right side.
-    canvas.fillArc(x, y, static_cast<int>(reach), 0, degrees - half - 90.0F, degrees + half - 90.0F, color);
+    const int radius = static_cast<int>(reach);
+    // Its angles start from the right side.
+    const gfx::Sector sector(radius, degrees - half - 90.0F, degrees + half - 90.0F);
+    canvas.setColor(color);
+    canvas.startWrite();
+    for (int row = -radius; row <= radius; ++row) {
+        const auto span = sector.row(row);
+        if (span.last >= span.first) {
+            canvas.writeFastHLine(x + span.first, y + row, span.last - span.first + 1);
+        }
+    }
+    canvas.endWrite();
 }
 
 // The part of the sea circle farther than some distance from the center, towards some degrees.
