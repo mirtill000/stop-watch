@@ -1,7 +1,8 @@
 # Games between two Capitanos: proposals
 
 Between the Chain Captain and an M5Stack StopWatch (C152), for which the user is making a port of Capitano. Written on 2026-12-30.
-**Done in 0.38.0 on the Chain Captain and in 0.39.0 here: W1, W3, W8, W11 and W12** (`docs/two-player-games.md`). The others wait for the user.
+**Done in 0.38.0 on the Chain Captain and in 0.39.0 here: W1, W3, W8, W11 and W12** (`docs/two-player-games.md`). **W4 and W7 in
+0.39.0 on the Captain and in 0.43.0 here.** The others wait for the user.
 
 - The StopWatch of the user is **v1.0.1**. The port is `mirtill000/stop-watch`, branch `claude/clever-galileo-ne3f30`: Capitano 0.37.0,
   same rules of the games, not tried on the device yet.

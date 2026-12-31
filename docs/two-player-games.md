@@ -3,7 +3,8 @@
 Made for the Chain Captain in its 0.38.0 (`mirtill000/cap-chain`, `e42b6ab`), here since 0.39.0. Two Capitanos play together without a
 network: Chain Captain and StopWatch, or two equal ones. In Games, **Two Players**.
 Status: compiled; seen in the simulator between two StopWatch and between a StopWatch and a
-Chain Captain. **The radio and the motor were never tried on the devices.** How they were chosen: `docs/two-devices.md`.
+Chain Captain. The user tried the first five of them on the two devices, with the 0.38.0 of the Captain: "it all works very well", Ring
+Pong slightly slow, no measurements. **Sumo and Defuse were never tried on the devices.** How they were chosen: `docs/two-devices.md`.
 
 ## Use
 
@@ -24,7 +25,9 @@ answer, go on with the game. Meanwhile it is paused on both, and the other one r
 | **Duel** (W1) | press at the star, not before and not at the duck; the first to three points | the yellow and the blue button, or a touch |
 | **Sea Battle** (W3) | 7x7 sea, ships of 4, 3, 2 and 2 that never touch; who hits shoots again | arrows for another fleet; tap the square, tap again to fire, or column, OK, row, OK |
 | **Ring Pong** (W12) | a round field, everyone defends the nearer half; the first to five points | turn the device |
+| **Sumo** (W4) | two marbles on a table that shrinks: push the other one out; the first to three points | tilt; the yellow or the blue button is a dash, a touch too |
 | **Safe Heist** (W8) | one turns the dial of Safe Cracker without hints, the other one feels the clicks and says stop | turn, OK; OK says stop |
+| **Defuse** (W7) | together: one has the bomb, the other one its manual, and they talk; then they change | tap to choose, tap again to press; or arrows and a tap |
 | **Pet Visit** (W11) | the pet goes to the other device; treats and ball, better together | arrows and OK |
 
 - **Duel:** each device measures its own player from when its display shows the star. The radio only carries the results.
@@ -33,6 +36,16 @@ answer, go on with the game. Meanwhile it is paused on both, and the other one r
 - **Safe Heist:** who has a motor listens; two equal devices take turns. Without a motor the clicks are light, rings and sound.
 - **Pet Visit:** the pet at home stays saved, and gets what happens to the copy that travels. When the link breaks everybody is at
   home: nothing is lost or doubled. An egg can only host.
+
+- **Sumo**, since 0.43.0 (Captain 0.39.0, `6840e7b`): everyone is below, in blue. Both devices move everything, so the own marble answers at
+  once; only the host decides who falls, and it waits before its own push as long as that of the guest travels. The dash is ready again after
+  2.5 seconds, when the ring around the marble is gold; it goes where the hand tilts, or to the other marble if it is flat.
+- **Defuse**, since 0.43.0: bomb and manual come from the same seed, another one each game: the manual cannot be learned. 150 seconds, three
+  parts; after each defused bomb one more part, up to six, and 20 seconds more. A mistake costs 10 seconds, the third one explodes.
+  - Wires: the first true rule of four tells which one of the five to cut.
+  - Symbols: one row only of the manual has all four; they are pressed in its order.
+  - Lights: a sequence of colors, a button for each. A mistake starts it again.
+  - Dial: a letter and how many lamps are lit tell the number.
 
 ## On the StopWatch
 
@@ -46,6 +59,12 @@ Only what is around the rules changes. `common/link`, the `*_rules` files and th
   (`GameInfo::quick`). Duel suggests the two buttons: the touch chip is read less often and answers later.
 - **Sea Battle:** a touch on the sea aims at that square, a second one on the same square fires; between the two the arrows still
   change the row and OK fires. Swipes and the parts outside of the sea are buttons as always.
+- **Sumo:** the table fills the glass (`Zoom` 1.6, the units of the rules are the same); the points are on the rim, those of each player on
+  their side. The two buttons dash, so that no finger is on the field; one that is held does not dash again.
+- **Defuse:** bomb and manual are as round as the glass, drawn with the pixels of the panel. On the rim, the parts on the left and the
+  mistakes on the right. A finger chooses a wire or a key, and a second touch presses it; the button below presses what the arrows
+  chose. In Lights and Dial a finger is one of three buttons: left, middle, right. In Lights they are called Left, OK and Right, as
+  in the manual of the Captain, and one that is held counts once. In the manual a tap turns the page.
 - `Hal::useTapArea()` tells which part of the canvas is touched for its place, `Hal::takeTap()` gives the place in the coordinates of the
   canvas. The rules are in `hal/touch_keys.h`, tested in `tests/touch_keys_test.cpp`. The area ends with the state of the game.
 - **Leave the game?:** the buttons are 102x54, as large as a finger, and the card fits in the round glass. A touch on the card out of the
@@ -65,7 +84,7 @@ changes a message increases `ProtocolVersion`, so that an older firmware says "A
 | 0-1 | `C`, `P` |
 | 2 | version |
 | 3 | type: 0 Hello, 1 Data, 2 State, 3 Alive, 4 Bye |
-| 4 | game: 1 Duel, 2 Sea Battle, 3 Ring Pong, 4 Safe Heist, 5 Pet Visit |
+| 4 | game: 1 Duel, 2 Sea Battle, 3 Ring Pong, 4 Safe Heist, 5 Pet Visit, 6 Sumo, 7 Defuse |
 | 5 | bit 0: this player said yes |
 | 6-9 | number of the sender, another one each time, little endian |
 | 10-13 | number of the receiver, 0 before it is known |
@@ -84,6 +103,8 @@ changes a message increases `ProtocolVersion`, so that an older firmware says "A
 | Sea Battle | 1 ready; 2, cell; 3, cell, mark, ship cell, length, down | |
 | Ring Pong | 1, x, y, landing, speed (each 2 bytes, 1/50); 2, balls missed | angle of the paddle |
 | Safe Heist | 1, events of `safe_rules.h`, safes, score (2 bytes); 2 stop | clicks, nearness, on the number, alarm, found, seconds |
+| Sumo | 1, bout, push of the dash (x, y, each 1/100); 2, bout, 1 if the host fell, points of the host, of the guest | host: bout, seconds (2 bytes, 1/20), its marble and the other one (x, y 1/50, speeds 1/20, each 2 bytes), its push, step, round trip (1/10 of a step); guest: bout, push, last step of the host |
+| Defuse | 1, events of `defuse_rules.h`, parts done, mistakes, tenths of a second left (2 bytes) | parts done, mistakes, tenths left (2 bytes) |
 | Pet Visit | 1 and the text of the pet, 2 leaves, 3 treat, 4 ball, 5 ball together | |
 
 ## Code
@@ -92,9 +113,9 @@ changes a message increases `ProtocolVersion`, so that an older firmware says "A
 - `Hal::startLink()` and companions: `main/hal/hal_link.cpp` (ESP-NOW), `simu/hal/hal_link.cpp` (sockets in a common folder).
 - `common/duo_game`: `DuoGameApp` does all that is around a game, `DuoGame` is the game. Only `this_device.h` and `feel.cpp` change
   from a device to another.
-- Rules without display or hardware: `duel_rules`, `sea_rules`, `ring_rules`, `visit_rules`, and `safe_rules` of Safe Cracker.
+- Rules without display or hardware: `duel_rules`, `sea_rules`, `ring_rules`, `visit_rules`, `sumo_rules`, `defuse_rules`, and `safe_rules` of Safe Cracker.
   Test: `tests/duo_games_test.cpp`.
-- Two simulators: `tools/simu_duo.sh`; by hand, open two of them: they meet in the folder of the temporary files.
+- Two simulators: `tools/simu_duo.sh`; `DUO_RANDOM=NUMBER` repeats the same game; by hand, open two of them: they meet in the folder of the temporary files.
 
 ## Checks in the simulator
 
@@ -110,17 +131,27 @@ of the two.
 | Pet Visit | worse radio: visit, ball together, back home | the same; the other one leaves |
 
 No match of Sea Battle, Ring Pong or Safe Heist was played to the end in the pictures: the rules up to the end are in `tests/duo_games_test.cpp`.
-Pictures in `docs/ui/two-players/`: StopWatch on the left, Chain Captain on the right.
+Pictures in `docs/ui/two-players/` (`sumo*.png`, `defuse*.png` too): StopWatch on the left, Chain Captain on the right.
+
+Sumo and Defuse, on 2026-12-31, with 0.43.0 and the Captain at `6840e7b`:
+
+| | Two StopWatch | StopWatch and Chain Captain |
+|---|---|---|
+| Sumo | a match to its result card, 3 : 0 and 0 : 3 | perfect radio: bouts up to 0 : 3 and 3 : 0; 10% lost and 60 ms late: the result card, the same score on both |
+| Defuse | two bombs defused, one each role; one more with a finger only, with a mistake | 10% lost and 60 ms late: two bombs defused, one each role; bomb, manual, time and parts match |
 
 ## Tests on the devices
 
-None of them is done. Both devices need their firmware; ask the user before each flash.
+None of these is reported one by one. Both devices need their firmware; ask the user before each flash.
 
 | Test | Passed if |
 |---|---|
 | First meeting, at one meter | the names appear within a few seconds, OK on both |
 | Duel, five games | times that make sense, the same result on both |
 | Ring Pong, three games | the ball never jumps back for more than a moment |
+| Sumo, three games, then with the roles of host and guest exchanged | the marbles never jump, nobody wins because of the device; the tilt is right; the two buttons are easy to reach |
+| Defuse, two bombs, one each role | the manual can be read aloud, the time is right, a finger takes the wire it wants |
+| Check-up after Sumo and Defuse | frames per second, never measured |
 | Safe Heist, StopWatch that listens | with the eyes closed the right number is felt; near and far clicks are told apart; else `feel.cpp` |
 | Safe Heist with Vibration off | the instruction says it before the game |
 | Duel, three games with the buttons and three with a finger | how many milliseconds the touch adds |
