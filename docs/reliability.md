@@ -7,7 +7,13 @@ simulator. Nothing has been tried on the device yet.
 
 - **Time from the network** (`main/hal/hal_time_sync.cpp`, rules in `time_sync.h`). The switch "Automatic Wi-Fi Time Sync" was in
   the original firmware too, but no code used it. Now the time is asked to `pool.ntp.org` when Wi-Fi is already on for something
-  else, at most every 6 hours. It never turns Wi-Fi on; Sync Now does, since 0.37.0 (`docs/settings.md`).
+  else, at most every 6 hours. Sync Now turns Wi-Fi on, since 0.37.0 (`docs/settings.md`).
+- **At the start, since 0.41.1:** with Automatic Sync, a time zone and a saved network, the menu turns Wi-Fi on for a few seconds
+  after each start, and then once a day while the device is used (`app_launcher/clock_check.cpp`). An app that opens stops it.
+- **Hours behind after the device was off**, reported by the user on the StopWatch. When the clock chip has lost its supply the firmware
+  starts it from the time of the compilation. The chip goes over to its second supply only with the bit INIEN of register 0x1F, that
+  was never set: `rtcInit()` sets it since 0.41.1, as M5Unified does. Likely cause, to be confirmed on the device; with an empty
+  battery the time is lost anyway, and only the network brings it back.
 - **Only after a time zone is chosen.** The clock chip keeps UTC. Who left the zone at UTC and set the local time by hand would
   see the clock move by hours: with UTC the network is not asked, and the switch says "Choose the time zone".
 - **Daylight saving time:** Settings, Date & Time, Time Zone has 38 cities before the fixed offsets
@@ -56,6 +62,8 @@ Wi-Fi Channels now draws 30 pictures per second instead of as many as possible.
 | What to do | Expected result |
 |---|---|
 | Choose the city, set the clock 5 minutes wrong, open Weather | the clock is right within a few seconds; Check-up says "Synced 0 min ago" |
+| Time right, turn off with two presses, wait an hour with no Wi-Fi around, turn on | the time is still right |
+| Turn on with a saved network around, wait 20 seconds | Check-up, Clock says when it was synced |
 | An alarm 3 minutes later, with the device off | it turns on and rings at the right time |
 | Weather, LAN Devices and Wi-Fi Guard after the update | city, forecast and known devices are still there |
 | Play three games, then Check-up | 30 or more for each: write the values in `docs/motion-games.md` |

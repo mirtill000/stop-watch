@@ -68,7 +68,8 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 
 Update this section before every interruption: what is halfway, what blocks, next step.
 
-- **StopWatch, next step:** ok to ask for the flash of 0.41.0 (it includes 0.40.1), then the tests of `docs/oled.md`. The user was asked
+- **StopWatch, next step:** ok to ask for the flash of 0.41.1 (it includes 0.40.1, 0.41.0 and the clock that was hours behind after
+  being off, `docs/reliability.md`: outcome to ask), then the tests of `docs/oled.md`. The user was asked
   nothing about O7 (neon games) and O8 (tear sync).
 - Everything draws on `gfx::Canvas` (`common/gfx/canvas.h`), never on `LGFX_Sprite`: with coordinates 0-239 it draws on 340x340 (games)
   or 466x466 pixels (`look::useSharpCanvas()`, chosen by the launcher). Pixel by pixel: `pixelX()`, `scale()`, `gfx::CanvasPixels`. A drawing
@@ -131,7 +132,7 @@ Update this section before every interruption: what is halfway, what blocks, nex
   `common/qr_view`, `common/web`, `common/ble`, `Hal::httpGet`/`httpPost`/`httpUpload`, `common/text_view` (long text, with
   accents), `common/text_file`, `Hal::startWebForm`/`startWebSite`, `Hal::loadAppText`/`saveAppText` (NVS).
 - Simulator: `CHAIN_CAPTAIN_SIMU_WIFI_SCAN`, `_BLE_SCAN`, `_HTTP`, `_POST`, `_POST_BODY`, `_FORM`, `_NO_WIFI`, `_WEATHER_CODE`,
-  `_NTP` (time of the network, seconds since 1970), `_CRASH`, `_APP` (opens an app by its name; alarms do not ring), `_GUARD`, `_BLE_REMOTE`, `_UPLOAD`, `_MEMO`, `_JOIN`, `_IRDB`, `_IR`, `_NOISE`, `_I2C`, `_LAN_NEW`, `_WAKE_LOG`, `_REST` (=1: on
+  `_NTP` (time of the network, seconds since 1970), `_TIMEZONE`, `_CRASH`, `_APP` (opens an app by its name; alarms do not ring), `_GUARD`, `_BLE_REMOTE`, `_UPLOAD`, `_MEMO`, `_JOIN`, `_IRDB`, `_IR`, `_NOISE`, `_I2C`, `_LAN_NEW`, `_WAKE_LOG`, `_REST` (=1: on
   battery, the log tells when it rests), `_SCREEN_OFF` and `_SPLASH` (seconds), `_SPEED` (how much faster time goes with the display off), `_CLOCK` (startup time, seconds since 1970); the
   step `wifi:high` of `tools/simu_shot.py`, after the app opens, simulates the connection. `SIMU_SHOT_STORAGE` gives a starting
   memory. It starts on the dashboard: `ok` opens the menu, where `prev` goes to Settings, Games, Tools, Lab, Control, Daily, Favorites.

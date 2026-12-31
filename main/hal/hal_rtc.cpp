@@ -22,6 +22,9 @@ constexpr std::uint8_t RtcAddress           = 0x32;
 constexpr std::uint8_t TimeReg              = 0x10;
 constexpr std::uint8_t FlagReg              = 0x1d;
 constexpr std::uint8_t ControlReg           = 0x1e;
+constexpr std::uint8_t BackupReg            = 0x1f;
+// Lets the chip go over to its second supply when the first one goes away.
+constexpr std::uint8_t BackupBit            = 1U << 4;
 constexpr std::uint8_t StopBit              = 1U << 6;
 constexpr std::uint8_t VoltageLowFlag       = 1U << 1;
 constexpr int I2cTimeoutMs                  = 100;
@@ -281,6 +284,17 @@ esp_err_t rtcInit()
     if (result != ESP_OK) {
         ESP_LOGE(Tag, "RX8130 initialization failed: %s", esp_err_to_name(result));
         return result;
+    }
+
+    // At first the chip does not use the second supply, and the time would be lost with the device off. Its charge
+    // stays as it is, as in M5Unified: that is only for a cell that can be charged.
+    std::uint8_t backup = 0;
+    if (readRegisters(BackupReg, &backup, 1) != ESP_OK) {
+        ESP_LOGW(Tag, "RX8130 backup read failed");
+    } else if ((backup & BackupBit) == 0) {
+        backup |= BackupBit;
+        const bool written = writeRegisters(BackupReg, &backup, 1) == ESP_OK;
+        ESP_LOGI(Tag, "RX8130 backup supply %s", written ? "enabled" : "not enabled");
     }
 
     std::uint8_t flags          = 0;
