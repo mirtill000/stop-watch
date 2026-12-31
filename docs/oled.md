@@ -71,7 +71,8 @@ changed. Only the parts of the ring that change are sent.
 
 - `tests/look_test.cpp`: over 5000 colors, that can be read on black; coordinates; movement. `tests/round_screen_test.cpp`: the ring at
   each rotation and with both canvases, sent in parts, is the same as the whole one.
-- With Pastel and without Full Sharpness ten screens were compared with 0.40.1, before the ring: no pixel was different.
+- With Pastel and without Full Sharpness dashboard, menus, Settings and Tiny Planet are the same as 0.40.1, pixel by pixel.
+- Random buttons for 50 seconds in six places with AddressSanitizer, also with Always On: no errors.
 
 ## To try on the device
 
