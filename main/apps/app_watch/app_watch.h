@@ -27,5 +27,6 @@ private:
     input::KeyManager _key_manager;
     faces::Face _face = faces::Face::Analog;
     int _drawn_second = -1;
+    std::uint32_t _drawn_at = 0;
     bool _dirty       = true;
 };

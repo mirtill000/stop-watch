@@ -11,6 +11,7 @@
 #include <apps/app_pet/pet_clock.h>
 #include <apps/common/gfx/canvas.h>
 #include <apps/common/gfx/fill_polygon.h>
+#include <apps/common/gfx/glass.h>
 #include <apps/common/gfx/polygon.h>
 #include <apps/common/gfx/ring.h>
 #include <array>
@@ -210,6 +211,55 @@ void drawRings(gfx::Canvas& canvas, const Moment& moment)
           timer ? Orange : Pink);
 }
 
+// Black on white, with the red hand that goes around in 58.5 seconds and waits for the minute: only then the minute
+// hand moves, all at once.
+void drawStation(gfx::Canvas& canvas, const Moment& moment)
+{
+    constexpr std::uint32_t Dial   = 0xF6F6F2;
+    constexpr std::uint32_t Ink    = 0x101010;
+    constexpr std::uint32_t Signal = 0xE3051B;
+    // Everything is a part of the glass.
+    constexpr float Unit         = 1.66F;
+    constexpr float RoundSeconds = 58.5F;
+
+    canvas.fillRect(glass::First, glass::First, glass::Size, glass::Size, Dial);
+    for (int minute = 0; minute < 60; ++minute) {
+        const float turn = static_cast<float>(minute) / 60.0F;
+        if (minute % 5 == 0) {
+            drawBar(canvas, turn, 73.0F * Unit, 97.0F * Unit, 7.0F * Unit, 7.0F * Unit, Ink);
+        } else {
+            drawBar(canvas, turn, 90.0F * Unit, 97.0F * Unit, 2.8F * Unit, 2.8F * Unit, Ink);
+        }
+    }
+    if (!moment.valid) {
+        canvas.setTextColor(Ink);
+        canvas.setBaseColor(Dial);
+        canvas.setTextSize(1);
+        canvas.setTextDatum(lgfx::textdatum_t::middle_center);
+        canvas.setFont(&TextFont);
+        canvas.drawString("Set the clock", Center, Center);
+        return;
+    }
+    const float seconds = static_cast<float>(moment.time.second) + static_cast<float>(moment.millisecond) / 1000.0F;
+    const float minutes = static_cast<float>(moment.time.minute) / 60.0F;
+    const float hours   = (static_cast<float>(moment.time.hour % 12) + minutes) / 12.0F;
+    const float round   = std::min(seconds / RoundSeconds, 1.0F);
+    drawBar(canvas, hours, -24.0F * Unit, 64.0F * Unit, 12.8F * Unit, 10.4F * Unit, Ink);
+    drawBar(canvas, minutes, -24.0F * Unit, 92.0F * Unit, 10.4F * Unit, 7.2F * Unit, Ink);
+    const auto disc = around(round, 62.4F * Unit);
+    drawBar(canvas, round, -33.0F * Unit, 62.4F * Unit, 2.8F * Unit, 2.8F * Unit, Signal);
+    // As a polygon, or it would jump from a pixel to the next one.
+    constexpr int Corners  = gfx::Polygon::Capacity < 24 ? gfx::Polygon::Capacity : 24;
+    constexpr float Radius = 10.5F * Unit;
+    gfx::Polygon shape;
+    for (int corner = 0; corner < Corners; ++corner) {
+        const float angle = static_cast<float>(corner) / Corners * 2.0F * 3.14159265F;
+        shape.add({disc.x + std::cos(angle) * Radius, disc.y + std::sin(angle) * Radius});
+    }
+    gfx::fillPolygon(canvas, shape, Signal);
+    canvas.fillSmoothCircle(Center, Center, 4, Signal);
+}
+
 }  // namespace
 
 namespace faces {
@@ -219,6 +269,13 @@ Moment now(std::uint32_t milliseconds)
     auto& hal = GetHAL();
     Moment moment;
     moment.valid    = hal.getDateTime(moment.time);
+    static int last_second         = -1;
+    static std::uint32_t second_at = 0;
+    if (moment.time.second != last_second) {
+        last_second = moment.time.second;
+        second_at   = milliseconds;
+    }
+    moment.millisecond = static_cast<int>(std::min<std::uint32_t>(milliseconds - second_at, 999U));
     moment.allDay   = hal.deviceSettings().use24HourClock;
     moment.battery  = std::clamp(hal.getBatteryLevel(), 0, 100);
     moment.charging = hal.isBatteryCharging();
@@ -259,6 +316,9 @@ void draw(gfx::Canvas& canvas, Face face, const Moment& moment)
     switch (face) {
         case Face::Digital:
             drawDigital(canvas, moment);
+            break;
+        case Face::Station:
+            drawStation(canvas, moment);
             break;
         case Face::Rings:
             drawRings(canvas, moment);

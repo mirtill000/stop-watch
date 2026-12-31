@@ -17,6 +17,8 @@
 namespace {
 
 constexpr std::uint32_t BackgroundColor = 0x26324A;
+// Of a hand that does not stop at each second.
+constexpr std::uint32_t SmoothMs = 50;
 
 }  // namespace
 
@@ -83,10 +85,13 @@ void AppWatch::onRunning()
     }
     DateTime time;
     GetHAL().getDateTime(time);
-    if (_dirty || time.second != _drawn_second) {
+    const std::uint32_t now = GetHAL().millis();
+    const bool moves        = faces::isSmooth(_face) && now - _drawn_at >= SmoothMs;
+    if (_dirty || moves || time.second != _drawn_second) {
+        _drawn_at     = now;
         _dirty        = false;
         _drawn_second = time.second;
-        faces::draw(GetHAL().gfxCanvas(), _face, faces::now(GetHAL().millis()));
+        faces::draw(GetHAL().gfxCanvas(), _face, faces::now(now));
         GetHAL().presentGfx();
     }
 }

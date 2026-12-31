@@ -21,12 +21,16 @@ enum class Face : std::uint8_t {
     Analog,
     Digital,
     Rings,
+    // As the clocks of the railway stations.
+    Station,
     Count,
 };
-inline constexpr const char* Names[] = {"Analog", "Digital", "Rings"};
+inline constexpr const char* Names[] = {"Analog", "Digital", "Rings", "Station"};
 
 struct Moment {
     DateTime time;
+    // Milliseconds of the second that is running: the clock chip only counts whole ones.
+    int millisecond = 0;
     bool valid    = false;
     bool allDay   = true;
     int battery   = 0;
@@ -40,6 +44,12 @@ struct Moment {
 };
 
 Moment now(std::uint32_t milliseconds);
+
+// It moves all the time, not once in a second.
+constexpr bool isSmooth(Face face)
+{
+    return face == Face::Station;
+}
 
 void draw(gfx::Canvas& canvas, Face face, const Moment& moment);
 // Only thin digits, a little away each minute.
