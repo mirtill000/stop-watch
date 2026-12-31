@@ -71,6 +71,22 @@ private:
     void getReady(std::uint32_t now);
     void begin(std::uint32_t now);
     void play(std::uint32_t now, input::KeyEvent event);
+    // Together with somebody: leaving also ends the game of the other one, so it is asked first.
+    bool together() const;
+    // Whether the game stands still, here or because the other one is being asked.
+    bool paused() const
+    {
+        return _asking || _peer_paused;
+    }
+    // Which part of the glass is a place to touch, and how soon a finger counts.
+    void useTouch() const;
+    void ask(bool asking, std::uint32_t now);
+    void answer(input::KeyEvent event, std::uint32_t now);
+    // The time of the game does not go on while it is paused.
+    std::uint32_t gameTime(std::uint32_t now) const
+    {
+        return now - _paused_time;
+    }
     void countFrame(std::uint32_t now);
     Round round() const;
     std::string partnerName() const;
@@ -81,6 +97,7 @@ private:
     void drawHint(gfx::Canvas& canvas, std::uint32_t now) const;
     void drawCalibration(gfx::Canvas& canvas) const;
     void drawWaiting(gfx::Canvas& canvas, std::uint32_t now) const;
+    void drawQuestion(gfx::Canvas& canvas) const;
     void drawCard(gfx::Canvas& canvas, const std::string& caption, const std::string& title, const char* button) const;
 
     GameInfo _info;
@@ -109,6 +126,13 @@ private:
     bool _previous           = false;
     bool _next               = false;
     std::optional<std::uint32_t> _pressed_at;
+
+    // "Leave the game?" is on the screen, with the choice on Stay or on Leave.
+    bool _asking               = false;
+    bool _leave                = false;
+    std::uint32_t _asked_at    = 0;
+    bool _peer_paused          = false;
+    std::uint32_t _paused_time = 0;
 
     std::uint32_t _last_frame  = 0;
     std::uint32_t _frames      = 0;

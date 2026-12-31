@@ -43,8 +43,24 @@ constexpr std::uint32_t SearchMs = 3 * 60 * 1000;
 // The game waits when the other device is silent for this time.
 constexpr std::uint32_t QuietMs = 1000;
 constexpr int ByePackets        = 3;
+// "Leave the game?": buttons meant for the game do not count, and without an answer the game goes on.
+constexpr std::uint32_t AskGuardMs = 400;
+constexpr std::uint32_t AskMs      = 10000;
+
+// The card of the question, with buttons as large as a finger.
+constexpr int QuestionX      = 4;
+constexpr int QuestionY      = 40;
+constexpr int QuestionWidth  = 232;
+constexpr int QuestionHeight = 160;
+constexpr int ButtonWidth    = 102;
+constexpr int ButtonHeight   = 54;
+constexpr int ButtonY        = QuestionY + QuestionHeight - ButtonHeight - 14;
+constexpr int ButtonReach    = 10;
+constexpr TapArea QuestionArea{QuestionX, QuestionY, QuestionWidth, QuestionHeight};
 
 constexpr std::uint8_t ReadyMark = 0;
+// Then 1 or 0. A version that does not know it goes on playing.
+constexpr std::uint8_t PauseMark = 2;
 // Devices that somebody has already said yes to, the last one first.
 constexpr char PeersKey[]          = "link_peers";
 constexpr std::size_t MaximumPeers = 6;
@@ -135,8 +151,19 @@ void DuoGameApp::onRunning()
         return;
     }
     const std::uint32_t now = GetHAL().millis();
-    const auto event        = _key_manager.update();
-    if (event == input::KeyEvent::Home) {
+    auto event              = _key_manager.update();
+    if (_asking) {
+        answer(event, now);
+        event = input::KeyEvent::None;
+        if (_leave && !_asking) {
+            close();
+            return;
+        }
+    } else if (event == input::KeyEvent::Home && together()) {
+        audio::play_ui_sfx(audio::UiSfx::Boundary);
+        ask(true, now);
+        event = input::KeyEvent::None;
+    } else if (event == input::KeyEvent::Home) {
         audio::play_ui_sfx(audio::UiSfx::Back);
         close();
         return;
@@ -153,7 +180,8 @@ void DuoGameApp::onRunning()
         play(now, event);
     } else if (event == input::KeyEvent::OkPressed) {
         press(now);
-    } else if (_state == State::Calibrating && !_sensor.input().calibrating() && now - _since >= CalibrationMs) {
+    } else if (_state == State::Calibrating && !_asking && !_sensor.input().calibrating() &&
+               now - _since >= CalibrationMs) {
         audio::play_effect({audio::EffectShape::Triangle, 660.0F, 990.0F, 0.12F, 0.25F, 0.0F});
         _sensor.input().resetAngle();
         getReady(now);
@@ -167,14 +195,14 @@ void DuoGameApp::onRunning()
         _drawn_at = now;
         draw(now);
         GetHAL().presentGfx();
-        if (playing) {
-            _game->shown(GetHAL().millis());
+        if (playing && !paused()) {
+            _game->shown(gameTime(GetHAL().millis()));
         }
     }
     if (!still) {
         screen_off::stayOn();
     }
-    playing ? countFrame(now) : static_cast<void>(_last_frame = 0);
+    playing && !paused() ? countFrame(now) : static_cast<void>(_last_frame = 0);
 }
 
 void DuoGameApp::onClose()
@@ -208,9 +236,86 @@ void DuoGameApp::show(State state, std::uint32_t now)
     _next      = false;
     _pressed_at.reset();
     _last_frame = 0;
-    GetHAL().useImmediateTouch(_info.quick && state == State::Playing);
-    // The game asks for it again.
-    GetHAL().useTapArea({});
+    if (!together()) {
+        _asking      = false;
+        _peer_paused = false;
+    }
+    useTouch();
+}
+
+/* --------------------------------- Leaving -------------------------------- */
+
+bool DuoGameApp::together() const
+{
+    return _radio && (_state == State::Hint || _state == State::Calibrating || _state == State::Waiting ||
+                      _state == State::Playing || _state == State::Over);
+}
+
+void DuoGameApp::useTouch() const
+{
+    GetHAL().useImmediateTouch(_info.quick && _state == State::Playing && !_asking);
+    // Without the question the game asks for its own again.
+    GetHAL().useTapArea(_asking ? QuestionArea : TapArea{});
+}
+
+void DuoGameApp::ask(bool asking, std::uint32_t now)
+{
+    _asking   = asking;
+    _leave    = false;
+    _asked_at = now;
+    _dirty    = true;
+    useTouch();
+    _session.send({PauseMark, static_cast<std::uint8_t>(asking ? 1 : 0)});
+    if (!asking && _state == State::Calibrating) {
+        // The hand has moved.
+        _sensor.start();
+        _since = now;
+    }
+}
+
+void DuoGameApp::answer(input::KeyEvent event, std::uint32_t now)
+{
+    if (now - _asked_at >= AskMs) {
+        ask(false, now);
+        return;
+    }
+    // Taken now too: a touch meant for the game must not come back later.
+    const auto tap = GetHAL().takeTap();
+    if (now - _asked_at < AskGuardMs) {
+        return;
+    }
+    if (tap) {
+        // On the card, but between the words and the buttons, a finger does nothing.
+        if (tap->y < ButtonY - ButtonReach || tap->y >= ButtonY + ButtonHeight + ButtonReach) {
+            return;
+        }
+        _leave = tap->x >= Center;
+        event  = input::KeyEvent::OkPressed;
+    }
+    switch (event) {
+        case input::KeyEvent::Previous:
+        case input::KeyEvent::Next:
+            _leave = event == input::KeyEvent::Next;
+            _dirty = true;
+            audio::play_ui_sfx(audio::UiSfx::Navigate);
+            break;
+        case input::KeyEvent::OkPressed:
+            if (_leave) {
+                _asking = false;
+                audio::play_ui_sfx(audio::UiSfx::Back);
+                break;
+            }
+            ask(false, now);
+            audio::play_ui_sfx(audio::UiSfx::Confirm);
+            break;
+        // Pressed twice by mistake: it does not leave.
+        case input::KeyEvent::Home:
+            ask(false, now);
+            audio::play_ui_sfx(audio::UiSfx::Confirm);
+            break;
+        default:
+            break;
+    }
 }
 
 /* ---------------------------------- Link ---------------------------------- */
@@ -307,6 +412,9 @@ void DuoGameApp::listen(std::uint32_t now)
             if (_state == State::Waiting) {
                 begin(now);
             }
+        } else if (message->front() == PauseMark && message->size() > 1) {
+            _peer_paused = (*message)[1] != 0;
+            _dirty       = true;
         } else if (message->front() == Line::GameMark && (_state == State::Playing || _state == State::Over)) {
             message->erase(message->begin());
             _game->receive(*message, line);
@@ -361,8 +469,9 @@ void DuoGameApp::getReady(std::uint32_t now)
 
 void DuoGameApp::begin(std::uint32_t now)
 {
-    _ready      = false;
-    _peer_ready = false;
+    _ready       = false;
+    _peer_ready  = false;
+    _paused_time = 0;
     _game->start(round(), now);
     show(State::Playing, now);
 }
@@ -409,10 +518,20 @@ void DuoGameApp::play(std::uint32_t now, input::KeyEvent event)
 {
     const std::uint32_t elapsed = now - _last_tick;
     _last_tick                  = now;
+    if (paused()) {
+        _paused_time += elapsed;
+        _ok = _tapped = _held = _previous = _next = false;
+        _pressed_at.reset();
+        if (!_asking) {
+            // The other one is asked: a touch here is not a move for later.
+            GetHAL().takeTap();
+        }
+        return;
+    }
     const bool pressed =
         event == input::KeyEvent::OkPressed || event == input::KeyEvent::Previous || event == input::KeyEvent::Next;
     if (pressed && !_pressed_at) {
-        _pressed_at = now;
+        _pressed_at = gameTime(now);
     }
     if (event == input::KeyEvent::OkPressed) {
         _ok   = true;
@@ -432,7 +551,9 @@ void DuoGameApp::play(std::uint32_t now, input::KeyEvent event)
     _pending += std::min(static_cast<float>(elapsed) / 1000.0F, LongestFrame);
     while (_pending >= StepSeconds && !_game->over()) {
         _pending -= StepSeconds;
-        _game->step({_sensor.input(), now, _ok, _previous, _next, _pressed_at.value_or(now), _tapped}, line);
+        _game->step(
+            {_sensor.input(), gameTime(now), _ok, _previous, _next, _pressed_at.value_or(gameTime(now)), _tapped},
+            line);
         _ok       = false;
         _tapped   = false;
         _previous = false;
@@ -485,9 +606,10 @@ void DuoGameApp::draw(std::uint32_t now)
             break;
         case State::Playing:
             _game->draw(canvas);
-            if (_session.silence(now) >= QuietMs) {
+            if (_session.silence(now) >= QuietMs || _peer_paused) {
                 canvas.fillSmoothRoundRect(28, 100, 184, 40, 20, theme.text);
-                write(canvas, "Waiting for the other", Center, 120, SmallFont, 0xFFFFFF, theme.text);
+                write(canvas, _peer_paused ? "The other one paused" : "Waiting for the other", Center, 120, SmallFont,
+                      0xFFFFFF, theme.text);
             }
             break;
         case State::Over: {
@@ -509,6 +631,9 @@ void DuoGameApp::draw(std::uint32_t now)
             canvas.fillScreen(theme.background);
             drawCard(canvas, "No motion sensor", _info.name, "Again");
             break;
+    }
+    if (_asking) {
+        drawQuestion(canvas);
     }
 }
 
@@ -598,6 +723,24 @@ void DuoGameApp::drawWaiting(gfx::Canvas& canvas, std::uint32_t now) const
     }
     write(canvas, "Ready!", Center, 152, TitleFont, theme.text, theme.background);
     write(canvas, "Waiting for the other", Center, 184, SmallFont, theme.secondary, theme.background);
+}
+
+void DuoGameApp::drawQuestion(gfx::Canvas& canvas) const
+{
+    constexpr int Gap = 12;
+    const auto& theme = _info.theme;
+    canvas.fillSmoothRoundRect(QuestionX - 5, QuestionY - 5, QuestionWidth + 10, QuestionHeight + 10, 37, theme.accent);
+    canvas.fillSmoothRoundRect(QuestionX, QuestionY, QuestionWidth, QuestionHeight, 32, theme.surface);
+    write(canvas, "Leave the game?", Center, QuestionY + 32, HeaderFont, theme.text, theme.surface);
+    write(canvas, "It ends for both", Center, QuestionY + 60, SmallFont, theme.secondary, theme.surface);
+    for (const bool leave : {false, true}) {
+        const int x       = leave ? Center + Gap / 2 : Center - Gap / 2 - ButtonWidth;
+        const bool chosen = leave == _leave;
+        const auto color  = chosen ? theme.accent : theme.background;
+        canvas.fillSmoothRoundRect(x, ButtonY, ButtonWidth, ButtonHeight, 24, color);
+        write(canvas, leave ? "Leave" : "Stay", x + ButtonWidth / 2, ButtonY + ButtonHeight / 2, HeaderFont,
+              chosen ? 0xFFFFFF : theme.text, color);
+    }
 }
 
 void DuoGameApp::drawCard(gfx::Canvas& canvas, const std::string& caption, const std::string& title,

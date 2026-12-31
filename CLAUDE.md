@@ -27,6 +27,7 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 | SP | Speed (0.40.0): only what changed goes to the panel, program in PSRAM, quicker buttons; on the device the games of 0.39.0 made 14-19 fps and the menu lagged | tried on the device: "it all works", Sky Glider and Safe Cracker 43 fps, Gyro Pong 37, Lighthouse 23; 0.40.1 with a faster Lighthouse compiled and seen in the simulator | `docs/speed.md` |
 | OL | OLED display (0.41.0): full sharpness, black theme, Watch, Always On, moving pixels, Edge Light (O1-O6 chosen by the user) | compiled and seen in the simulator; colors, smoothness and consumption never judged on the device | `docs/oled.md`, `docs/ui/oled/` |
 | TB | Touch and buttons (0.42.0), requested after trying 0.41.x: lists and menus follow the finger, buttons in Moon Lander and Meteor Field, "Tap" instead of "OK", face Station, faster edges and landscapes, Sand Art and Beat Tap removed | compiled and seen in the simulator | `docs/touch-and-buttons.md`, `docs/speed.md`, `docs/ui/touch/` |
+| W2L | "Leave the game?" in the games for two (0.42.1), from the Captain `ce5f1e5`, with buttons for a finger | compiled and seen in the simulator, also with a Captain | `docs/two-player-games.md` |
 | 0 | Original simulator | seen in the simulator | 8 screens in `docs/ui/original/` |
 | 0 | Original firmware | compiled | 2476912 bytes, `dependencies.lock` unchanged |
 | 0 | 16 MB backup and `docs/restore.md` | tried on the device | `Backup OK` reported by the user; SHA-256 not given; restore not tried |
@@ -69,7 +70,7 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 
 Update this section before every interruption: what is halfway, what blocks, next step.
 
-- **StopWatch, next step:** ok asked for the flash of 0.42.0, then its tests (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
+- **StopWatch, next step:** ok asked for the flash of 0.42.1 (it includes 0.42.0), then the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
   the clock right after being off (0.41.1, `docs/reliability.md`), fps of Sky Glider (it was 23 with 0.41.x) and Paper Pilot (33). The
   user was asked nothing about O7 (neon games) and O8 (tear sync).
 - There is no OK key: texts say "Tap to ..." and "Hold ...", never "OK to ...".
@@ -96,7 +97,7 @@ Update this section before every interruption: what is halfway, what blocks, nex
   `Hal::useImmediateTouch()`.
 - `common/link`, the `*_rules` files and the messages of the games for two are the same as on the Captain: never change them here alone. A
   changed message needs a new `ProtocolVersion` and the change on both: ask the user. Two simulators, also with that of the Captain:
-  `DUO_SECOND=/path/of/cap-chain tools/simu_duo.sh`. The Captain is at 0.38.0 (`e42b6ab`): the versions of the two are not the same number.
+  `DUO_SECOND=/path/of/cap-chain tools/simu_duo.sh`. The Captain is at 0.38.1 (`ce5f1e5`): the versions of the two are not the same number.
 - The place of the finger: `Hal::useTapArea()` and `Hal::takeTap()`; what is outside of the area stays a button.
 - Vibration only through `common/haptics`. The apps with infrared are installed only if `Hal::isIrUnitEnabled()`.
 - The pin expander is used by more tasks: always through `hal::internal::ioeSetOutput()` and its companions.

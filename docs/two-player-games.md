@@ -7,12 +7,17 @@ Chain Captain. **The radio and the motor were never tried on the devices.** How 
 
 ## Use
 
-1. Open the same game on both devices and press OK to search.
-2. The first time each one shows the name of the other ("StopWatch 4F2A", from its address): **OK on both**. Then they know each other,
+1. Open the same game on both devices and tap to search.
+2. The first time each one shows the name of the other ("StopWatch 4F2A", from its address): **tap on both**. Then they know each other,
    in all the games.
-3. The instruction, OK, and the game begins when both are ready. After the result, "Again" is accepted on the other side.
+3. The instruction, a tap, and the game begins when both are ready. After the result, "Again" is accepted on the other side.
 
 If the other one is silent for a second the game waits; after 10 seconds, or if it leaves, both are told. Home closes the game.
+
+Since 0.42.1 (from the Chain Captain, 0.38.1, `ce5f1e5`), once the two are together **Home asks first: "Leave the game?"**. The choice is on
+Stay. Tap Stay or Leave; or NEXT to choose Leave and a tap out of the card, in the middle, to confirm. Home again, or 10 seconds without an
+answer, go on with the game. Meanwhile it is paused on both, and the other one reads "The other one paused". Pictures:
+`docs/ui/two-players/leave*.png`. Status: compiled and seen in the simulator, also with a Captain.
 
 | Game | What it is | Hands |
 |---|---|---|
@@ -43,6 +48,9 @@ Only what is around the rules changes. `common/link`, the `*_rules` files and th
   change the row and OK fires. Swipes and the parts outside of the sea are buttons as always.
 - `Hal::useTapArea()` tells which part of the canvas is touched for its place, `Hal::takeTap()` gives the place in the coordinates of the
   canvas. The rules are in `hal/touch_keys.h`, tested in `tests/touch_keys_test.cpp`. The area ends with the state of the game.
+- **Leave the game?:** the buttons are 102x54, as large as a finger, and the card fits in the round glass. A touch on the card out of the
+  buttons does nothing; for the first 0.4 s nothing counts, because the finger may still be playing. While the other one is asked,
+  touches here are thrown away.
 - **Glass:** the field of Ring Pong is 1.44 times larger only when it is drawn, the squares of Sea Battle are 30 pixels instead of 25,
   land, hills and backgrounds reach the edge.
 
@@ -67,6 +75,8 @@ changes a message increases `ProtocolVersion`, so that an older firmware says "A
 
 - Hello goes to everyone, 5 times a second. Data is sent again every 50 ms until it is answered: once and in order. State can be
   lost, and the last one counts. The host is the lower address; the seed comes from the two numbers.
+- Data 2, then 1 or 0 (since 0.42.1, on the Captain since 0.38.1): paused, or going on. The version of the protocol is still 1: who does
+  not know this message ignores it and goes on playing, while the one that asked stands still.
 
 | Game | Data | State |
 |---|---|---|
@@ -119,4 +129,5 @@ None of them is done. Both devices need their firmware; ask the user before each
 | Walk away during a game | how far it goes; "Waiting for the other", then it goes on |
 | Pet Visit, turn a device off while the pet is away | it is at home, on its device, with its food and fun |
 | Log `HAL-LINK: started` | internal memory with the radio on: to write in `docs/size.md` |
+| Home during each game, then Stay, Leave, Home again, 10 seconds without an answer | the game stands still on both and goes on from where it was; Leave closes it on both |
 | Weather after a game | Wi-Fi works again |

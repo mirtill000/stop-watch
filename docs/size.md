@@ -54,6 +54,7 @@ Minimum heap measured on the device; the simulator does not test it.
 | 0.41.0, OLED display (`docs/oled.md`): sharp fonts and icons are most of it | 3574736 | 5242880 (ota_0 / ota_1) | 68.2% | in Check-up: to report | to report |
 | 0.41.1, clock (`docs/reliability.md`) | 3575472 | 5242880 (ota_0 / ota_1) | 68.2% | in Check-up: to report | to report |
 | 0.42.0, touch and buttons (`docs/touch-and-buttons.md`) | 3562096 | 5242880 (ota_0 / ota_1) | 67.9% | in Check-up: to report | to report |
+| 0.42.1, question before leaving a game for two (`docs/two-player-games.md`) | 3563152 | 5242880 (ota_0 / ota_1) | 68.0% | in Check-up: to report | to report |
 
 Since Phase 2 the firmware writes the minimum heap in the serial log 15 s after startup (`HAL-OTA: running ...`).
 When Wi-Fi Scan closes it writes the free internal heap, the largest block and the minimum (`HAL-WIFI-SCAN: stopped ...`): these
