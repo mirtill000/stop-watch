@@ -31,6 +31,8 @@ struct GameInfo {
     bool motion = false;
     // While it is played a finger counts as soon as it touches, and there are no swipes.
     bool quick = false;
+    // With the pixels of the panel, for small signs that have to be read. Slower.
+    bool sharp = false;
 };
 
 // Title, search of the other device, instruction, game, result and another round. The radio is on only from the search.

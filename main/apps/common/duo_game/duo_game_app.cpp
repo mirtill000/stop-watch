@@ -14,6 +14,7 @@
 #include <apps/common/audio/audio.h>
 #include <apps/common/frame_log/frame_log.h>
 #include <apps/common/gfx/image.h>
+#include <apps/common/look/look.h>
 #include <apps/common/motion_game/drawing.h>
 #include <apps/common/screen_off/screen_off.h>
 #include <assets/assets.h>
@@ -133,6 +134,9 @@ void DuoGameApp::onOpen()
         mclog::tagError(_info.name, "failed to activate GFX renderer");
         close();
         return;
+    }
+    if (_info.sharp) {
+        GetHAL().setCanvasDense(look::isSharp());
     }
     _key_manager   = {};
     _frames        = 0;
@@ -427,7 +431,8 @@ void DuoGameApp::listen(std::uint32_t now)
 
 void DuoGameApp::meet(std::uint32_t now)
 {
-    mclog::tagInfo(_info.name, "with {}, {}", partnerName(), _session.host() ? "host" : "guest");
+    mclog::tagInfo(_info.name, "with {}, {}, seed {}", partnerName(), _session.host() ? "host" : "guest",
+                   _session.seed());
     rememberPeer(_session.peer().address);
     audio::play_effect({audio::EffectShape::Triangle, 523.0F, 784.0F, 0.14F, 0.3F, 0.0F});
     audio::play_effect({audio::EffectShape::Triangle, 784.0F, 1047.0F, 0.2F, 0.3F, 0.13F});
@@ -551,9 +556,9 @@ void DuoGameApp::play(std::uint32_t now, input::KeyEvent event)
     _pending += std::min(static_cast<float>(elapsed) / 1000.0F, LongestFrame);
     while (_pending >= StepSeconds && !_game->over()) {
         _pending -= StepSeconds;
-        _game->step(
-            {_sensor.input(), gameTime(now), _ok, _previous, _next, _pressed_at.value_or(gameTime(now)), _tapped},
-            line);
+        _game->step({_sensor.input(), gameTime(now), _ok, _previous, _next, _pressed_at.value_or(gameTime(now)),
+                     _tapped, _pressed_at.has_value()},
+                    line);
         _ok       = false;
         _tapped   = false;
         _previous = false;

@@ -267,6 +267,15 @@ public:
             smooth::fillRoundRect(*this, x - radius, y - radius, 2 * radius + 1, 2 * radius + 1, radius, tint(color));
         }
     }
+    // A circle that is not on a whole coordinate: what moves slowly does not jump from a pixel to the next one. The
+    // middle of the glass is 120, 120.
+    template <typename Color>
+    void fillDot(float x, float y, float radius, const Color& color)
+    {
+        const float across = pixelX(x) - 0.5F;
+        const float down   = pixelY(y) - 0.5F;
+        smooth::drawWedge(*this, across, down, across, down, radius * scale(), radius * scale(), tint(color));
+    }
     template <typename Color>
     void fillCircle(int x, int y, int radius, const Color& color)
     {

@@ -68,6 +68,8 @@ struct Controls {
     std::uint32_t pressedAt = 0;
     // OK was released.
     bool okTapped = false;
+    // Any of the three, just now: not one that is held and repeats.
+    bool anyPressed = false;
 };
 
 enum class Outcome : std::uint8_t {
