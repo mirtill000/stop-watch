@@ -260,6 +260,7 @@ void MenuView::destroy()
     _interaction             = InteractionState::Navigate;
     _page_transition_phase   = PageTransitionPhase::Inactive;
     _transition_out_complete = nullptr;
+    _scroll                  = {};
     _overlay_draw_callback   = nullptr;
     _underlay_draw_callback  = nullptr;
     _entry_mask_opacity.pause();
@@ -321,6 +322,7 @@ bool MenuView::handleInput(input::KeyEvent event)
             if (isPressing()) {
                 return true;
             }
+            _scroll.stop();
             if (editing()) {
                 const int direction =
                     event == input::KeyEvent::Previous || event == input::KeyEvent::PreviousRepeat ? -1 : 1;
@@ -524,8 +526,47 @@ void MenuView::configurePageTransitionAnimations()
                       PageTransitionRestSpeed);
 }
 
+void MenuView::followFinger(std::uint32_t currentTime)
+{
+    if (editing() || isPressing() || _page_transition_phase != PageTransitionPhase::Inactive || _item_layouts.empty()) {
+        // While a value is edited a finger that moves changes it, as the buttons.
+        _scroll.stop();
+        return;
+    }
+    const auto& options = getOptionList();
+    const auto center   = [](const Option_t& option) { return option.keyframe.y + option.keyframe.height / 2.0F; };
+    const auto& bottom  = options.back().keyframe;
+    ::view::ScrolledRows rows;
+    rows.first       = center(options.front());
+    rows.last        = center(options.back());
+    rows.page        = std::max(0.0F, bottom.y + bottom.height + CameraBottomMargin - ScreenHeight);
+    const auto drag  = GetHAL().takeDrag(TouchKeys::Axis::Down);
+    const auto event = _scroll.update(drag, rows.positionOf(getCamera().y.directValue(), center(getSelectedOption())),
+                                      rows.length(), currentTime);
+    if (event == ::view::TouchScroll::Event::Caught) {
+        GetHAL().catchFinger();
+        return;
+    }
+    if (event != ::view::TouchScroll::Event::Moved) {
+        return;
+    }
+    const float wanted = rows.centerAt(_scroll.position());
+    int nearest        = 0;
+    for (std::size_t index = 1; index < options.size(); ++index) {
+        if (std::abs(center(options[index]) - wanted) <
+            std::abs(center(options[static_cast<std::size_t>(nearest)]) - wanted)) {
+            nearest = static_cast<int>(index);
+        }
+    }
+    if (nearest != getSelectedOptionIndex()) {
+        moveTo(nearest);
+    }
+    getCamera().teleport(0.0F, rows.pageAt(_scroll.position()));
+}
+
 void MenuView::onUpdate(std::uint32_t currentTime)
 {
+    followFinger(currentTime);
     if (!_own_theme && _theme.background != currentTheme().background) {
         _theme            = currentTheme();
         _render_requested = true;

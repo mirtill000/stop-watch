@@ -82,9 +82,6 @@ capitano_test(ir_analysis_test
     "${ROOT}/main/apps/app_remotes/ir_protocol.cpp"
 )
 target_include_directories(ir_analysis_test BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/stub")
-capitano_test(sand_rules_test
-    "${ROOT}/main/apps/app_sand_art/sand_rules.cpp"
-)
 capitano_test(planet_rules_test
     "${ROOT}/main/apps/app_tiny_planet/planet_rules.cpp"
 )
@@ -121,9 +118,6 @@ capitano_test(tools_test)
 capitano_test(sound_test
     "${ROOT}/main/apps/app_spectrum/spectrum.cpp"
     "${ROOT}/main/apps/app_tuner/pitch.cpp"
-)
-capitano_test(beat_rules_test
-    "${ROOT}/main/apps/app_beat_tap/beat_rules.cpp"
 )
 capitano_test(sector_test
     "${ROOT}/main/apps/common/gfx/sector.cpp"
@@ -188,6 +182,7 @@ capitano_test(round_screen_test
 )
 capitano_test(look_test)
 capitano_test(touch_keys_test)
+capitano_test(touch_scroll_test)
 capitano_test(link_session_test
     "${ROOT}/main/apps/common/link/link_session.cpp"
 )

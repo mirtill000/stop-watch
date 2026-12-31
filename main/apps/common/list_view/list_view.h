@@ -7,6 +7,7 @@
 
 #include <apps/common/key_manager/key_manager.h>
 #include <cstddef>
+#include <apps/common/touch_scroll/touch_scroll.h>
 #include <cstdint>
 #include <smooth_ui_toolkit.hpp>
 #include <string>
@@ -76,6 +77,7 @@ public:
 
 private:
     void moveCamera();
+    void followFinger(std::uint32_t now);
     void draw(std::uint32_t now);
     void drawRow(gfx::Canvas& canvas, const ListRow& row, int y) const;
 
@@ -86,6 +88,7 @@ private:
     std::size_t _selected = 0;
     bool _busy            = false;
     bool _dirty           = true;
+    TouchScroll _scroll;
     uitk::AnimateValue _selector_y;
     uitk::AnimateValue _camera_y;
 };

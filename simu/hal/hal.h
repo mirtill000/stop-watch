@@ -529,6 +529,14 @@ public:
     void useTapArea(const TapArea& area);
     // Where a finger pressed since the last time, in the coordinates of the canvas.
     std::optional<round_screen::Point> takeTap();
+    // For a screen that scrolls: how far a finger went along this axis since the last time, in the coordinates of the
+    // canvas. Movements along it are not buttons as long as this is called at each picture.
+    TouchKeys::Drag takeDrag(TouchKeys::Axis axis);
+    // The finger that is there now only stops what was moving.
+    void catchFinger()
+    {
+        _touch_keys.catchFinger();
+    }
     // As of the last update, held back or not.
     bool anyButtonDown() const
     {

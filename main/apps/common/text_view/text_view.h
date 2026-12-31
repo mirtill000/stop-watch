@@ -12,6 +12,7 @@
 #include <smooth_ui_toolkit.hpp>
 #include <string>
 #include <uitk/short_namespace.hpp>
+#include <apps/common/touch_scroll/touch_scroll.h>
 #include <vector>
 
 namespace view {
@@ -48,6 +49,7 @@ private:
     // The line at the top of the card.
     int _first = 0;
     uitk::AnimateValue _scroll;
+    TouchScroll _finger;
     bool _dirty = true;
 };
 

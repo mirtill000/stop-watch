@@ -113,6 +113,7 @@ void TextView::show(std::string header, const std::string& text, std::string hin
     _hint   = std::move(hint);
     _lines  = wrapText(canvas, &TextFont, text, TextWidth);
     _first  = 0;
+    _finger.stop();
     _scroll.teleport(0.0F);
     _dirty = true;
 }
@@ -148,6 +149,7 @@ bool TextView::handleInput(input::KeyEvent event)
     if (!repeated) {
         audio::play_ui_sfx(audio::UiSfx::Navigate);
     }
+    _finger.stop();
     _first = first;
     _scroll.move(static_cast<float>(_first * LinePitch));
     return true;
@@ -155,6 +157,15 @@ bool TextView::handleInput(input::KeyEvent event)
 
 void TextView::update(std::uint32_t now)
 {
+    const auto event = _finger.update(GetHAL().takeDrag(TouchKeys::Axis::Down), _scroll.directValue(),
+                                      static_cast<float>(lastFirst() * LinePitch), now);
+    if (event == TouchScroll::Event::Caught) {
+        GetHAL().catchFinger();
+    } else if (event == TouchScroll::Event::Moved) {
+        _scroll.teleport(_finger.position());
+        _first = std::clamp(static_cast<int>(std::lround(_finger.position() / LinePitch)), 0, lastFirst());
+        _dirty = true;
+    }
     _scroll.update(static_cast<float>(now) / 1000.0F);
     const bool moving = !_scroll.done();
     if (moving || _dirty) {

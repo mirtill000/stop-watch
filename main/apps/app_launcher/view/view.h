@@ -91,6 +91,7 @@ private:
     bool _motion_sample_valid                    = false;
     bool _is_restoring                           = false;
     int _held_edge_direction                     = 0;
+    bool _dragging                               = false;
     NavigationInputState _navigation_input_state = NavigationInputState::Ready;
     bool _resume_held_navigation                 = false;
     std::uint8_t _neutral_input_polls            = 0;
@@ -105,6 +106,7 @@ private:
     void updatePanel(std::uint32_t currentTime);
     bool atNavigationEdge(int direction);
     void goHome();
+    void followFinger();
     bool blockNavigationInput(input::KeyEvent event);
     bool navigationAnimationArrived();
     void beginNavigationInputLock(bool resumeHeldNavigation = false);

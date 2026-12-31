@@ -7,6 +7,7 @@ Usage (from the repository root, with pyzmq, mss and pillow installed):
 Steps: shot:NAME  log:NAME  wait:SECONDS  home  ok  prev  next  hold:BUTTON:SECONDS  imu:X:Y:Z (g)
        key:NAME:SECONDS  keydown:NAME  keyup:NAME (movements of simu/README.md)
        touch:X:Y:SECONDS (a finger, 0-465)  swipe:X1:Y1:X2:Y2
+       drag:X1:Y1:X2:Y2:SECONDS (the finger stays there) lift
        wifi:SIGNAL (off, low, medium, high, failed)
 SIMU_SHOT_STORAGE names a folder with files to start from, such as nvs_KEY.txt. It is not changed.
 SIMU_SHOT_GUIDE=1 starts from the touch guide of the first start.
@@ -150,6 +151,16 @@ class Finger:
         self.down(False)
         time.sleep(0.12)
 
+    def drag(self, x1: int, y1: int, x2: int, y2: int, seconds: float) -> None:
+        self.move(x1, y1)
+        time.sleep(0.05)
+        self.down(True)
+        time.sleep(0.03)
+        steps = max(1, round(seconds / 0.01))
+        for step in range(1, steps + 1):
+            self.move(x1 + (x2 - x1) * step // steps, y1 + (y2 - y1) * step // steps)
+            time.sleep(0.01)
+
 
 def screenshot(path: Path) -> None:
     with mss.MSS() as screen:
@@ -200,10 +211,14 @@ def main() -> None:
                         time.sleep(float(args[1]))
                     if name != "keydown":
                         keyboard.change(args[0], False)
-                elif name in ("touch", "swipe"):
+                elif name in ("touch", "swipe", "drag", "lift"):
                     finger = finger or Finger()
                     if name == "touch":
                         finger.touch(int(args[0]), int(args[1]), float(args[2]))
+                    elif name == "drag":
+                        finger.drag(*map(int, args[:4]), float(args[4]))
+                    elif name == "lift":
+                        finger.down(False)
                     else:
                         finger.swipe(*map(int, args))
                 elif name == "wifi":

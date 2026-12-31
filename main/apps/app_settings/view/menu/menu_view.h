@@ -9,6 +9,7 @@
 
 #include <apps/common/gfx/canvas.h>
 #include <apps/common/key_manager/key_manager.h>
+#include <apps/common/touch_scroll/touch_scroll.h>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -113,6 +114,7 @@ private:
     void configureReleaseAnimations();
     void configurePageTransitionAnimations();
     bool atNavigationEdge(int direction);
+    void followFinger(std::uint32_t currentTime);
 
     void onUpdate(std::uint32_t currentTime) override;
     void onRender() override;
@@ -134,6 +136,7 @@ private:
     uitk::AnimateValue _selector_transition_mix;
     uitk::AnimateValue _edit_mix;
     uitk::AnimateValue _entry_mask_opacity;
+    ::view::TouchScroll _scroll;
     std::function<void()> _transition_out_complete;
     float _last_selector_y                     = 0.0F;
     float _last_edit_mix                       = 0.0F;

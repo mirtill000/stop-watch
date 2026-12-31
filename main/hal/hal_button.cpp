@@ -121,7 +121,7 @@ void Hal::updateButtonStates()
         pwr  = false;
         woke = false;
     }
-    _any_button_down = pwr || a || b || c || woke;
+    _any_button_down = pwr || a || b || c || woke || (_touch_keys.isDragging() && !_wake_guard.guarding());
     if (_any_button_down) {
         _busy_at = millis();
     }
@@ -150,4 +150,16 @@ std::optional<round_screen::Point> Hal::takeTap()
         return std::nullopt;
     }
     return round_screen::toCanvas({tap->x, tap->y});
+}
+
+TouchKeys::Drag Hal::takeDrag(TouchKeys::Axis axis)
+{
+    auto drag = _touch_keys.takeDrag(axis, millis());
+    if (_wake_guard.guarding()) {
+        return {};
+    }
+    constexpr float Scale = static_cast<float>(round_screen::PictureSize) / round_screen::PanelSize;
+    drag.distance *= Scale;
+    drag.speed *= Scale;
+    return drag;
 }

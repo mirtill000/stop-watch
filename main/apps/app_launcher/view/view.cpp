@@ -81,6 +81,13 @@ constexpr float MotionSpeedFullScale             = 300.0F;
 constexpr float MotionWidthCompression           = 32.0F;
 constexpr float MotionHeightCompression          = 24.0F;
 constexpr float MotionColorFade                  = 0.58F;
+// So often the finger is looked at.
+constexpr std::uint32_t InputIntervalMs = 8;
+// How far a thrown carousel goes on, in seconds of its speed.
+constexpr float ThrowSeconds = 0.16F;
+// Beyond an end the icons follow the finger less, and from here they go around to the other end.
+constexpr float PullFactor   = 0.45F;
+constexpr float LoopDistance = 34.0F;
 
 const lgfx::LVGLFont NameFont{&font_noto_sans_semibold_20};
 
@@ -209,7 +216,8 @@ void LauncherView::init(std::vector<mooncake::AppProps_t> appProps, int restoreI
         return;
     }
 
-    setConfig().moveInLoop = true;
+    setConfig().moveInLoop        = true;
+    setConfig().readInputInterval = InputIntervalMs;
     setCameraSize(ScreenWidth, ScreenHeight);
 
     for (std::size_t index = 0; index < _app_props.size(); ++index) {
@@ -282,6 +290,7 @@ void LauncherView::destroy()
     _last_selector_x        = 0.0F;
     _motion_sample_valid    = false;
     _is_restoring           = false;
+    _dragging               = false;
 
     _data.option_list.clear();
     _data.selected_option_index = 0;
@@ -527,8 +536,76 @@ void LauncherView::onRender()
     GetHAL().presentGfx();
 }
 
+void LauncherView::followFinger()
+{
+    if (isPressing() || isOpening() || _app_props.size() < 2) {
+        return;
+    }
+    const auto drag = GetHAL().takeDrag(TouchKeys::Axis::Across);
+    if (!drag.held && !drag.released) {
+        if (_dragging) {
+            // It was lost without a release.
+            _dragging        = false;
+            _data.is_changed = true;
+        }
+        return;
+    }
+    const float end = static_cast<float>((static_cast<int>(_app_props.size()) - 1) * IconStep);
+    float camera    = getCamera().x.directValue();
+    if (!_dragging) {
+        _dragging               = true;
+        _is_restoring           = false;
+        _navigation_input_state = NavigationInputState::Ready;
+        _held_edge_direction    = 0;
+        _selector_foreground    = false;
+    }
+    const bool beyond = camera < 0.0F || camera > end;
+    camera -= drag.distance * (beyond ? PullFactor : 1.0F);
+    camera        = std::clamp(camera, -static_cast<float>(IconStep) * 0.6F, end + static_cast<float>(IconStep) * 0.6F);
+    const int old = getSelectedOptionIndex();
+    int index     = 0;
+    if (drag.held) {
+        index = roundToInt(camera / IconStep);
+    } else {
+        _dragging = false;
+        // A throw goes to the next one at least.
+        const float target = (camera - drag.speed * ThrowSeconds) / IconStep;
+        index              = roundToInt(target);
+        if (std::abs(drag.speed) > 150.0F && index == roundToInt(camera / IconStep)) {
+            index = drag.speed < 0.0F ? static_cast<int>(std::ceil(camera / IconStep))
+                                      : static_cast<int>(std::floor(camera / IconStep));
+        }
+    }
+    index = std::clamp(index, 0, static_cast<int>(_app_props.size()) - 1);
+    if (!drag.held && (camera < -LoopDistance || camera > end + LoopDistance)) {
+        index = camera < 0.0F ? static_cast<int>(_app_props.size()) - 1 : 0;
+    }
+    getCamera().teleport(camera, 0.0F);
+    // The selector stays in the middle and the icons pass under it.
+    const auto& frame = getSelectedKeyframe();
+    getSelectorPostion().teleport(camera + IconX, frame.y);
+    if (index != old || !drag.held) {
+        moveTo(index);
+        if (drag.held) {
+            getSelectorPostion().teleport(camera + IconX, frame.y);
+        } else {
+            _update_camera_keyframe();
+        }
+    }
+    if (index != old) {
+        audio::play_ui_sfx(audio::UiSfx::Navigate);
+        // The name changes at once: a panel that goes down and up again would stay behind the finger.
+        _panel_selected_index = index;
+        if (_panel_phase == PanelPhase::Hiding || _panel_phase == PanelPhase::Waiting) {
+            beginPanelReturn();
+        }
+    }
+    _data.is_changed = false;
+}
+
 void LauncherView::onUpdate(std::uint32_t currentTime)
 {
+    followFinger();
     if (_status_bar.update()) {
         _render_requested = true;
     }

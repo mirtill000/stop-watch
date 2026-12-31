@@ -124,6 +124,7 @@ bool ListView::handleInput(input::KeyEvent event)
         _selected += next ? 1 : -1;
     }
     audio::play_ui_sfx(audio::UiSfx::Navigate);
+    _scroll.stop();
     moveCamera();
     return true;
 }
@@ -134,6 +135,7 @@ void ListView::select(std::size_t index)
         return;
     }
     _selected = index;
+    _scroll.stop();
     moveCamera();
     _selector_y.teleport(_selector_y.end);
     _camera_y.teleport(_camera_y.end);
@@ -150,8 +152,35 @@ void ListView::moveCamera()
     _camera_y.move(std::max(0.0F, camera));
 }
 
+void ListView::followFinger(std::uint32_t now)
+{
+    const auto drag = GetHAL().takeDrag(TouchKeys::Axis::Down);
+    if (_rows.empty()) {
+        _scroll.stop();
+        return;
+    }
+    const int last = rowY(_rows.size() - 1);
+    ScrolledRows rows;
+    rows.first       = static_cast<float>(rowY(0) + RowHeight / 2);
+    rows.last        = static_cast<float>(last + RowHeight / 2);
+    rows.page        = static_cast<float>(std::max(0, last + RowHeight + BottomMargin - ScreenSize));
+    const auto event = _scroll.update(
+        drag, rows.positionOf(_camera_y.directValue(), static_cast<float>(rowY(_selected) + RowHeight / 2)),
+        rows.length(), now);
+    if (event == TouchScroll::Event::Caught) {
+        GetHAL().catchFinger();
+    } else if (event == TouchScroll::Event::Moved) {
+        const float center = rows.centerAt(_scroll.position()) - rows.first;
+        _selected          = static_cast<std::size_t>(std::lround(center / static_cast<float>(RowPitch)));
+        _camera_y.teleport(rows.pageAt(_scroll.position()));
+        _selector_y.move(static_cast<float>(rowY(_selected)));
+        _dirty = true;
+    }
+}
+
 void ListView::update(std::uint32_t now)
 {
+    followFinger(now);
     _selector_y.update(static_cast<float>(now) / 1000.0F);
     _camera_y.update(static_cast<float>(now) / 1000.0F);
     const bool animating = _busy || !_selector_y.done() || !_camera_y.done();
