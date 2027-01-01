@@ -29,7 +29,7 @@ std::atomic<bool> turning{false};
 void stop(void*)
 {
     for (int count = 0; count < Tries; ++count) {
-        if (hal::internal::ioeSetPwm(MotorPwm, 0)) {
+        if (hal::internal::ioeSetPwmQuick(MotorPwm, 0)) {
             turning = false;
             return;
         }
@@ -70,7 +70,8 @@ bool Hal::vibrate(std::uint32_t ms)
     }
     esp_timer_stop(stop_timer);
     turning = true;
-    if (!hal::internal::ioeSetPwm(MotorPwm, Strength)) {
+    // Twice at most: a game goes on in the meantime.
+    if (!hal::internal::ioeSetPwmQuick(MotorPwm, Strength) && !hal::internal::ioeSetPwmQuick(MotorPwm, Strength)) {
         stop(nullptr);
         return false;
     }

@@ -67,13 +67,6 @@ void keepPins()
     keepPoweredPins(true);
 }
 
-bool powerButtonPressed()
-{
-    auto* device = hal::internal::pmic();
-    bool pressed = false;
-    return device != nullptr && device->btnGetFlag(&pressed) == M5PM1_OK && pressed;
-}
-
 void enterDeep()
 {
     // The last values, before the chips sleep.
@@ -115,7 +108,7 @@ bool enter()
         prepared = esp_sleep_enable_gpio_wakeup() == ESP_OK;
     }
     // Forget the presses before now.
-    powerButtonPressed();
+    hal::internal::takePowerButtonPress();
     resting      = true;
     started_at   = esp_timer_get_time();
     slept_us     = 0;
@@ -227,7 +220,7 @@ void Hal::rest(bool allowed)
         hal::internal::forgetTime();
         hal::internal::ledsCheck();
     }
-    if (powerButtonPressed()) {
+    if (hal::internal::takePowerButtonPress()) {
         hal::internal::powerButtonWoke();
     }
 }

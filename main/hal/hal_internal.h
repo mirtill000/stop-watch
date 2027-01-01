@@ -104,5 +104,13 @@ bool ioeReadOutput(std::uint8_t pin);
 // Gives nothing any more: a pull-up of the board would take current from a pin that stays low.
 bool ioeRelease(std::uint8_t pin);
 bool ioeSetPwm(std::uint8_t channel, std::uint8_t percent);
+// The same without pauses: a lost message is an error at once.
+bool ioeSetPwmQuick(std::uint8_t channel, std::uint8_t percent);
+
+// The state of the red button, without pauses: false when the message was lost. Reading it makes the power chip forget
+// that it was pressed, so the press is kept here for takePowerButtonPress(). Never with the library, that would hide it.
+bool readPowerButton(bool& down);
+// Pressed since the last time it was asked, also if it is up again.
+bool takePowerButtonPress();
 
 }  // namespace hal::internal

@@ -11,6 +11,7 @@
 #include <M5IOE1.h>
 #include <M5PM1.h>
 #include <algorithm>
+#include <array>
 #include <driver/gpio.h>
 #include <esp_check.h>
 #include <esp_log.h>
@@ -18,6 +19,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <mutex>
+#include <utility>
 
 namespace {
 
@@ -43,6 +45,15 @@ constexpr const char* IoeLogTags[]     = {
 i2c_master_bus_handle_t i2c_bus = nullptr;
 M5PM1 pmic_device;
 M5IOE1 ioe_device;
+// The same two chips, for what is asked often or while a game goes on: the libraries wait 50 ms before they try a lost
+// message again.
+i2c_master_dev_handle_t quick_pmic = nullptr;
+i2c_master_dev_handle_t quick_ioe  = nullptr;
+// A reading of the touch chip, in the other core, takes two of them.
+constexpr int QuickTimeoutMs = 5;
+// Lost messages in a row: until then the last value stays.
+constexpr int MaximumLost = 3;
+std::uint8_t ioe_address  = 0;
 bool pmic_ready = false;
 bool ioe_ready  = false;
 bool chips_idle = false;
@@ -50,6 +61,9 @@ std::mutex ioe_mutex;
 // What the chip said before a deep rest.
 PowerSource power_source   = PowerSource::Unknown;
 std::uint16_t battery_volt = 0;
+bool battery_charging      = false;
+// The power chip forgets a press as soon as it has told it.
+bool red_was_pressed = false;
 
 // The first message only wakes them. The libraries would do it alone, but they count the time in ticks, that stop while
 // the processor sleeps.
@@ -72,12 +86,36 @@ bool startIoe()
                 ioe_device.begin(i2c_bus, address, M5IOE1_I2C_FREQ_100K, M5IOE1_INT_MODE_DISABLED) == M5IOE1_OK) {
                 ESP_LOGI(Tag, "M5IOE1 at 0x%02x after %d ms", static_cast<unsigned>(address),
                          static_cast<int>((esp_timer_get_time() - start) / 1000));
+                ioe_address = address;
                 return true;
             }
         }
         vTaskDelay(pdMS_TO_TICKS(20));
     } while (esp_timer_get_time() - start < IoeStartUs);
     return false;
+}
+
+esp_err_t addQuick(std::uint8_t address, i2c_master_dev_handle_t& device)
+{
+    i2c_device_config_t config = {};
+    config.dev_addr_length     = I2C_ADDR_BIT_LEN_7;
+    config.device_address      = address;
+    config.scl_speed_hz        = 100000;
+    return i2c_master_bus_add_device(i2c_bus, &config, &device);
+}
+
+template <std::size_t Size>
+bool quickRead(i2c_master_dev_handle_t device, std::uint8_t address, std::array<std::uint8_t, Size>& data)
+{
+    return device != nullptr &&
+           i2c_master_transmit_receive(device, &address, 1, data.data(), data.size(), QuickTimeoutMs) == ESP_OK;
+}
+
+// Wakes the chip first, if it sleeps.
+template <std::size_t Size>
+bool pmicRead(std::uint8_t address, std::array<std::uint8_t, Size>& data)
+{
+    return hal::internal::pmic() != nullptr && quickRead(quick_pmic, address, data);
 }
 
 }  // namespace
@@ -129,6 +167,8 @@ esp_err_t powerInit()
         return ESP_FAIL;
     }
     ioe_ready = true;
+    ESP_RETURN_ON_ERROR(addQuick(M5PM1_DEFAULT_ADDR, quick_pmic), Tag, "no memory for the power chip");
+    ESP_RETURN_ON_ERROR(addQuick(ioe_address, quick_ioe), Tag, "no memory for the pin expander");
     if (ioe_device.setI2cSleepTime(0) != M5IOE1_OK || ioe_device.setPwmFrequency(MotorPwmRateHz) != M5IOE1_OK) {
         ESP_LOGE(Tag, "M5IOE1 startup configuration failed");
         return ESP_FAIL;
@@ -160,6 +200,26 @@ M5PM1* pmic()
     }
     wakeChip(pmic_device);
     return &pmic_device;
+}
+
+bool readPowerButton(bool& down)
+{
+    std::array<std::uint8_t, 1> status{};
+    if (!pmicRead(M5PM1_REG_BTN_STATUS, status)) {
+        return false;
+    }
+    down            = (status[0] & 0x01U) != 0;
+    red_was_pressed = red_was_pressed || (status[0] & 0x80U) != 0;
+    return true;
+}
+
+bool takePowerButtonPress()
+{
+    bool down = false;
+    if (!readPowerButton(down)) {
+        readPowerButton(down);
+    }
+    return std::exchange(red_was_pressed, false);
 }
 
 M5IOE1* ioe()
@@ -222,6 +282,23 @@ bool ioeSetPwm(std::uint8_t channel, std::uint8_t percent)
     return device != nullptr && device->setPwmDuty(channel, percent, false, percent > 0) == M5IOE1_OK;
 }
 
+bool ioeSetPwmQuick(std::uint8_t channel, std::uint8_t percent)
+{
+    if (chips_idle) {
+        return ioeSetPwm(channel, percent);
+    }
+    // As the library writes it. A message of its own, with a register that nobody else uses: no lock is needed.
+    const auto address         = static_cast<std::uint8_t>(M5IOE1_REG_PWM1_DUTY_L + channel * 2);
+    const unsigned duty        = percent * 0x0FFFU / 100U;
+    const std::uint8_t low     = duty & 0xFFU;
+    const std::uint8_t high    = (duty >> 8U) | (percent > 0 ? M5IOE1_PWM_ENABLE : 0U);
+    const std::array data      = {address, low, high};
+    std::array<std::uint8_t, 2> written{};
+    return quick_ioe != nullptr &&
+           i2c_master_transmit(quick_ioe, data.data(), data.size(), QuickTimeoutMs) == ESP_OK &&
+           quickRead(quick_ioe, address, written) && written[0] == low && (written[1] & 0xCFU) == high;
+}
+
 bool chipsSetIdle(bool idle)
 {
     auto* power    = pmic();
@@ -238,13 +315,17 @@ bool chipsSetIdle(bool idle)
 
 void refreshPowerSource()
 {
-    auto* device           = pmic();
-    m5pm1_pwr_src_t source = M5PM1_PWR_SRC_UNKNOWN;
-    power_source           = PowerSource::Unknown;
-    if (device == nullptr || device->getPowerSource(&source) != M5PM1_OK) {
+    static int lost = 0;
+    std::array<std::uint8_t, 1> source{};
+    if (!pmicRead(M5PM1_REG_PWR_SRC, source)) {
+        if (++lost > MaximumLost) {
+            power_source = PowerSource::Unknown;
+        }
         return;
     }
-    switch (source) {
+    lost         = 0;
+    power_source = PowerSource::Unknown;
+    switch (static_cast<m5pm1_pwr_src_t>(source[0] & 0x07U)) {
         case M5PM1_PWR_SRC_BAT:
             power_source = PowerSource::Battery;
             break;
@@ -266,9 +347,14 @@ std::uint16_t Hal::getBatteryVoltage()
     if (hal::internal::isDeepResting()) {
         return battery_volt;
     }
-    std::uint16_t millivolts = 0;
-    auto* device             = hal::internal::pmic();
-    battery_volt             = device != nullptr && device->readVbat(&millivolts) == M5PM1_OK ? millivolts : 0;
+    static int lost = 0;
+    std::array<std::uint8_t, 2> millivolts{};
+    if (pmicRead(M5PM1_REG_VBAT_L, millivolts)) {
+        lost         = 0;
+        battery_volt = static_cast<std::uint16_t>(millivolts[0] | millivolts[1] << 8U);
+    } else if (++lost > MaximumLost) {
+        battery_volt = 0;
+    }
     return battery_volt;
 }
 
@@ -302,9 +388,15 @@ std::uint16_t Hal::getInputVoltage()
 
 bool Hal::isBatteryCharging()
 {
-    auto* device       = hal::internal::pmic();
-    std::uint8_t level = 1;
-    return device != nullptr && device->gpioGetInput(ChargeStatusPin, &level) == M5PM1_OK && level == 0;
+    static int lost = 0;
+    std::array<std::uint8_t, 1> levels{};
+    if (pmicRead(M5PM1_REG_GPIO_IN, levels)) {
+        lost             = 0;
+        battery_charging = (levels[0] >> ChargeStatusPin & 1U) == 0;
+    } else if (++lost > MaximumLost) {
+        battery_charging = false;
+    }
+    return battery_charging;
 }
 
 bool Hal::setBatteryChargingEnabled(bool enabled)

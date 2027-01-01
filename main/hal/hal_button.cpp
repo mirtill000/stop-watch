@@ -91,14 +91,9 @@ void Hal::updateButtonStates()
         // rest() looks at the red button, and lets the power chip sleep in the meantime.
         pwr_pressed = false;
     } else if (now - last_pwr_poll >= PwrPollMs) {
-        last_pwr_poll      = now;
-        bool current_state = pwr_pressed;
-        auto* device       = hal::internal::pmic();
-        if (device != nullptr && device->btnGetState(&current_state) == M5PM1_OK) {
-            pwr_pressed = current_state;
-        } else {
-            pwr_pressed = btnPwr.isPressed();
-        }
+        last_pwr_poll = now;
+        // A lost message leaves it as it was.
+        hal::internal::readPowerButton(pwr_pressed);
     }
 
     _touch_keys.begin(now);
