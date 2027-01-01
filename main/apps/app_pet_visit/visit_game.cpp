@@ -308,9 +308,8 @@ void VisitGame::drawHint(gfx::Canvas& canvas, float seconds)
     // From one device to the other.
     const float turn = std::fmod(seconds, 3.0F) / 3.0F;
     for (const int side : {-1, 1}) {
-        const int x = Middle + side * 62;
-        canvas.fillSmoothRoundRect(x - 44, 48, 88, 88, 20, Theme.text);
-        canvas.fillSmoothRoundRect(x - 38, 54, 76, 76, 15, Theme.surface);
+        motion_game::drawWatch(canvas, static_cast<float>(Middle + side * 62), 92.0F, 46.0F, 0.0F, Theme.text,
+                               Theme.surface);
     }
     const float path = std::clamp(turn * 1.6F - 0.3F, 0.0F, 1.0F);
     const int x      = Middle - 62 + static_cast<int>(std::lround(path * 124.0F));

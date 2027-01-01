@@ -89,6 +89,7 @@ Only what is around the rules changes. `common/link`, the `*_rules` files and th
   touches here are thrown away.
 - **Glass:** the field of Ring Pong is 1.44 times larger only when it is drawn, the squares of Sea Battle are 30 pixels instead of 25 (41 of the panel, 3.9 mm: seven do not fit larger),
   land, hills and backgrounds reach the edge.
+- **Pixels:** since 0.46.0 all of them use the 466x466 of the panel, as long as they are quick enough: `docs/oled.md`.
 
 ## Protocol, version 1
 

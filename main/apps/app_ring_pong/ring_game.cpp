@@ -11,10 +11,10 @@
 #include <apps/common/audio/audio.h>
 #include <apps/common/duo_game/feel.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/gfx/ring.h>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
 #include <cmath>
-#include <cstring>
 #include <hal/hal.h>
 
 using audio::EffectShape;
@@ -65,8 +65,8 @@ Point onScreen(float x, float y, float angle)
 void drawBand(gfx::Canvas& canvas, int x, int y, float outer, float inner, float center, float half,
               std::uint32_t color, bool ends = true)
 {
-    canvas.fillArc(x, y, static_cast<int>(outer), static_cast<int>(inner), center - half - 90.0F, center + half - 90.0F,
-                   color);
+    gfx::fillBand(canvas, static_cast<float>(x), static_cast<float>(y), outer, inner, center - half, center + half,
+                  color);
     if (ends) {
         for (const float end : {center - half, center + half}) {
             const Point place = around(end, (outer + inner) / 2.0F, x, y);
@@ -91,9 +91,7 @@ float get(const duo::Message& message, std::size_t place)
 
 namespace ring_pong {
 
-RingGame::RingGame()
-    : _field(motion_game::createSprite(240, 240, -glass::First)),
-      _number(motion_game::createSprite(NumberWidth, NumberHeight))
+RingGame::RingGame() : _number(NumberWidth, NumberHeight)
 {
 }
 
@@ -209,13 +207,14 @@ void RingGame::drawField(gfx::Canvas& canvas) const
 
 void RingGame::drawScore(gfx::Canvas& canvas)
 {
-    if (_number == nullptr) {
+    bool empty         = false;
+    auto* const number = _number.prepare(canvas, empty);
+    if (number == nullptr) {
         return;
     }
-    _number->fillScreen(Theme.surface);
-    write(*_number, result().c_str(), NumberWidth / 2, NumberHeight / 2, NumberFont, Faint, Theme.surface);
-    rotated_picture::draw(motion_game::pictureOf(*_number), motion_game::pictureOf(canvas), static_cast<float>(Middle),
-                          static_cast<float>(Middle), -_angle);
+    number->fillScreen(Theme.surface);
+    write(*number, result().c_str(), NumberWidth / 2, NumberHeight / 2, NumberFont, Faint, Theme.surface);
+    _number.turnOn(canvas, static_cast<float>(Middle), static_cast<float>(Middle), -_angle);
 }
 
 void RingGame::drawBall(gfx::Canvas& canvas) const
@@ -243,11 +242,12 @@ void RingGame::drawBall(gfx::Canvas& canvas) const
 
 void RingGame::draw(gfx::Canvas& canvas)
 {
-    if (_field != nullptr) {
-        if (_steps <= 1) {
-            drawField(*_field);
+    bool empty = false;
+    if (auto* const field = _field.prepare(canvas, empty); field != nullptr) {
+        if (empty) {
+            drawField(*field);
         }
-        std::memcpy(canvas.getBuffer(), _field->getBuffer(), _field->bufferLength());
+        canvas.copy(*field);
     } else {
         drawField(canvas);
     }

@@ -185,6 +185,7 @@ capitano_test(round_screen_test
 )
 capitano_test(look_test)
 capitano_test(touch_keys_test)
+capitano_test(sharpness_test)
 capitano_test(touch_scroll_test)
 capitano_test(link_session_test
     "${ROOT}/main/apps/common/link/link_session.cpp"

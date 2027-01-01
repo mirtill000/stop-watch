@@ -135,9 +135,6 @@ void DuoGameApp::onOpen()
         close();
         return;
     }
-    if (_info.sharp) {
-        GetHAL().setCanvasDense(look::isSharp());
-    }
     _key_manager   = {};
     _frames        = 0;
     _frame_time    = 0;
@@ -198,6 +195,7 @@ void DuoGameApp::onRunning()
     if (_dirty || playing || (!still && now - _drawn_at >= FrameMs)) {
         _dirty    = false;
         _drawn_at = now;
+        GetHAL().setCanvasDense(look::isSharp() && _sharpness.sharp(playing));
         {
             const frame_log::Timed timed(_drawing_cost, playing && !paused());
             draw(now);
@@ -219,6 +217,8 @@ void DuoGameApp::onClose()
     if (_frame_time > 0) {
         frame_log::add(_info.name, _frames, _frame_time, _worst_frame, GetHAL().sendingCost().since(_sending_start),
                        _drawing_cost.average());
+        mclog::tagInfo(_info.name, "{} frames in {} ms, slowest {} ms, drawing {} us", _frames, _frame_time,
+                       _worst_frame, _drawing_cost.average());
         GetHAL().logMemory(_info.name);
     }
     if (_game != nullptr) {
@@ -245,6 +245,7 @@ void DuoGameApp::show(State state, std::uint32_t now)
     _next      = false;
     _pressed_at.reset();
     _last_frame = 0;
+    _sharpness.begin();
     if (!together()) {
         _asking      = false;
         _peer_paused = false;
@@ -587,6 +588,9 @@ void DuoGameApp::countFrame(std::uint32_t now)
         ++_frames;
         _frame_time += elapsed;
         _worst_frame = std::max(_worst_frame, elapsed);
+        if (_sharpness.add(elapsed)) {
+            mclog::tagInfo(_info.name, "slow: fewer pixels");
+        }
     }
     _last_frame = now;
 }
@@ -675,10 +679,16 @@ void DuoGameApp::drawSearch(gfx::Canvas& canvas, std::uint32_t now) const
         canvas.fillSmoothCircle(x, Y, radius, theme.accent);
     }
     for (const int side : {-1, 1}) {
-        const bool lit = side < 0 || found;
-        const int x    = Center + side * 66;
-        canvas.fillSmoothRoundRect(x - 30, Y - 30, 60, 60, 16, lit ? theme.text : theme.secondary);
-        canvas.fillSmoothRoundRect(x - 25, Y - 25, 50, 50, 12, lit ? theme.surface : theme.background);
+        const bool lit     = side < 0 || found;
+        const int x        = Center + side * 66;
+        const auto outline = lit ? theme.text : theme.secondary;
+        const auto inside  = lit ? theme.surface : theme.background;
+        if (side > 0 && found && _session.peer().device == Device::Captain) {
+            canvas.fillSmoothRoundRect(x - 30, Y - 30, 60, 60, 16, outline);
+            canvas.fillSmoothRoundRect(x - 25, Y - 25, 50, 50, 12, inside);
+        } else {
+            motion_game::drawWatch(canvas, static_cast<float>(x), Y, 32.0F, 0.0F, outline, inside);
+        }
         if (lit) {
             canvas.fillSmoothCircle(x - 9, Y - 3, 4, theme.text);
             canvas.fillSmoothCircle(x + 9, Y - 3, 4, theme.text);

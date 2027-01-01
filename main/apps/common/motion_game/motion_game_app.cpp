@@ -11,6 +11,7 @@
 #include <apps/common/gfx/image.h>
 #include <apps/common/audio/audio.h>
 #include <apps/common/frame_log/frame_log.h>
+#include <apps/common/look/look.h>
 #include <apps/common/scores/score_book.h>
 #include <apps/common/screen_off/screen_off.h>
 #include <assets/assets.h>
@@ -149,6 +150,9 @@ void MotionGameApp::onRunning()
     const bool moving = playing || _state == State::Hint || _state == State::Calibrating;
     if (_dirty || moving || !_card.done()) {
         _dirty = !_card.done();
+        if (_info.sharp) {
+            GetHAL().setCanvasDense(look::isSharp() && _sharpness.sharp(playing));
+        }
         {
             const frame_log::Timed timed(_drawing_cost, playing);
             draw(now);
@@ -172,7 +176,8 @@ void MotionGameApp::onClose()
     if (_frame_time > 0) {
         frame_log::add(_info.name, _frames, _frame_time, _worst_frame, GetHAL().sendingCost().since(_sending_start),
                        _drawing_cost.average());
-        mclog::tagInfo(_info.name, "{} frames, {} fps, slowest {} ms", _frames, framesPerSecond(), _worst_frame);
+        mclog::tagInfo(_info.name, "{} frames, {} fps, slowest {} ms, drawing {} us", _frames, framesPerSecond(),
+                       _worst_frame, _drawing_cost.average());
         GetHAL().logMemory(_info.name);
     }
     if (_game != nullptr) {
@@ -213,6 +218,7 @@ void MotionGameApp::show(State state, std::uint32_t now)
     _previous   = false;
     _next       = false;
     _last_frame = 0;
+    _sharpness.begin();
     // A press that started before does not pause.
     _held_since.reset();
     if (state == State::Playing) {
@@ -305,6 +311,9 @@ void MotionGameApp::countFrame(std::uint32_t now)
         ++_frames;
         _frame_time += elapsed;
         _worst_frame = std::max(_worst_frame, elapsed);
+        if (_info.sharp && _sharpness.add(elapsed)) {
+            mclog::tagInfo(_info.name, "slow: fewer pixels");
+        }
     }
     _last_frame = now;
 }

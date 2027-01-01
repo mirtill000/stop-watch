@@ -8,6 +8,7 @@
 #include "motion_game.h"
 
 #include <apps/common/frame_log/frame_log.h>
+#include <apps/common/frame_log/sharpness.h>
 #include <apps/common/gfx/canvas.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <apps/common/motion/motion_sensor.h>
@@ -37,6 +38,8 @@ struct GameInfo {
     bool pauseWithArrows = false;
     // For the flying games: PREV and NEXT choose the pitch under the instruction, that must stay above y 140.
     bool pitchOption = false;
+    // Drawn with the pixels of the panel, as long as it is quick enough.
+    bool sharp = false;
 };
 
 // Title with the record, instruction, calibration, game, result. OK held for a second pauses.
@@ -108,6 +111,7 @@ private:
     std::uint32_t _worst_frame = 0;
     SendingCost _sending_start;
     frame_log::DrawingCost _drawing_cost;
+    frame_log::Sharpness _sharpness;
 };
 
 }  // namespace motion_game

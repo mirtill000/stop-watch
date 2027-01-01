@@ -6,11 +6,12 @@
 #include "drawing.h"
 
 #include <M5GFX.h>
+#include <algorithm>
 #include <apps/common/gfx/canvas.h>
 #include <apps/common/gfx/canvas_pixels.h>
-#include <array>
 #include <cmath>
 #include <hal/hal.h>
+#include <utility>
 
 namespace motion_game {
 
@@ -36,8 +37,27 @@ std::unique_ptr<gfx::Canvas> createSprite(int width, int height, int margin)
 rotated_picture::Picture pictureOf(gfx::Canvas& sprite)
 {
     const gfx::CanvasPixels<std::uint16_t> pixels(sprite);
-    return {pixels.row(0), sprite.width(), sprite.height(),
+    return {pixels.row(0), sprite.pixelWidth(), sprite.pixelHeight(),
             (sprite.getColorDepth() & lgfx::color_depth_t::nonswapped) == 0, -pixels.first};
+}
+
+gfx::Canvas* Layer::prepare(gfx::Canvas& canvas, bool& empty)
+{
+    const bool whole = _width == 0;
+    if (_picture == nullptr || (whole ? !_picture->isLike(canvas) : _picture->isDense() != canvas.isDense())) {
+        // First the old one goes away: there may not be room for two.
+        _picture.reset();
+        _picture = whole ? gfx::Canvas::like(canvas) : gfx::Canvas::sprite(canvas, _width, _height);
+        empty    = true;
+    }
+    return _picture.get();
+}
+
+void Layer::turnOn(gfx::Canvas& canvas, float x, float y, float degrees)
+{
+    if (_picture != nullptr) {
+        rotated_picture::draw(pictureOf(*_picture), pictureOf(canvas), canvas.pixelX(x), canvas.pixelY(y), degrees);
+    }
 }
 
 void write(gfx::Canvas& canvas, const char* text, int x, int y, const lgfx::IFont& font, std::uint32_t color,
@@ -50,25 +70,27 @@ void write(gfx::Canvas& canvas, const char* text, int x, int y, const lgfx::IFon
     canvas.drawString(text, x, y);
 }
 
+void drawWatch(gfx::Canvas& canvas, float x, float y, float radius, float degrees, std::uint32_t outline,
+               std::uint32_t body)
+{
+    // The yellow button and the blue one, that also show which way is up.
+    for (const auto& [side, color] : {std::pair{-38.0F, 0xF5C451U}, std::pair{38.0F, 0x5B8DEFU}}) {
+        const auto at = [&, turn = degrees + side](float away) {
+            const float angle = (turn + away) * 0.01745329F;
+            return std::pair{x + std::sin(angle) * radius * 1.02F, y - std::cos(angle) * radius * 1.02F};
+        };
+        const auto from = at(-9.0F);
+        const auto to   = at(9.0F);
+        canvas.drawWideLine(from.first, from.second, to.first, to.second, radius * 0.14F, outline);
+        canvas.drawWideLine(from.first, from.second, to.first, to.second, radius * 0.08F, color);
+    }
+    canvas.fillDot(x, y, radius, outline);
+    canvas.fillDot(x, y, radius - std::max(3.0F, radius * 0.1F), body);
+}
+
 void drawDevice(gfx::Canvas& canvas, int x, int y, float degrees, std::uint32_t outline, std::uint32_t body)
 {
-    constexpr float Reach    = 56.57F;
-    constexpr float Corner   = 18.0F;
-    constexpr float Border   = 5.0F;
-    std::array<Point, 4> all = {};
-    for (std::size_t index = 0; index < all.size(); ++index) {
-        all[index] = around(degrees + 45.0F + 90.0F * static_cast<float>(index), Reach, x, y);
-    }
-    const auto fill = [&](float radius, std::uint32_t color) {
-        for (std::size_t index = 0; index < all.size(); ++index) {
-            const Point next = all[(index + 1) % all.size()];
-            canvas.drawWideLine(all[index].x, all[index].y, next.x, next.y, radius, color);
-        }
-        canvas.fillTriangle(all[0].x, all[0].y, all[1].x, all[1].y, all[2].x, all[2].y, color);
-        canvas.fillTriangle(all[0].x, all[0].y, all[2].x, all[2].y, all[3].x, all[3].y, color);
-    };
-    fill(Corner, outline);
-    fill(Corner - Border, body);
+    drawWatch(canvas, static_cast<float>(x), static_cast<float>(y), 56.0F, degrees, outline, body);
 }
 
 }  // namespace motion_game

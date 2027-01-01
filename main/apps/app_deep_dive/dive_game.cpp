@@ -177,14 +177,19 @@ void DiveGame::drawCave(gfx::Canvas& canvas) const
     const float sub_y = sub.y + top;
     // The lamp does not go through the rock.
     const auto light = [&](float radius, std::uint32_t color) {
-        for (int row = rounded(sub_y - radius); row <= rounded(sub_y + radius); ++row) {
-            const float down  = static_cast<float>(row) - sub_y;
+        const float scale = canvas.scale();
+        const float zero  = canvas.pixelX(0.0F);
+        const float high  = canvas.pixelY(0.0F);
+        const auto tint   = canvas.tint(color);
+        for (int row = rounded(canvas.pixelY(sub_y - radius)); row <= rounded(canvas.pixelY(sub_y + radius)); ++row) {
+            const float place = (static_cast<float>(row) - high) / scale;
+            const float down  = place - sub_y;
             const float reach = std::sqrt(std::max(0.0F, radius * radius - down * down));
-            const float y     = static_cast<float>(row) - top;
-            const int from    = rounded(std::max(sub.x - reach, _rules.leftWall(y)) + left);
-            const int to      = rounded(std::min(sub.x + reach, _rules.rightWall(y)) + left);
+            const float y     = place - top;
+            const int from    = rounded((std::max(sub.x - reach, _rules.leftWall(y)) + left) * scale + zero);
+            const int to      = rounded((std::min(sub.x + reach, _rules.rightWall(y)) + left) * scale + zero);
             if (to > from && y > -20.0F) {
-                canvas.fillRect(from, row, to - from, 1, color);
+                canvas.pixels().fillRect(from, row, to - from, 1, tint);
             }
         }
     };

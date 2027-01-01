@@ -19,8 +19,6 @@
 #include <hal/hal.h>
 #include <optional>
 
-using motion_game::createSprite;
-using motion_game::pictureOf;
 using motion_game::Point;
 using motion_game::write;
 
@@ -93,10 +91,7 @@ void drawMark(gfx::Canvas& canvas, float degrees, float outer, float inner, floa
 namespace safe_cracker {
 
 SafeCrackerGame::SafeCrackerGame(bool hints)
-    : _door(createSprite(ScreenSize, ScreenSize, -glass::First)),
-      _center(createSprite(CenterSize, CenterSize)),
-      _label(createSprite(LabelWidth, LabelHeight)),
-      _hints(hints)
+    : _center(CenterSize, CenterSize), _label(LabelWidth, LabelHeight), _hints(hints)
 {
 }
 
@@ -211,16 +206,16 @@ void SafeCrackerGame::drawDoor(gfx::Canvas& canvas, int safe)
         const Point to      = around(degrees, major ? 124.0F : 129.0F);
         canvas.drawWideLine(from.x, from.y, to.x, to.y, major ? 2.2F : 1.1F, major ? Theme.text : Theme.secondary);
     }
-    if (_label != nullptr) {
-        auto& label = *_label;
+    bool empty = false;
+    if (auto* const picture = _label.prepare(canvas, empty); picture != nullptr) {
+        auto& label = *picture;
         for (int number = 0; number < DialNumbers; number += 10) {
             const float degrees = static_cast<float>(number) * DegreesPerNumber;
             const Point place   = around(degrees, NumberRadius);
             label.fillScreen(Theme.surface);
             write(label, std::to_string(number).c_str(), LabelWidth / 2, LabelHeight / 2, HeaderFont, Theme.text,
                   Theme.surface);
-            rotated_picture::draw(pictureOf(label), pictureOf(canvas), static_cast<float>(place.x),
-                                  static_cast<float>(place.y), degrees);
+            _label.turnOn(canvas, static_cast<float>(place.x), static_cast<float>(place.y), degrees);
         }
     }
     canvas.fillSmoothCircle(Middle, Middle, KnobRadius, colors.door);
@@ -300,12 +295,13 @@ void SafeCrackerGame::drawCenter(gfx::Canvas& canvas)
 
 void SafeCrackerGame::draw(gfx::Canvas& canvas)
 {
-    if (_door != nullptr && _door_safe != _rules.safe()) {
-        _door_safe = _rules.safe();
-        drawDoor(*_door, _door_safe);
-    }
-    if (_door != nullptr) {
-        std::memcpy(canvas.getBuffer(), _door->getBuffer(), _door->bufferLength());
+    bool empty = _door_safe != _rules.safe();
+    if (auto* const door = _door.prepare(canvas, empty); door != nullptr) {
+        if (empty) {
+            _door_safe = _rules.safe();
+            drawDoor(*door, _door_safe);
+        }
+        canvas.copy(*door);
     } else {
         drawDoor(canvas, _rules.safe());
     }
@@ -313,10 +309,9 @@ void SafeCrackerGame::draw(gfx::Canvas& canvas)
     if (_hints && _rules.onNumber() && _rules.phase() == Phase::Dialing) {
         canvas.fillArc(Middle, Middle, KnobRadius, KnobRadius - 4, 0.0F, 360.0F, GoldColor);
     }
-    if (_center != nullptr) {
-        drawCenter(*_center);
-        rotated_picture::draw(pictureOf(*_center), pictureOf(canvas), static_cast<float>(Middle),
-                              static_cast<float>(Middle), -_angle);
+    if (auto* const center = _center.prepare(canvas, empty); center != nullptr) {
+        drawCenter(*center);
+        _center.turnOn(canvas, static_cast<float>(Middle), static_cast<float>(Middle), -_angle);
     }
     for (const auto& coin : _coins.items()) {
         if (coin.alive()) {

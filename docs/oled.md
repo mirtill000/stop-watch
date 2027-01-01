@@ -16,10 +16,28 @@ simulator (`docs/ui/oled/`). **Not tried on the device**: colors, light, smoothn
 
 - Before, everything was drawn on 340x340 pixels and enlarged. Now dashboard, menus, Settings and the apps with texts are drawn with
   466x466 and copied as they are. The coordinates of the apps do not change: `gfx::Canvas` multiplies them by 11/8.
-- The games stay at 340x340, with their own colors: they draw all the time and need the speed. So do the screensavers, except Watch.
+- Since 0.46.0 the ten games for two and Deep Dive use all the pixels too: below. The other games stay at 340x340, with their own
+  colors: they draw all the time and need the speed. So do the screensavers, except Watch.
   Pet, Daily Challenge and Trophies are in Games, so they are as before.
 - The pixels to draw are 1.9 times as many. If the menu is less smooth than with 0.40.0, Full Sharpness can be turned off.
 - Fonts and icons have a second version, `*_sharp`, made by `generate_assets.py` for the assets with `"sharp": true`.
+
+### The games for two and Deep Dive, 0.46.0
+
+Reported by the user: "some of the new games look stretched to me". Nothing was wider than high: everything was drawn on 340x340 pixels
+and enlarged 1.41 times, so texts, thin lines and edges were soft. Only Defuse had the pixels of the panel. Status: compiled and seen
+in the simulator. Before and after: `docs/ui/two-players/sharp_before_after.png`.
+
+- All ten games for two, Deep Dive, and their titles and instructions are drawn with 466x466 pixels. Full Sharpness off turns this off too.
+- **If it is too slow it gives up by itself**: when more than half of 60 pictures take 34 ms or more, that game goes back to fewer pixels
+  while it is played, until the device starts again (`frame_log::Sharpness`). The log says "slow: fewer pixels".
+- `gfx::fillDiscs()` writes whole rows, two pixels at a time: a third of the time. Small circles skip the corners of their square: a third less.
+  The same pixels as before in 24000 random pictures. `gfx::fillBand()` takes the place of `fillArc` in Ring Pong.
+- Time to draw in the simulator, with the same load: Sumo and Tug of Worlds 250 us, Ring Pong 270, Gyro Pong, that makes 37 pictures a
+  second on the device, 250; Safe Heist 400, the slowest. An estimate, **not a measurement of the device**.
+- What is drawn once and copied at each picture is a `motion_game::Layer`: it follows the density of the canvas.
+- The instructions of every game show a round StopWatch with its two buttons, and no longer the square Captain. While searching, the other
+  device is square only if it is a Captain.
 
 ## Black theme
 

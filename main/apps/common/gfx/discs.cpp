@@ -10,6 +10,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/gfx/canvas.h>
+#include <apps/common/gfx/fill_row.h>
 #include <cmath>
 
 namespace gfx {
@@ -47,6 +48,13 @@ float reach(float radius, float down)
 }
 
 template <typename Pixel>
+void fillPixels(Pixel* to, int count, const Pixel& color)
+{
+    static_assert(sizeof(Pixel) == sizeof(std::uint16_t));
+    fillRow(reinterpret_cast<std::uint16_t*>(to), count, color.raw);
+}
+
+template <typename Pixel>
 void fill(Canvas& canvas, float x, float y, std::uint32_t background, std::initializer_list<Disc> discs)
 {
     const CanvasPixels<Pixel> pixels(canvas);
@@ -71,12 +79,12 @@ void fill(Canvas& canvas, float x, float y, std::uint32_t background, std::initi
             const int from   = std::max(left, static_cast<int>(std::ceil(middle - outer)));
             const int to     = std::min(right, static_cast<int>(std::floor(middle + outer)));
             // The middle may be out of the canvas, and with it both ends of the circle.
-            for (; left < from && left <= right; ++left) {
-                line[left] = plain;
-            }
-            for (; right > to && right >= left; --right) {
-                line[right] = plain;
-            }
+            const int before = std::min(from, right + 1);
+            fillPixels(line + left, before - left, plain);
+            left            = std::max(left, before);
+            const int after = std::max(to, left - 1);
+            fillPixels(line + after + 1, right - after, plain);
+            right              = std::min(right, after);
             const float inner  = reach(radius - 0.5F, down);
             const int soft_end = inner < 0.0F ? to + 1 : static_cast<int>(std::ceil(middle - inner));
             const int soft     = inner < 0.0F ? to : static_cast<int>(std::floor(middle + inner));
@@ -93,9 +101,7 @@ void fill(Canvas& canvas, float x, float y, std::uint32_t background, std::initi
             under = over;
         }
         const auto plain = under.mixed<Pixel>(under, 0.0F);
-        for (; left <= right; ++left) {
-            line[left] = plain;
-        }
+        fillPixels(line + left, right - left + 1, plain);
     }
 }
 

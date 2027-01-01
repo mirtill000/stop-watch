@@ -8,6 +8,7 @@
 #include "duo_game.h"
 
 #include <apps/common/frame_log/frame_log.h>
+#include <apps/common/frame_log/sharpness.h>
 #include <apps/common/gfx/canvas.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <apps/common/motion/motion_sensor.h>
@@ -32,8 +33,6 @@ struct GameInfo {
     bool motion = false;
     // While it is played a finger counts as soon as it touches, and there are no swipes.
     bool quick = false;
-    // With the pixels of the panel, for small signs that have to be read. Slower.
-    bool sharp = false;
 };
 
 // Title, search of the other device, instruction, game, result and another round. The radio is on only from the search.
@@ -143,6 +142,7 @@ private:
     std::uint32_t _worst_frame = 0;
     SendingCost _sending_start;
     frame_log::DrawingCost _drawing_cost;
+    frame_log::Sharpness _sharpness;
 };
 
 }  // namespace duo

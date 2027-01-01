@@ -203,6 +203,18 @@ std::unique_ptr<Canvas> Canvas::like(Canvas& other)
     return canvas;
 }
 
+std::unique_ptr<Canvas> Canvas::sprite(const Canvas& other, int width, int height)
+{
+    auto canvas = std::make_unique<Canvas>();
+    canvas->setColorDepth(other.getColorDepth());
+    canvas->setPsram(true);
+    canvas->_dense = other._dense;
+    canvas->setMargin(0);
+    const int across = other._dense ? density::edge(width) : width;
+    const int down   = other._dense ? density::edge(height) : height;
+    return canvas->createSprite(across, down) == nullptr ? nullptr : std::move(canvas);
+}
+
 std::unique_ptr<Canvas> Canvas::copyOf(Canvas& other)
 {
     auto canvas = like(other);

@@ -163,6 +163,8 @@ void drawWedgeWith(const Brush<Pixel>& brush, float ax, float ay, float bx, floa
     const bool sloped    = std::abs(down) > 0.01F;
     const float slope    = sloped ? across / down : 0.0F;
     const float halfWide = sloped ? widest * std::sqrt(1.0F + slope * slope) + 1.0F : 0.0F;
+    // A dot: of each row only what is in the circle.
+    const bool dot = std::abs(across) < 0.02F && std::abs(down) < 0.02F;
     for (int y = top; y <= bottom; ++y) {
         int from       = left;
         int to         = right;
@@ -171,6 +173,10 @@ void drawWedgeWith(const Brush<Pixel>& brush, float ax, float ay, float bx, floa
             const float middle = ax + dy * slope;
             from               = std::max(from, static_cast<int>(std::floor(middle - halfWide)));
             to                 = std::min(to, static_cast<int>(std::ceil(middle + halfWide)));
+        } else if (dot) {
+            const float half = std::sqrt(std::max(0.0F, widest * widest - dy * dy)) + 1.0F;
+            from             = std::max(from, static_cast<int>(std::floor(ax - half)));
+            to               = std::min(to, static_cast<int>(std::ceil(bx + half)));
         }
         auto* const row = brush.row(y);
         // How much of a pixel is inside: full from 1.

@@ -21,4 +21,9 @@ struct Ring {
 // A part of a ring with round ends and soft edges, clockwise from the top. The amount goes from 0 to 1.
 void drawRing(gfx::Canvas& canvas, const Ring& ring, float amount, std::uint32_t color);
 
+// A part of a ring with straight ends, less than half of it: row by row, where fillArc tries every pixel. Degrees
+// clockwise from the top.
+void fillBand(gfx::Canvas& canvas, float x, float y, float outer, float inner, float start, float end,
+              std::uint32_t color);
+
 }  // namespace gfx

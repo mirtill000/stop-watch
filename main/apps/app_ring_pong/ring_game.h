@@ -8,6 +8,7 @@
 #include "ring_rules.h"
 
 #include <apps/common/gfx/canvas.h>
+#include <apps/common/motion_game/drawing.h>
 #include <apps/common/duo_game/duo_game.h>
 #include <apps/common/particles/particles.h>
 #include <array>
@@ -62,8 +63,8 @@ private:
     void drawBall(gfx::Canvas& canvas) const;
 
     Rules _rules;
-    std::unique_ptr<gfx::Canvas> _field;
-    std::unique_ptr<gfx::Canvas> _number;
+    motion_game::Layer _field;
+    motion_game::Layer _number;
     // Of the field on the screen: the paddle of this player is always at the bottom.
     float _angle       = 0.0F;
     float _their_goal  = 0.0F;

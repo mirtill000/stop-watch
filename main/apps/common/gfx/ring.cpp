@@ -6,6 +6,7 @@
 #include "ring.h"
 
 #include "canvas_pixels.h"
+#include "sector.h"
 
 #include <M5GFX.h>
 #include <algorithm>
@@ -93,6 +94,37 @@ void drawRing(gfx::Canvas& canvas, const Ring& ring, float amount, std::uint32_t
     } else {
         fill<lgfx::swap565_t>(canvas, ring, amount, color);
     }
+}
+
+void fillBand(gfx::Canvas& canvas, float x, float y, float outer, float inner, float start, float end,
+              std::uint32_t color)
+{
+    const float scale = canvas.scale();
+    const int radius  = static_cast<int>(std::lround(outer * scale));
+    const float hole  = inner * scale;
+    const int center  = static_cast<int>(std::lround(canvas.pixelX(x)));
+    const int middle  = static_cast<int>(std::lround(canvas.pixelY(y)));
+    const Sector sector(radius, start - 90.0F, end - 90.0F);
+    auto& pixels = canvas.pixels();
+    pixels.setColor(canvas.tint(color));
+    pixels.startWrite();
+    for (int row = -radius; row <= radius; ++row) {
+        const auto span = sector.row(row);
+        const auto put  = [&](int first, int last) {
+            if (last >= first) {
+                pixels.writeFastHLine(center + first, middle + row, last - first + 1);
+            }
+        };
+        const float rest = hole * hole - static_cast<float>(row * row);
+        if (rest <= 0.0F) {
+            put(span.first, span.last);
+            continue;
+        }
+        const int edge = static_cast<int>(std::ceil(std::sqrt(rest)));
+        put(span.first, std::min(span.last, -edge));
+        put(std::max(span.first, edge), span.last);
+    }
+    pixels.endWrite();
 }
 
 }  // namespace gfx

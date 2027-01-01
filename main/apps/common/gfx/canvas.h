@@ -386,6 +386,13 @@ public:
     static std::unique_ptr<Canvas> make(bool dense, lgfx::color_depth_t depth);
     static std::unique_ptr<Canvas> like(Canvas& other);
     static std::unique_ptr<Canvas> copyOf(Canvas& other);
+    // Whether what was drawn on one can be copied to the other and lands in the same place.
+    bool isLike(const Canvas& other) const
+    {
+        return _dense == other._dense && _shift.x == other._shift.x && _shift.y == other._shift.y;
+    }
+    // A small picture of its own, without what is around it, with these coordinates and the density of another one.
+    static std::unique_ptr<Canvas> sprite(const Canvas& other, int width, int height);
     // Everything that is drawn there. False when they are not alike: one of the two changed density.
     bool copy(Canvas& from);
 

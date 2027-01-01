@@ -8,6 +8,7 @@
 #include "safe_rules.h"
 
 #include <apps/common/gfx/canvas.h>
+#include <apps/common/motion_game/drawing.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <cstdint>
@@ -62,9 +63,9 @@ private:
     void drawCenter(gfx::Canvas& canvas);
 
     Rules _rules;
-    std::unique_ptr<gfx::Canvas> _door;
-    std::unique_ptr<gfx::Canvas> _center;
-    std::unique_ptr<gfx::Canvas> _label;
+    motion_game::Layer _door;
+    motion_game::Layer _center;
+    motion_game::Layer _label;
     const bool _hints;
     std::uint8_t _events = 0;
     int _door_safe       = 0;

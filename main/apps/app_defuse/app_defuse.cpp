@@ -17,7 +17,6 @@ AppDefuse::AppDefuse()
           .caption = "Together, without looking",
           .theme   = defuse::Theme,
           .motion  = false,
-          .sharp   = true,
       })
 {
 }
