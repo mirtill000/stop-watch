@@ -254,6 +254,8 @@ void AppPet::warmEgg(std::uint32_t now)
         begin(Act::Hatch, "Hello!", now);
         _body.forgetSwings();
         save();
+        // Its steps begin now.
+        pet::countSteps();
     } else {
         sound(EffectShape::Noise, 1800.0F, 900.0F, 0.06F);
         begin(Act::Refuse, "", now);

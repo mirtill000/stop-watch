@@ -186,7 +186,7 @@ void imuUpdate(std::uint32_t now)
         return;
     }
     imu_awake = false;
-    ESP_LOGI(Tag, counting_steps ? "BMI270 counts steps" : "BMI270 off");
+    ESP_LOGI(Tag, "%s", counting_steps ? "BMI270 counts steps" : "BMI270 off");
 }
 
 }  // namespace hal::internal
