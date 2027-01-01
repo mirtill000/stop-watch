@@ -87,7 +87,7 @@ Update this section before every interruption: what is halfway, what blocks, nex
 - **0.46.0:** to ask from Check-up the frames of Sumo, Tug of Worlds, Ring Pong, Safe Heist and Deep Dive, and if one of them turns softer after
   two seconds (`frame_log::Sharpness` gave up). The other motion games and the classics are still at 340x340: offered to the user. For them: `.sharp = true` in
   `GameInfo`, and `motion_game::Layer` for what is copied byte by byte (Gyro Pong, Mail Plane, Lighthouse).
-- **Home of the project:** `README.md`, requested by the user, with pictures of the simulator in `docs/ui/home/`: a new, renamed or removed app changes it too.
+- **Home of the project:** `README.md`, requested by the user, like that of the Captain: screenshots of the simulator in `docs/ui/home/`, put side by side by `tools/readme_images.py` in `docs/ui/readme/`. A new, renamed or removed app changes it too.
 - **Branch:** `capitano` is the default one on GitHub, on request of the user: publish the work there. `tools/release.py` uses it too.
 - There is no OK key: texts say "Tap to ..." and "Hold ...", never "OK to ...".
 - What scrolls uses `Hal::takeDrag()` with `common/touch_scroll`, at each picture; the other screens get swipes as buttons. An action that
