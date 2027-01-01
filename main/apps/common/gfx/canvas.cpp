@@ -171,9 +171,9 @@ void Canvas::drawMask(const lv_image_dsc_t* mask, int x, int y, std::uint32_t co
             }
             const auto alpha = opacity == 255U ? cover : static_cast<std::uint8_t>((cover * opacity + 127U) / 255U);
             if (alpha == 255U) {
-                Base::fillRect(x + start, y + row, column - start, 1, color);
+                smooth::fillRect(*this, x + start, y + row, column - start, 1, color);
             } else if (alpha != 0U) {
-                Base::fillRectAlpha(x + start, y + row, column - start, 1, alpha, color);
+                smooth::fillRectAlpha(*this, x + start, y + row, column - start, 1, alpha, color);
             }
         }
     }

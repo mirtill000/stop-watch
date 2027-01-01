@@ -200,7 +200,7 @@ void drawRotatedA8Mask(gfx::Canvas& canvas, const std::uint8_t* mask, int width,
             }
             alpha = static_cast<std::uint8_t>((static_cast<std::uint32_t>(alpha) * opacity + 127U) / 255U);
             if (alpha != 0U) {
-                canvas.pixels().fillRectAlpha(x, y, 1, 1, alpha, color);
+                gfx::smooth::fillRectAlpha(canvas, x, y, 1, 1, alpha, color);
             }
             source_x += source_step_x;
             source_y += source_step_y;
@@ -260,7 +260,7 @@ void drawCenteredLvglText(gfx::Canvas& canvas, const char* text, const lv_font_t
                                           quarterTurns, rotated_x, rotated_y);
                         const int destination_x = static_cast<int>(std::lround(baselineCenterX)) + rotated_x;
                         const int destination_y = static_cast<int>(std::lround(baselineCenterY)) + rotated_y;
-                        canvas.pixels().fillRectAlpha(destination_x, destination_y, 1, 1, alpha, color);
+                        gfx::smooth::fillRectAlpha(canvas, destination_x, destination_y, 1, 1, alpha, color);
                     }
                 }
             }

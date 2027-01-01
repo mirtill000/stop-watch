@@ -18,6 +18,8 @@ namespace smooth {
 
 // With hard edges, the same pixels as the library: two at a time, and without reading what was just written.
 void fillRect(Canvas& canvas, int x, int y, int width, int height, std::uint32_t color);
+// Mixed with what is below, as the library does it.
+void fillRectAlpha(Canvas& canvas, int x, int y, int width, int height, std::uint8_t alpha, std::uint32_t color);
 void fillTriangle(Canvas& canvas, int x0, int y0, int x1, int y1, int x2, int y2, std::uint32_t color);
 void fillRoundRect(Canvas& canvas, int x, int y, int width, int height, int radius, std::uint32_t color);
 // A line with round ends, each one with its radius. Unlike the one of the library it leaves the clip rectangle alone.

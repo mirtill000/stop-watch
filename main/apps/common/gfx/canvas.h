@@ -203,9 +203,9 @@ public:
     {
         if (_dense) {
             const auto to = place(x, y, width, height);
-            Base::fillRectAlpha(to.x, to.y, to.width, to.height, alpha, tint(color));
+            smooth::fillRectAlpha(*this, to.x, to.y, to.width, to.height, alpha, tint(color));
         } else {
-            Base::fillRectAlpha(x, y, width, height, alpha, tint(color));
+            smooth::fillRectAlpha(*this, x, y, width, height, alpha, tint(color));
         }
     }
     template <typename Color>

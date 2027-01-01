@@ -73,6 +73,24 @@ public:
         static_assert(sizeof(Pixel) == sizeof(std::uint16_t));
         gfx::fillRow(reinterpret_cast<std::uint16_t*>(to), count, _full.raw);
     }
+    // A row of pixels, all with the same alpha. What is below is often flat: the same answer is not counted again.
+    void mixPixels(Pixel* to, int count, std::uint32_t alpha) const
+    {
+        const std::uint32_t under = 256U - alpha;
+        const std::uint32_t red   = _red * (1U + alpha);
+        const std::uint32_t green = _green * (1U + alpha);
+        const std::uint32_t blue  = _blue * (1U + alpha);
+        for (const Pixel* const end = to + count; to < end;) {
+            const auto below = to->raw;
+            to->set(static_cast<std::uint8_t>((red + to->R8() * under) >> 8U),
+                    static_cast<std::uint8_t>((green + to->G8() * under) >> 8U),
+                    static_cast<std::uint8_t>((blue + to->B8() * under) >> 8U));
+            const Pixel mixed = *to++;
+            while (to < end && to->raw == below) {
+                *to++ = mixed;
+            }
+        }
+    }
     Pixel* row(int y) const
     {
         return _pixels.row(y);
@@ -499,6 +517,18 @@ void fillRect(Canvas& canvas, int x, int y, int width, int height, std::uint32_t
         height = -height;
     }
     with(canvas, color, [&](const auto& brush) { fillRectWith(brush, x, y, width, height); });
+}
+
+void fillRectAlpha(Canvas& canvas, int x, int y, int width, int height, std::uint8_t alpha, std::uint32_t color)
+{
+    with(canvas, color, [&](const auto& brush) {
+        const int from  = std::max(x, brush.left);
+        const int count = std::min(x + width - 1, brush.right) - from + 1;
+        const int last  = std::min(y + height - 1, brush.bottom);
+        for (int row = std::max(y, brush.top); row <= last; ++row) {
+            brush.mixPixels(brush.row(row) + from, count, alpha);
+        }
+    });
 }
 
 void fillTriangle(Canvas& canvas, int x0, int y0, int x1, int y1, int x2, int y2, std::uint32_t color)
