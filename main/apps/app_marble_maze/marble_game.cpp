@@ -9,6 +9,7 @@
 #include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion/motion_input.h>
 #include <cmath>
 #include <hal/hal.h>
@@ -170,6 +171,7 @@ void MarbleGame::step()
         ++_solved;
         _time_left = std::min(MaximumTime, _time_left + TimePerMaze);
         audio::play_tone(880, 0.12F);
+        haptics::buzz(haptics::Touch);
         buildMaze();
     }
 }

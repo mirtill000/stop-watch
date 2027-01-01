@@ -11,6 +11,7 @@
 #include <apps/common/audio/audio.h>
 #include <apps/common/flight/flight_view.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -125,11 +126,13 @@ void ApproachGame::step(const motion_game::Controls& controls)
         audio::play_effect({EffectShape::Triangle, 220.0F, flaps ? 180.0F : 280.0F, 0.35F, 0.2F, 0.0F});
     }
     if ((events & Touchdown) != 0) {
+        haptics::buzz(haptics::Touch);
         audio::play_effect({EffectShape::Noise, 3200.0F, 1800.0F, 0.18F, 0.4F, 0.0F});
         audio::play_effect({EffectShape::Sine, 784.0F, 784.0F, 0.12F, 0.3F, 0.4F});
         audio::play_effect({EffectShape::Sine, 1047.0F, 1047.0F, 0.25F, 0.3F, 0.54F});
     }
     if ((events & Crash) != 0) {
+        haptics::buzz(haptics::Blow);
         audio::play_effect({EffectShape::Noise, 1100.0F, 130.0F, 0.7F, 0.5F, 0.0F});
         audio::play_effect({EffectShape::Triangle, 200.0F, 60.0F, 0.5F, 0.35F, 0.0F});
     }

@@ -47,7 +47,17 @@ private:
     std::size_t _count = 0;
 };
 
-// How much of each pixel of a row, from the first one, is inside the shape, from 0 to 255. Returns whether any is.
-bool coverRow(const Polygon& polygon, int row, std::uint8_t* cover, int width, int first = 0);
+// The pixels of a row that a shape touches, counted from the first one. None when the last one is less than the first.
+struct RowCover {
+    int first = 0;
+    int last  = -1;
+    // Those that are inside for sure. They are not in the list of the others.
+    int full_first = 0;
+    int full_last  = -1;
+};
+
+// How much of each pixel of a row, from the first one, is inside the shape, from 0 to 255: only those that it touches,
+// and not those that are surely full.
+RowCover coverRow(const Polygon& polygon, int row, std::uint8_t* cover, int width, int first = 0);
 
 }  // namespace gfx

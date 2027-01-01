@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -111,7 +112,7 @@ void PaperGame::step(const motion_game::Controls& controls)
     float flick = 0.0F;
     if (controls.motion.takeFlick() != motion::Flick::None) {
         flick = controls.motion.flickStrength();
-    } else if (controls.okTapped) {
+    } else if (controls.anyTapped()) {
         // Also without the movement.
         flick = (WeakestFlick + StrongestFlick) / 2.0F;
     }
@@ -126,6 +127,7 @@ void PaperGame::step(const motion_game::Controls& controls)
         audio::play_effect({EffectShape::Triangle, 494.0F, 262.0F, 0.3F, 0.25F, 0.0F});
     }
     if ((events & Ground) != 0) {
+        haptics::buzz(haptics::Touch);
         audio::play_effect({EffectShape::Noise, 1600.0F, 500.0F, 0.25F, 0.3F, 0.0F});
         audio::play_effect({EffectShape::Triangle, 330.0F, 196.0F, 0.35F, 0.25F, 0.1F});
     }

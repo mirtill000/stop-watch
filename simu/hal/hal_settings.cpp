@@ -44,6 +44,10 @@ bool Hal::loadDeviceSettings()
     if (const char* zone = std::getenv("CHAIN_CAPTAIN_SIMU_TIMEZONE"); zone != nullptr) {
         settings.timezone = zone;
     }
+    // Its identifier, for example snow-globe.
+    if (const char* saver = std::getenv("CHAIN_CAPTAIN_SIMU_SCREENSAVER"); saver != nullptr) {
+        settings.screensaver = saver;
+    }
     _device_settings      = sanitizeSettings(settings);
     _backlight_brightness = _device_settings.backlightBrightness;
     _display_rotation     = _device_settings.displayRotation;

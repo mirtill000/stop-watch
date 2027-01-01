@@ -5,48 +5,43 @@
  */
 #include "canvas.h"
 
+#include "canvas_font.h"
+#include "canvas_pixels.h"
+
 #include <M5GFX.h>
+#include <algorithm>
 #include <array>
 #include <assets/assets.h>
+#include <cmath>
 #include <cstring>
 
 namespace gfx {
 
 namespace {
 
-// On what is already drawn: many texts are over a picture, or change color with the theme.
-constexpr auto Blend = lgfx::lvgl_font_blend_t::destination;
-
 struct FontPair {
     const lv_font_t* font;
     const lv_font_t* sharp;
-    lgfx::LVGLFont drawn;
+    // With the pixels of the panel the letters are on what is already drawn: many texts are over a picture, or change
+    // color with the theme.
+    CanvasFont drawn{sharp, true};
+    CanvasFont drawn_light{font, false};
 };
 
 const FontPair* findPair(const lv_font_t* font)
 {
     static const std::array<FontPair, 11> pairs = {{
-        {&font_noto_sans_semibold_14, &font_noto_sans_semibold_14_sharp,
-         lgfx::LVGLFont{&font_noto_sans_semibold_14_sharp, Blend}},
-        {&font_noto_sans_semibold_16, &font_noto_sans_semibold_16_sharp,
-         lgfx::LVGLFont{&font_noto_sans_semibold_16_sharp, Blend}},
-        {&font_noto_sans_semibold_18, &font_noto_sans_semibold_18_sharp,
-         lgfx::LVGLFont{&font_noto_sans_semibold_18_sharp, Blend}},
-        {&font_noto_sans_semibold_20, &font_noto_sans_semibold_20_sharp,
-         lgfx::LVGLFont{&font_noto_sans_semibold_20_sharp, Blend}},
-        {&font_noto_sans_semibold_24, &font_noto_sans_semibold_24_sharp,
-         lgfx::LVGLFont{&font_noto_sans_semibold_24_sharp, Blend}},
-        {&font_noto_sans_semibold_32, &font_noto_sans_semibold_32_sharp,
-         lgfx::LVGLFont{&font_noto_sans_semibold_32_sharp, Blend}},
-        {&font_noto_sans_semibold_64, &font_noto_sans_semibold_64_sharp,
-         lgfx::LVGLFont{&font_noto_sans_semibold_64_sharp, Blend}},
-        {&font_noto_sans_medium_24, &font_noto_sans_medium_24_sharp,
-         lgfx::LVGLFont{&font_noto_sans_medium_24_sharp, Blend}},
-        {&font_noto_sans_semibold_116, &font_noto_sans_semibold_116_sharp,
-         lgfx::LVGLFont{&font_noto_sans_semibold_116_sharp, Blend}},
-        {&font_noto_sans_extra_light_88, &font_noto_sans_extra_light_88_sharp,
-         lgfx::LVGLFont{&font_noto_sans_extra_light_88_sharp, Blend}},
-        {&font_noto_sans_bold_14, &font_noto_sans_bold_14_sharp, lgfx::LVGLFont{&font_noto_sans_bold_14_sharp, Blend}},
+        {&font_noto_sans_semibold_14, &font_noto_sans_semibold_14_sharp},
+        {&font_noto_sans_semibold_16, &font_noto_sans_semibold_16_sharp},
+        {&font_noto_sans_semibold_18, &font_noto_sans_semibold_18_sharp},
+        {&font_noto_sans_semibold_20, &font_noto_sans_semibold_20_sharp},
+        {&font_noto_sans_semibold_24, &font_noto_sans_semibold_24_sharp},
+        {&font_noto_sans_semibold_32, &font_noto_sans_semibold_32_sharp},
+        {&font_noto_sans_semibold_64, &font_noto_sans_semibold_64_sharp},
+        {&font_noto_sans_medium_24, &font_noto_sans_medium_24_sharp},
+        {&font_noto_sans_semibold_116, &font_noto_sans_semibold_116_sharp},
+        {&font_noto_sans_extra_light_88, &font_noto_sans_extra_light_88_sharp},
+        {&font_noto_sans_bold_14, &font_noto_sans_bold_14_sharp},
     }};
     for (const auto& pair : pairs) {
         if (pair.font == font) {
@@ -85,13 +80,16 @@ const lv_font_t* sharpFont(const lv_font_t* font)
     return pair != nullptr ? pair->sharp : font;
 }
 
-const lgfx::IFont* Canvas::sharpFont(const lgfx::IFont* font)
+const lgfx::IFont* Canvas::fontOf(const lgfx::IFont* font, bool sharp)
 {
     if (font == nullptr || font->getType() != lgfx::IFont::font_type_t::ft_lvgl) {
         return font;
     }
     const auto* pair = findPair(static_cast<const lgfx::LVGLFont*>(font)->getFont());
-    return pair != nullptr ? &pair->drawn : font;
+    if (pair == nullptr) {
+        return font;
+    }
+    return sharp ? &pair->drawn : &pair->drawn_light;
 }
 
 void Canvas::setGround(std::uint32_t color)
@@ -230,6 +228,27 @@ bool Canvas::copy(Canvas& from)
         return false;
     }
     std::memcpy(getBuffer(), from.getBuffer(), from.bufferLength());
+    return true;
+}
+
+bool Canvas::copySeen(Canvas& from)
+{
+    if (from.isDense() != _dense || from.bufferLength() != bufferLength()) {
+        return false;
+    }
+    const CanvasPixels<std::uint16_t> to(*this);
+    const CanvasPixels<std::uint16_t> source(from);
+    const float middle = static_cast<float>(to.first + to.last_x + 1) / 2.0F;
+    // Two pixels more, and where the picture may have moved.
+    const float radius = middle - static_cast<float>(to.first) + 2.0F;
+    for (int row = to.first; row <= to.last_y; ++row) {
+        const float down  = static_cast<float>(row) + 0.5F - middle;
+        const auto beside = static_cast<int>(std::sqrt(radius * radius - down * down)) + 1;
+        const int left    = std::max(to.first, static_cast<int>(middle) - beside);
+        const int right   = std::min(to.last_x, static_cast<int>(middle) + beside);
+        std::memcpy(to.row(row) + left, source.row(row) + left,
+                    static_cast<std::size_t>(right - left + 1) * sizeof(std::uint16_t));
+    }
     return true;
 }
 

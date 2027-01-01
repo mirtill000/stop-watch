@@ -49,7 +49,8 @@ void ReflexGame::enter(Phase phase, int steps)
 
 bool ReflexGame::input(input::KeyEvent event)
 {
-    if (event != input::KeyEvent::OkPressed) {
+    // Wherever the finger is, and with the real buttons.
+    if (event != input::KeyEvent::OkPressed && event != input::KeyEvent::Previous && event != input::KeyEvent::Next) {
         return false;
     }
     if (_phase == Phase::Go && _timing) {

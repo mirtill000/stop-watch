@@ -38,15 +38,18 @@ template <typename Pixel>
 void drawPixels(gfx::Canvas& canvas, const WaterLine& line, std::uint32_t water_color, std::uint32_t edge_color)
 {
     const gfx::CanvasPixels<Pixel> pixels(canvas);
-    // The canvas is as large as the glass.
-    const float middle  = static_cast<float>(canvas.height()) / 2.0F;
-    const float largest = middle - static_cast<float>(pixels.first);
+    // The canvas is as large as the glass. From here on places are those of the world, and steps those of the pixels.
+    const float scale   = canvas.scale();
+    const float step    = 1.0F / canvas.scale();
+    const float middle  = canvas.pixelX(static_cast<float>(canvas.width()) / 2.0F);
+    const float center  = canvas.pixelY(static_cast<float>(canvas.height()) / 2.0F);
+    const float largest = static_cast<float>(pixels.last_y + 1 - pixels.first) / 2.0F;
     const Pixel water   = pixelOf<Pixel>(water_color);
     const Pixel edge    = pixelOf<Pixel>(edge_color);
     const float low     = line.lowest - 2.0F * Around;
     const float high    = line.highest + 2.0F * Around;
     for (int row = pixels.first; row <= pixels.last_y; ++row) {
-        const float down = static_cast<float>(row) - middle;
+        const float down = static_cast<float>(row) - center;
         // The corners are not seen.
         const auto beside = std::sqrt(std::max(0.0F, largest * largest - down * down));
         const int start   = std::max(pixels.first, static_cast<int>(middle - beside) - 1);
@@ -54,10 +57,12 @@ void drawPixels(gfx::Canvas& canvas, const WaterLine& line, std::uint32_t water_
         const float left  = static_cast<float>(start) - middle;
         auto* const pixel = pixels.row(row) + start;
         // Of the first pixel. The next ones follow along the row.
-        const float x = left * line.cosine + down * line.sine;
-        const float y = left * line.sine - down * line.cosine;
+        const float x        = (left * line.cosine + down * line.sine) * step;
+        const float y        = (left * line.sine - down * line.cosine) * step;
+        const float along_x  = line.cosine * step;
+        const float along_y  = line.sine * step;
         for (int column = 0; column <= end - start; ++column) {
-            const float place_y = y + static_cast<float>(column) * line.sine;
+            const float place_y = y + static_cast<float>(column) * along_y;
             if (place_y >= high) {
                 continue;
             }
@@ -65,7 +70,7 @@ void drawPixels(gfx::Canvas& canvas, const WaterLine& line, std::uint32_t water_
                 pixel[column] = water;
                 continue;
             }
-            const float place_x = std::clamp((x + static_cast<float>(column) * line.cosine + WaterLine::Reach) / 2.0F,
+            const float place_x = std::clamp((x + static_cast<float>(column) * along_x + WaterLine::Reach) / 2.0F,
                                              0.0F, static_cast<float>(WaterLine::Count) - 1.001F);
             const auto index    = static_cast<std::size_t>(place_x);
             const float first   = line.heights[index];
@@ -80,8 +85,8 @@ void drawPixels(gfx::Canvas& canvas, const WaterLine& line, std::uint32_t water_
                 pixel[column] = water;
                 continue;
             }
-            const float inside = std::clamp(0.5F - away, 0.0F, 1.0F);
-            const float bright = std::clamp(Around - std::abs(away), 0.0F, 1.0F);
+            const float inside = std::clamp(0.5F - away * scale, 0.0F, 1.0F);
+            const float bright = std::clamp((HalfEdge - std::abs(away)) * scale + 0.5F, 0.0F, 1.0F);
             pixel[column]      = blend(blend(pixel[column], water, inside), edge, bright);
         }
     }

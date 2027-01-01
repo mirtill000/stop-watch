@@ -15,6 +15,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <utility>
 
 namespace gfx {
 
@@ -77,7 +78,7 @@ public:
     {
         setGround(lgfx::convert_to_rgb888(color));
         beginPicture();
-        Base::fillScreen(tint(color));
+        fillAll(tint(color));
     }
     // As fillScreen(), for a game that then covers every pixel by itself: nothing is written here.
     template <typename Color>
@@ -148,11 +149,11 @@ public:
 
     void setFont(const lgfx::IFont* font)
     {
-        Base::setFont(_dense ? sharpFont(font) : font);
+        Base::setFont(fontOf(font, _dense));
     }
     std::int32_t fontHeight(const lgfx::IFont* font)
     {
-        return _dense ? density::measured(Base::fontHeight(sharpFont(font))) : Base::fontHeight(font);
+        return _dense ? density::measured(Base::fontHeight(fontOf(font, true))) : Base::fontHeight(font);
     }
     std::int32_t textWidth(const char* text)
     {
@@ -160,7 +161,7 @@ public:
     }
     std::int32_t textWidth(const char* text, const lgfx::IFont* font)
     {
-        return _dense ? density::measured(Base::textWidth(text, sharpFont(font))) : Base::textWidth(text, font);
+        return _dense ? density::measured(Base::textWidth(text, fontOf(font, true))) : Base::textWidth(text, font);
     }
     std::size_t drawString(const char* text, int x, int y)
     {
@@ -192,9 +193,9 @@ public:
     {
         if (_dense) {
             const auto to = place(x, y, width, height);
-            Base::fillRect(to.x, to.y, to.width, to.height, tint(color));
+            smooth::fillRect(*this, to.x, to.y, to.width, to.height, tint(color));
         } else {
-            Base::fillRect(x, y, width, height, tint(color));
+            smooth::fillRect(*this, x, y, width, height, tint(color));
         }
     }
     template <typename Color>
@@ -288,11 +289,7 @@ public:
     template <typename Color>
     void drawCircle(int x, int y, int radius, const Color& color)
     {
-        if (_dense) {
-            Base::drawCircle(centerX(x), centerY(y), density::length(radius), tint(color));
-        } else {
-            Base::drawCircle(x, y, radius, tint(color));
-        }
+        fillArc(x, y, radius, radius, 0.0F, 360.0F, color);
     }
     template <typename Color>
     void fillEllipse(int x, int y, int radiusX, int radiusY, const Color& color)
@@ -316,21 +313,22 @@ public:
     void fillTriangle(int x0, int y0, int x1, int y1, int x2, int y2, const Color& color)
     {
         if (_dense) {
-            Base::fillTriangle(centerX(x0), centerY(y0), centerX(x1), centerY(y1), centerX(x2), centerY(y2),
-                               tint(color));
+            smooth::fillTriangle(*this, centerX(x0), centerY(y0), centerX(x1), centerY(y1), centerX(x2), centerY(y2),
+                                 tint(color));
         } else {
-            Base::fillTriangle(x0, y0, x1, y1, x2, y2, tint(color));
+            smooth::fillTriangle(*this, x0, y0, x1, y1, x2, y2, tint(color));
         }
     }
     template <typename Color>
     void fillArc(int x, int y, int outer, int inner, float start, float end, const Color& color)
     {
-        if (_dense) {
-            Base::fillArc(centerX(x), centerY(y), density::length(outer), density::edge(inner), start, end,
-                          tint(color));
-        } else {
-            Base::fillArc(x, y, outer, inner, start, end, tint(color));
+        if (outer < inner) {
+            std::swap(outer, inner);
         }
+        // The edges of the pixels of both radii. Without a hole there is no edge inside.
+        const float hole = inner > 0 ? (static_cast<float>(inner) - 0.5F) * scale() : -1.0F;
+        smooth::fillArc(*this, pixelX(static_cast<float>(x) + 0.5F) - 0.5F, pixelY(static_cast<float>(y) + 0.5F) - 0.5F,
+                        (static_cast<float>(outer) + 0.5F) * scale(), hole, start, end, tint(color));
     }
     template <typename Color>
     void drawLine(int x0, int y0, int x1, int y1, const Color& color)
@@ -395,11 +393,18 @@ public:
     static std::unique_ptr<Canvas> sprite(const Canvas& other, int width, int height);
     // Everything that is drawn there. False when they are not alike: one of the two changed density.
     bool copy(Canvas& from);
+    // Only what the round glass shows, a fifth less: for a picture that stays in its place.
+    bool copySeen(Canvas& from);
 
-    // The same font, made for the pixels of the panel.
-    static const lgfx::IFont* sharpFont(const lgfx::IFont* font);
+    // The same font, drawn quickly, and made for the pixels of the panel if it is sharp.
+    static const lgfx::IFont* fontOf(const lgfx::IFont* font, bool sharp);
 
 private:
+    void fillAll(std::uint32_t color)
+    {
+        constexpr int All = 2 * round_screen::PanelSize;
+        smooth::fillRect(*this, -pixelMargin(), -pixelMargin(), All, All, color);
+    }
     void beginPicture()
     {
         std::int32_t x      = 0;

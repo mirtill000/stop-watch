@@ -16,7 +16,6 @@ AppDeepDive::AppDeepDive()
           .recordKey = "rec_dive",
           .hint      = "Tilt, tap for the sonar",
           .theme     = deep_dive::Theme,
-          .sharp     = true,
       })
 {
 }

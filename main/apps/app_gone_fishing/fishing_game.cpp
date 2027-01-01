@@ -12,6 +12,7 @@
 #include <apps/common/gfx/image.h>
 #include <apps/common/gfx/image_reader.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -209,10 +210,12 @@ void FishingGame::showEvents(std::uint8_t events)
         _drops.burst(place.x, place.y, 8, 50.0F, 0.5F, 3.0F, White, GetHAL().randomU32());
     }
     if ((events & Nibble) != 0) {
+        haptics::buzz(haptics::Touch);
         _nibble = 0.35F;
         audio::play_effect({EffectShape::Sine, 520.0F, 440.0F, 0.05F, 0.14F, 0.0F});
     }
     if ((events & Bitten) != 0) {
+        haptics::buzz(haptics::Blow);
         for (const float delay : {0.0F, 0.12F, 0.24F}) {
             audio::play_effect({EffectShape::Square, 988.0F, 1319.0F, 0.08F, 0.22F, delay});
         }
@@ -229,6 +232,7 @@ void FishingGame::showEvents(std::uint8_t events)
         audio::play_effect({EffectShape::Triangle, 392.0F, 165.0F, 0.35F, 0.3F, 0.0F});
     }
     if ((events & Landed) != 0) {
+        haptics::buzz(haptics::Touch);
         _new_fish      = _album.size(_rules.fish()) == 0;
         _new_size      = _album.add(_rules.fish(), _rules.size());
         _album_changed = _album_changed || _new_size;

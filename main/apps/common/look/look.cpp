@@ -89,10 +89,10 @@ bool setEdge(bool shown)
     return no_edge.set(!shown);
 }
 
-void useSharpCanvas(bool sharp)
+void openScreen(bool is_calm)
 {
-    calm = sharp;
-    GetHAL().setCanvasDense(sharp && isSharp());
+    calm = is_calm;
+    GetHAL().setCanvasDense(isSharp());
 }
 
 bool isCalm()

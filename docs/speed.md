@@ -60,7 +60,8 @@ pilot that goes through the rings. Thousands of instructions for a picture:
   waits for the large memory, where the canvas and the program are: they are probably the rest. So Check-up now tells
   "Draw N, display M of K ms": what is left is moves, sensors, touch and sound.
 - Not the sound: the double precision of `audio.cpp` is used only when one starts.
-- Found and left: a text of four digits costs 50 thousand instructions, in `LVGLFont` of M5GFX. It is in every game.
+- Found and left: a text of four digits costs 50 thousand instructions, in `LVGLFont` of M5GFX. It is in every game. Done in 0.47.0 with
+  `gfx::CanvasFont`, a quarter of the time in the simulator: `docs/everywhere.md`.
 
 ## Edges and landscapes, 0.42.0
 

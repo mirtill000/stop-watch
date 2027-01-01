@@ -137,6 +137,9 @@ void MotionGameApp::onRunning()
         _inverted_pitch = !_inverted_pitch;
         motion::saveInvertedPitch(_inverted_pitch);
         audio::play_ui_sfx(audio::UiSfx::Navigate);
+    } else if ((event == input::KeyEvent::Previous || event == input::KeyEvent::Next) && _state != State::Title) {
+        // Nothing to choose here: a tap counts wherever it is.
+        press(now);
     } else if (_state == State::Calibrating && !_sensor.input().calibrating() && now - _since >= CalibrationMs) {
         audio::play_effect({audio::EffectShape::Triangle, 660.0F, 990.0F, 0.12F, 0.25F, 0.0F});
         _sensor.input().resetAngle();
@@ -150,9 +153,7 @@ void MotionGameApp::onRunning()
     const bool moving = playing || _state == State::Hint || _state == State::Calibrating;
     if (_dirty || moving || !_card.done()) {
         _dirty = !_card.done();
-        if (_info.sharp) {
-            GetHAL().setCanvasDense(look::isSharp() && _sharpness.sharp(playing));
-        }
+        GetHAL().setCanvasDense(look::isSharp() && _sharpness.sharp(playing));
         {
             const frame_log::Timed timed(_drawing_cost, playing);
             draw(now);
@@ -311,7 +312,7 @@ void MotionGameApp::countFrame(std::uint32_t now)
         ++_frames;
         _frame_time += elapsed;
         _worst_frame = std::max(_worst_frame, elapsed);
-        if (_info.sharp && _sharpness.add(elapsed)) {
+        if (_sharpness.add(elapsed)) {
             mclog::tagInfo(_info.name, "slow: fewer pixels");
         }
     }

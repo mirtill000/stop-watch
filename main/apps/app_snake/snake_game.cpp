@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <apps/common/gfx/glass.h>
 #include <apps/common/audio/audio.h>
+#include <apps/common/haptics/haptics.h>
 #include <cmath>
 #include <cstddef>
 
@@ -137,6 +138,7 @@ void SnakeGame::advance()
     const auto body_end = eats ? _body.end() : _body.end() - 1;
     if (!inside(head) || std::find(_body.begin(), body_end, head) != body_end) {
         audio::play_tone(180, 0.18F);
+        haptics::buzz(haptics::Blow);
         _crashed = true;
         // Stay where the last move ended.
         _elapsed = moveSteps();

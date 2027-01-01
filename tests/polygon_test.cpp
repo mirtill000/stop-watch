@@ -18,9 +18,10 @@ float areaOf(const Polygon& polygon)
     std::array<std::uint8_t, 60> cover{};
     float area = 0.0F;
     for (int row = 0; row < 60; ++row) {
-        gfx::coverRow(polygon, row, cover.data(), static_cast<int>(cover.size()));
-        for (const auto part : cover) {
-            area += static_cast<float>(part) / 255.0F;
+        const auto touched = gfx::coverRow(polygon, row, cover.data(), static_cast<int>(cover.size()));
+        for (int x = touched.first; x <= touched.last; ++x) {
+            const bool full = x >= touched.full_first && x <= touched.full_last;
+            area += full ? 1.0F : static_cast<float>(cover[static_cast<std::size_t>(x)]) / 255.0F;
         }
     }
     return area;

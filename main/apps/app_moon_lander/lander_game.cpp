@@ -10,6 +10,8 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/gfx/skyline.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -152,6 +154,7 @@ void LanderGame::showEvents(std::uint8_t events)
 {
     using audio::EffectShape;
     if ((events & Touchdown) != 0) {
+        haptics::buzz(haptics::Touch);
         audio::play_effect({EffectShape::Triangle, 160.0F, 110.0F, 0.1F, 0.4F, 0.0F});
         audio::play_effect({EffectShape::Sine, 784.0F, 784.0F, 0.1F, 0.3F, 0.15F});
         audio::play_effect({EffectShape::Sine, 1175.0F, 1175.0F, 0.2F, 0.3F, 0.27F});
@@ -163,6 +166,7 @@ void LanderGame::showEvents(std::uint8_t events)
         }
     }
     if ((events & Crash) != 0) {
+        haptics::buzz(haptics::Blow);
         audio::play_effect({EffectShape::Noise, 1200.0F, 120.0F, 0.7F, 0.5F, 0.0F});
         audio::play_effect({EffectShape::Triangle, 220.0F, 60.0F, 0.5F, 0.35F, 0.0F});
         _smoke.burst(_rules.x(), _rules.y(), 16, 130.0F, 1.1F, 8.0F, Flame, GetHAL().randomU32());
@@ -195,10 +199,14 @@ void LanderGame::drawMoon(gfx::Canvas& canvas) const
     canvas.fillSmoothCircle(earth - 7, 92, 8, Land);
     canvas.fillSmoothCircle(earth + 8, 106, 6, Land);
 
-    for (int x = glass::First; x <= glass::Last; ++x) {
-        const int top = rounded(_rules.ground(static_cast<float>(x) + _view));
-        canvas.drawFastVLine(x, top, glass::Last + 1 - top, Ground);
+    gfx::Skyline tops{};
+    gfx::Skyline ends{};
+    for (std::size_t column = 0; column < tops.size(); ++column) {
+        const float x = static_cast<float>(glass::First + static_cast<int>(column));
+        tops[column]  = static_cast<std::int16_t>(rounded(_rules.ground(x + _view)));
+        ends[column]  = static_cast<std::int16_t>(glass::Last + 1);
     }
+    gfx::fillBetween(canvas, tops, ends, Ground);
     // Craters where there is room.
     for (int crater = 0; crater < 16; ++crater) {
         const std::uint32_t kind = scatter(crater * 3 + 100 + _rules.landings() * 41);

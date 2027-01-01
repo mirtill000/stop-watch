@@ -11,7 +11,6 @@
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <cstdint>
-#include <memory>
 #include <string>
 
 namespace lighthouse {
@@ -52,7 +51,6 @@ private:
 
     Rules _rules;
     // The parts that never move.
-    std::unique_ptr<gfx::Canvas> _sea;
     float _angle = 0.0F;
     float _time  = 0.0F;
     // Of the light as it is drawn: it follows the real one.

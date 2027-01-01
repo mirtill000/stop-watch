@@ -44,7 +44,7 @@ const std::array<std::int16_t, glass::Size>& halves()
 
 }  // namespace
 
-BandPainter::BandPainter(Canvas& canvas, const std::array<std::uint32_t, 3>& colors) : _colors(colors), _canvas(canvas)
+BandPainter::BandPainter(Canvas& canvas, const std::array<std::uint32_t, 3>& colors) : _canvas(canvas)
 {
     const bool nonswapped = (canvas.getColorDepth() & lgfx::color_depth_t::nonswapped) != 0;
     for (std::size_t index = 0; index < colors.size(); ++index) {
@@ -58,18 +58,25 @@ void BandPainter::paint(int row, const Bands& bands)
     const int half   = halves()[static_cast<std::size_t>(row - glass::First)];
     const int last   = static_cast<int>(glass::Middle) + half;
     int from         = static_cast<int>(glass::Middle) - half;
-    const bool fast  = !_canvas.isDense();
-    auto* const line = fast ? CanvasPixels<std::uint16_t>(_canvas).row(row) : nullptr;
+    const CanvasPixels<std::uint16_t> pixels(_canvas);
+    // Of the rows and columns that touch: the same place. Up to the border at the ends, for a picture that is moved.
+    const auto across = [&](int x) {
+        return std::clamp(static_cast<int>(std::lround(_canvas.pixelX(static_cast<float>(x)))), pixels.first,
+                          pixels.last_x + 1);
+    };
+    const auto down = [&](int y) { return static_cast<int>(std::lround(_canvas.pixelY(static_cast<float>(y)))); };
+    const int top   = row == glass::First ? pixels.first : std::max(pixels.first, down(row));
+    const int under = row == glass::Last ? pixels.last_y + 1 : std::min(pixels.last_y + 1, down(row + 1));
     for (std::size_t index = 0; index < bands.count; ++index) {
         const auto& band = bands.items[index];
         const int end    = std::min(band.end, last);
         if (end <= from) {
             continue;
         }
-        if (fast) {
-            fillRow(line + from, end - from, _pixels[band.tint]);
-        } else {
-            _canvas.fillRect(from, row, end - from, 1, _colors[band.tint]);
+        const int first = across(from);
+        const int width = across(end) - first;
+        for (int line = top; line < under; ++line) {
+            fillRow(pixels.row(line) + first, width, _pixels[band.tint]);
         }
         from = end;
     }

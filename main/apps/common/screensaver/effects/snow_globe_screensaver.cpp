@@ -7,7 +7,9 @@
 
 #include <M5GFX.h>
 #include <apps/common/gfx/canvas.h>
+#include <apps/common/gfx/discs.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/gfx/skyline.h>
 #include <algorithm>
 #include <apps/common/night/night.h>
 #include <cmath>
@@ -82,17 +84,21 @@ bool SnowGlobeScreensaver::update(std::uint32_t now)
 void SnowGlobeScreensaver::drawHill(gfx::Canvas& canvas, bool far) const
 {
     const auto color = far ? (_night ? Night : Day).far : (_night ? Night : Day).snow;
-    for (int x = -Radius + 1; x < Radius; ++x) {
+    gfx::Skyline tops{};
+    gfx::Skyline bottoms{};
+    for (int x = std::max(-Radius + 1, glass::First - _center_x); x < Radius && _center_x + x <= glass::Last; ++x) {
         const auto across = static_cast<float>(x);
+        const auto column = static_cast<std::size_t>(_center_x + x - glass::First);
         const int bottom  = static_cast<int>(std::sqrt(static_cast<float>(Radius * Radius - x * x)) + 1.0F);
         const int top =
             static_cast<int>(far ? 56.0F - 18.0F * std::sin(across * 0.021F + 2.2F) - 8.0F * std::sin(across * 0.045F)
                                  : _globe.ground(across));
         if (top < bottom) {
-            canvas.drawFastVLine(_center_x + x, CenterY + std::max(top, -bottom), bottom - std::max(top, -bottom),
-                                 color);
+            tops[column]    = static_cast<std::int16_t>(CenterY + std::max(top, -bottom));
+            bottoms[column] = static_cast<std::int16_t>(CenterY + bottom);
         }
     }
+    gfx::fillBetween(canvas, tops, bottoms, color);
 }
 
 void SnowGlobeScreensaver::drawTree(gfx::Canvas& canvas, int x, int height) const
@@ -152,9 +158,8 @@ void SnowGlobeScreensaver::drawBase(gfx::Canvas& canvas) const
 void SnowGlobeScreensaver::draw(gfx::Canvas& canvas) const
 {
     const auto& colors = _night ? Night : Day;
-    canvas.fillScreen(Ink);
-    canvas.fillSmoothCircle(_center_x, CenterY, Radius + 6, colors.ring);
-    canvas.fillSmoothCircle(_center_x, CenterY, Radius, colors.sky);
+    gfx::fillDiscs(canvas, glass::Middle, glass::Middle, Ink,
+                   {{static_cast<float>(Radius) + 6.0F, colors.ring}, {static_cast<float>(Radius), colors.sky}});
     drawHill(canvas, true);
     drawTree(canvas, -112, 66);
     drawTree(canvas, -80, 98);
@@ -164,9 +169,9 @@ void SnowGlobeScreensaver::draw(gfx::Canvas& canvas) const
     drawHouse(canvas, 24);
     for (const auto& flake : _globe.flakes()) {
         if (!flake.resting) {
-            canvas.fillCircle(_center_x + static_cast<int>(std::lround(flake.place.x)),
-                              CenterY + static_cast<int>(std::lround(flake.place.y)), flake.size > 1.05F ? 3 : 2,
-                              colors.flake);
+            // They fall slowly: without whole coordinates.
+            canvas.fillDot(glass::Middle + flake.place.x, glass::Middle + flake.place.y,
+                           flake.size > 1.05F ? 3.2F : 2.2F, colors.flake);
         }
     }
     // A reflection on the glass.

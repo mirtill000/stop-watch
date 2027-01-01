@@ -9,11 +9,12 @@
 #include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/discs.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
 #include <cmath>
-#include <cstring>
 #include <hal/hal.h>
 
 using motion_game::around;
@@ -22,8 +23,7 @@ using motion_game::write;
 
 namespace {
 
-constexpr int ScreenSize = 240;
-constexpr int Middle     = ScreenSize / 2;
+constexpr int Middle     = 120;
 constexpr int TrackOuter = 162;
 constexpr int TrackInner = 142;
 // From the field of the rules to the glass.
@@ -85,13 +85,8 @@ void drawStar(gfx::Canvas& canvas, const Point& place, float degrees, float size
 
 namespace gyro_pong {
 
-PongGame::PongGame()
-    : _field(motion_game::createSprite(ScreenSize, ScreenSize, -glass::First)),
-      _number(motion_game::createSprite(NumberWidth, NumberHeight))
+PongGame::PongGame() : _number(NumberWidth, NumberHeight)
 {
-    if (_field != nullptr) {
-        drawField(*_field);
-    }
 }
 
 PongGame::~PongGame() = default;
@@ -157,6 +152,7 @@ void PongGame::playSounds(std::uint8_t events) const
         audio::play_effect({EffectShape::Sine, 1976.0F, 1976.0F, 0.14F, 0.3F, 0.07F});
     }
     if ((events & Missed) != 0) {
+        haptics::buzz(haptics::Blow);
         audio::play_effect({EffectShape::Triangle, 392.0F, 130.0F, 0.4F, 0.35F, 0.0F});
     }
 }
@@ -173,21 +169,21 @@ std::string PongGame::summary() const
 
 void PongGame::drawField(gfx::Canvas& canvas) const
 {
-    canvas.fillScreen(Theme.background);
-    canvas.fillSmoothCircle(Middle, Middle, TrackOuter, Track);
-    canvas.fillSmoothCircle(Middle, Middle, TrackInner, Theme.surface);
+    gfx::fillDiscs(canvas, glass::Middle, glass::Middle, Theme.background,
+                   {{static_cast<float>(TrackOuter), Track}, {static_cast<float>(TrackInner), Theme.surface}});
 }
 
 void PongGame::drawScore(gfx::Canvas& canvas)
 {
-    if (_number == nullptr) {
+    bool empty         = false;
+    auto* const number = _number.prepare(canvas, empty);
+    if (number == nullptr) {
         return;
     }
-    _number->fillScreen(Theme.surface);
-    write(*_number, std::to_string(_rules.score()).c_str(), NumberWidth / 2, NumberHeight / 2, NumberFont, Faint,
+    number->fillScreen(Theme.surface);
+    write(*number, std::to_string(_rules.score()).c_str(), NumberWidth / 2, NumberHeight / 2, NumberFont, Faint,
           Theme.surface);
-    rotated_picture::draw(motion_game::pictureOf(*_number), motion_game::pictureOf(canvas), static_cast<float>(Middle),
-                          static_cast<float>(Middle), -_angle);
+    _number.turnOn(canvas, static_cast<float>(Middle), static_cast<float>(Middle), -_angle);
 }
 
 void PongGame::drawBall(gfx::Canvas& canvas) const
@@ -223,11 +219,7 @@ void PongGame::drawBall(gfx::Canvas& canvas) const
 
 void PongGame::draw(gfx::Canvas& canvas)
 {
-    if (_field != nullptr) {
-        std::memcpy(canvas.getBuffer(), _field->getBuffer(), _field->bufferLength());
-    } else {
-        drawField(canvas);
-    }
+    drawField(canvas);
     drawScore(canvas);
     // Inside the field, under the ball.
     for (int index = 0; index < Lives; ++index) {

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -119,6 +120,7 @@ void TeaGame::showEvents(std::uint8_t events)
     using audio::EffectShape;
     const Vector cup = _rules.cup();
     if ((events & Bump) != 0) {
+        haptics::buzz(haptics::Touch);
         audio::play_effect({EffectShape::Triangle, 260.0F, 180.0F, 0.06F, 0.35F, 0.0F});
     }
     if ((events & Spill) != 0 && _spill_pause <= 0.0F) {
@@ -144,6 +146,7 @@ void TeaGame::showEvents(std::uint8_t events)
         _drops.burst(cup.x, cup.y, 12, 260.0F, 0.9F, 5.0F, Flowers[0], GetHAL().randomU32());
     }
     if ((events & Emptied) != 0) {
+        haptics::buzz(haptics::Blow);
         audio::play_effect({EffectShape::Triangle, 392.0F, 130.0F, 0.4F, 0.35F, 0.0F});
     }
 }

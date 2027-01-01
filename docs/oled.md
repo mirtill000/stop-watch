@@ -16,9 +16,8 @@ simulator (`docs/ui/oled/`). **Not tried on the device**: colors, light, smoothn
 
 - Before, everything was drawn on 340x340 pixels and enlarged. Now dashboard, menus, Settings and the apps with texts are drawn with
   466x466 and copied as they are. The coordinates of the apps do not change: `gfx::Canvas` multiplies them by 11/8.
-- Since 0.46.0 the ten games for two and Deep Dive use all the pixels too: below. The other games stay at 340x340, with their own
-  colors: they draw all the time and need the speed. So do the screensavers, except Watch.
-  Pet, Daily Challenge and Trophies are in Games, so they are as before.
+- Since 0.46.0 the ten games for two and Deep Dive use all the pixels too: below. Since 0.47.0 every game and every screen does, except
+  three screensavers made of pixels: `docs/everywhere.md`. The games keep their own colors.
 - The pixels to draw are 1.9 times as many. If the menu is less smooth than with 0.40.0, Full Sharpness can be turned off.
 - Fonts and icons have a second version, `*_sharp`, made by `generate_assets.py` for the assets with `"sharp": true`.
 

@@ -58,13 +58,14 @@ void Controller::stop()
     _hint         = false;
 }
 
-// Its picture moves all the time, and some of them write to the pixels.
 void Controller::begin(const Registration& registration, std::uint32_t now)
 {
     auto& canvas = GetHAL().gfxCanvas();
     _was_dense   = canvas.isDense();
-    GetHAL().setCanvasDense(registration.sharp && look::isSharp());
+    _sharp       = registration.sharp && look::isSharp();
     _screensaver = registration.create();
+    _sharpness.begin();
+    GetHAL().setCanvasDense(_sharp && _sharpness.sharp(true));
     _screensaver->init(canvas.width(), canvas.height(), now);
 }
 
@@ -84,12 +85,26 @@ bool Controller::preview(std::uint32_t now)
         return false;
     }
     begin(registration, now);
-    auto& canvas  = GetHAL().gfxCanvas();
     _preview_mode = true;
     mclog::tagInfo("Screensaver", "preview {}", registration.id);
-    _screensaver->draw(canvas);
-    GetHAL().presentGfx();
+    draw();
     return true;
+}
+
+// Fewer pixels when it takes too long. Between two pictures it may be waiting on purpose: only the work counts.
+void Controller::draw()
+{
+    const std::uint32_t from = GetHAL().millis();
+    auto& canvas             = GetHAL().gfxCanvas();
+    GetHAL().setCanvasDense(_sharp && _sharpness.sharp(true));
+    _screensaver->draw(canvas);
+    if (_hint) {
+        drawHint(canvas);
+    }
+    GetHAL().presentGfx();
+    if (_sharpness.add(GetHAL().millis() - from)) {
+        mclog::tagInfo("Screensaver", "slow: fewer pixels");
+    }
 }
 
 bool Controller::update(std::uint32_t now, bool inputActive)
@@ -142,11 +157,7 @@ bool Controller::update(std::uint32_t now, bool inputActive)
         screen_off::fade(static_cast<float>(idle - IdleTimeout) / static_cast<float>(end - IdleTimeout));
     }
     if (_screensaver->update(now) || redraw) {
-        _screensaver->draw(GetHAL().gfxCanvas());
-        if (_hint) {
-            drawHint(GetHAL().gfxCanvas());
-        }
-        GetHAL().presentGfx();
+        draw();
     }
     return true;
 }

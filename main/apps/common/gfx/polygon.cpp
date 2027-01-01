@@ -16,15 +16,11 @@ namespace {
 constexpr int Lines   = 4;
 constexpr float Whole = 255.0F / Lines;
 
-void addSpan(float from, float to, std::uint8_t* cover, int width)
+// Only to the pixels between the first and the last one.
+void addSpan(float from, float to, std::uint8_t* cover, int first, int last)
 {
-    from = std::max(from, 0.0F);
-    to   = std::min(to, static_cast<float>(width));
-    if (to <= from) {
-        return;
-    }
-    const int last = std::min(static_cast<int>(to), width - 1);
-    for (int x = static_cast<int>(from); x <= last; ++x) {
+    last = std::min(last, static_cast<int>(to));
+    for (int x = std::max(first, static_cast<int>(from)); x <= last; ++x) {
         const float left  = std::max(from, static_cast<float>(x));
         const float right = std::min(to, static_cast<float>(x + 1));
         const float sum   = static_cast<float>(cover[x]) + std::max(0.0F, right - left) * Whole + 0.5F;
@@ -78,29 +74,69 @@ Polygon Polygon::grown(float border) const
     return result;
 }
 
-bool coverRow(const Polygon& polygon, int row, std::uint8_t* cover, int width, int first)
+RowCover coverRow(const Polygon& polygon, int row, std::uint8_t* cover, int width, int first)
 {
-    std::fill_n(cover, width, std::uint8_t{0});
-    bool any = false;
-    std::array<float, Polygon::Capacity> crossings;
-    for (int line = 0; line < Lines; ++line) {
+    std::array<std::array<float, Polygon::Capacity>, Lines> crossings;
+    std::array<std::size_t, Lines> counts{};
+    const auto limit = static_cast<float>(width);
+    float left       = limit;
+    float right      = 0.0F;
+    // What is inside at each line.
+    float full_left  = 0.0F;
+    float full_right = limit;
+    for (std::size_t line = 0; line < counts.size(); ++line) {
         const float y     = static_cast<float>(row) + (static_cast<float>(line) + 0.5F) / Lines;
+        auto& places      = crossings[line];
         std::size_t count = 0;
         for (std::size_t index = 0; index < polygon.size(); ++index) {
             const Point& from = polygon[index];
             const Point& to   = polygon[index + 1 == polygon.size() ? 0 : index + 1];
             if ((from.y <= y) != (to.y <= y)) {
-                crossings[count++] =
+                const float place =
                     from.x + (y - from.y) * (to.x - from.x) / (to.y - from.y) - static_cast<float>(first);
+                places[count++] = std::clamp(place, 0.0F, limit);
             }
         }
-        std::sort(crossings.begin(), crossings.begin() + static_cast<std::ptrdiff_t>(count));
-        for (std::size_t index = 0; index + 1 < count; index += 2) {
-            addSpan(crossings[index], crossings[index + 1], cover, width);
-            any = true;
+        counts[line] = count;
+        if (count == 2) {
+            if (places[0] > places[1]) {
+                std::swap(places[0], places[1]);
+            }
+            full_left  = std::max(full_left, places[0]);
+            full_right = std::min(full_right, places[1]);
+        } else {
+            std::sort(places.begin(), places.begin() + static_cast<std::ptrdiff_t>(count));
+            full_right = 0.0F;
+        }
+        if (count != 0) {
+            left  = std::min(left, places[0]);
+            right = std::max(right, places[count - 1]);
         }
     }
-    return any;
+    if (right <= left) {
+        return {};
+    }
+    RowCover result;
+    result.first      = static_cast<int>(left);
+    result.last       = std::min(width - 1, static_cast<int>(right));
+    result.full_first = static_cast<int>(std::ceil(full_left));
+    result.full_last  = static_cast<int>(full_right) - 1;
+    if (result.full_first > result.full_last) {
+        result.full_first = result.last + 1;
+        result.full_last  = result.last;
+    }
+    std::fill(cover + result.first, cover + result.full_first, std::uint8_t{0});
+    std::fill(cover + result.full_last + 1, cover + result.last + 1, std::uint8_t{0});
+    for (std::size_t line = 0; line < counts.size(); ++line) {
+        const auto& places = crossings[line];
+        for (std::size_t index = 0; index + 1 < counts[line]; index += 2) {
+            if (places[index + 1] > places[index]) {
+                addSpan(places[index], places[index + 1], cover, result.first, result.full_first - 1);
+                addSpan(places[index], places[index + 1], cover, result.full_last + 1, result.last);
+            }
+        }
+    }
+    return result;
 }
 
 }  // namespace gfx

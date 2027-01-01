@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <apps/common/gfx/glass.h>
 #include <apps/common/audio/audio.h>
+#include <apps/common/haptics/haptics.h>
 #include <cmath>
 #include <hal/hal.h>
 
@@ -165,6 +166,7 @@ void BricksGame::step()
         buildLevel();
     } else if (_ball_y > glass::Last + Radius) {
         audio::play_tone(180, 0.18F);
+        haptics::buzz(haptics::Blow);
         --_balls;
         placeBall();
     }

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -199,7 +200,7 @@ void PlanetGame::step(const motion_game::Controls& controls)
     if (_row_left <= 0.0F) {
         _row = 0;
     }
-    showEvents(_rules.step(controls.motion.tiltX(), controls.motion.tiltY(), controls.okTapped, Seconds));
+    showEvents(_rules.step(controls.motion.tiltX(), controls.motion.tiltY(), controls.anyTapped(), Seconds));
     // It is seen to grow, then the picture follows.
     _scale += (PlanetSize / _rules.radius() - _scale) * std::min(1.0F, Seconds * 1.5F);
     const Vector moved = {_rules.speed().x * _scale * Seconds, _rules.speed().y * _scale * Seconds};
@@ -223,6 +224,7 @@ void PlanetGame::showEvents(std::uint8_t events)
         _dust.burst(x, y, 6, 90.0F, 0.5F, 4.0F, Colors[last.look % Colors.size()], GetHAL().randomU32());
     }
     if ((events & Hit) != 0) {
+        haptics::buzz(haptics::Blow);
         _row = 0;
         audio::play_effect({EffectShape::Noise, 900.0F, 200.0F, 0.35F, 0.4F, 0.0F});
         audio::play_effect({EffectShape::Triangle, 330.0F, 110.0F, 0.35F, 0.35F, 0.0F});

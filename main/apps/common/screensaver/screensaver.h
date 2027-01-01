@@ -31,7 +31,7 @@ struct Registration {
     std::string_view id;
     std::string_view label;
     std::unique_ptr<Screensaver> (*create)();
-    // With texts, and still: it has all the pixels of the panel.
+    // With all the pixels of the panel. Not the pictures made of large squares, which are always the same.
     bool sharp = false;
 };
 

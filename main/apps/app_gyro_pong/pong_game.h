@@ -8,12 +8,12 @@
 #include "pong_rules.h"
 
 #include <apps/common/gfx/canvas.h>
+#include <apps/common/motion_game/drawing.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <string>
 
 namespace gyro_pong {
@@ -57,8 +57,7 @@ private:
 
     Rules _rules;
     // The parts that never move.
-    std::unique_ptr<gfx::Canvas> _field;
-    std::unique_ptr<gfx::Canvas> _number;
+    motion_game::Layer _number;
     float _angle      = 0.0F;
     float _time       = 0.0F;
     float _pulse_left = 0.0F;

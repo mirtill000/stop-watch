@@ -32,6 +32,7 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 | P | Games chosen by the user (0.44.0): Deep Dive alone, Blind Pilot, Liar's Dice and Tug of Worlds for two | compiled and seen in the simulator, with two StopWatch; not with a Captain, that does not have them yet | `docs/motion-games.md` 13, `docs/two-player-games.md`; P2-P5 and P9 in `docs/ideas.md` |
 | TP | A more precise finger (0.45.0), requested by the user: aim that follows the finger and Fire in Sea Battle, place where the finger settles, touch chip read by its own task, only the buttons wake from standby (T1, T2, T5) | compiled and seen in the simulator, that has no touch chip: the task is only compiled | `docs/touch-and-buttons.md` |
 | SG | Sharp games (0.46.0), after "some look stretched" of the user: the games for two and Deep Dive with all the pixels of the panel, round StopWatch in the instructions | compiled and seen in the simulator, also with a Captain; speed on the device to be measured | `docs/oled.md` |
+| EV | What was good for some apps, for all (0.47.0), requested by the user: all the pixels in every game and in Aquarium and Snow Globe, quicker texts, polygons and turned pictures, vibration in the games played alone, taps that count wherever they are | compiled and seen in the simulator; speed, touch and motor on the device to be tried | `docs/everywhere.md`, `docs/ui/everywhere/` |
 | 0 | Original simulator | seen in the simulator | 8 screens in `docs/ui/original/` |
 | 0 | Original firmware | compiled | 2476912 bytes, `dependencies.lock` unchanged |
 | 0 | 16 MB backup and `docs/restore.md` | tried on the device | `Backup OK` reported by the user; SHA-256 not given; restore not tried |
@@ -75,18 +76,19 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 Update this section before every interruption: what is halfway, what blocks, next step.
 
 - **Liked best by the user:** Tiny Planet and Safe Cracker alone; Sea Battle, Sumo and Defuse for two. New games must look for the same thing.
-- **0.44.0:** the prompt for the same four games on the Captain was given in chat. When it has them: try a StopWatch with a Captain
+- **0.44.0:** the Captain has the same four games since its commit `1e1af15`. To do: try a StopWatch with a Captain
   (`DUO_SECOND`). The ids are in the order `BlindPilot, LiarsDice, TugOfWorlds` of `link_session.h`, the same `ProtocolVersion`. Tests in `docs/two-player-games.md`.
-- **StopWatch, next step:** flash of 0.46.1 (Quick Notes in Daily; it includes 0.46.0, 0.45.0, 0.44.0, 0.42.x and 0.43.x), then Sumo and Defuse (`docs/two-player-games.md`), the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
+- **StopWatch, next step:** flash of 0.47.0 (`docs/everywhere.md`; it includes 0.46.1, 0.46.0, 0.45.0, 0.44.0, 0.42.x and 0.43.x), then Sumo and Defuse (`docs/two-player-games.md`), the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
   the clock right after being off (0.41.1, `docs/reliability.md`); from Check-up, "Draw N, display M of K ms" of Sky Glider (26 fps before 0.43.1), Final Approach (34),
   Paper Pilot (36), Lighthouse, Sumo and Defuse. If "Draw" is still most of Sky Glider: the two cores drawing half each, or texts (`docs/speed.md`). The
   user was asked nothing about O7 (neon games) and O8 (tear sync).
 - **0.45.0:** ok asked for its flash, that includes 0.44.0. Not chosen: T3 (a tap opens the row that is touched, in lists, Settings and dashboard: now the left part is PREV) and T4 (Touch Test
   with calibration and millimeters). M5GFX tells that the CST820 gives 0-233, the firmware of M5Stack uses it as 0-465 as here: if somebody has a touch that is all in a corner, it is that.
 - The touch chip belongs to its task (`hal_touch.cpp`, `ChipLock`); the readings arrive with `touchTake()`. While the finger counts for its place the answer comes when it leaves.
-- **0.46.0:** to ask from Check-up the frames of Sumo, Tug of Worlds, Ring Pong, Safe Heist and Deep Dive, and if one of them turns softer after
-  two seconds (`frame_log::Sharpness` gave up). The other motion games and the classics are still at 340x340: offered to the user. For them: `.sharp = true` in
-  `GameInfo`, and `motion_game::Layer` for what is copied byte by byte (Gyro Pong, Mail Plane, Lighthouse).
+- **0.47.0:** to ask from Check-up the frames of every game, first Tea Time, Gyro Pong, Meteor Field, Final Approach, Lighthouse, and if one of them turns softer after
+  two seconds (`frame_log::Sharpness` gave up). All the screens are at 466x466: `look::openScreen()`; no `.sharp` any more. What is drawn once and copied
+  is a `motion_game::Layer`, `Canvas::copySeen()` for a whole glass. Texts are drawn by `gfx::CanvasFont`. Vibration: `haptics::Touch` and
+  `haptics::Blow`. A game with one action uses `Controls::anyTapped()`.
 - **Home of the project:** `README.md`, requested by the user, like that of the Captain: screenshots of the simulator in `docs/ui/home/`, put side by side by `tools/readme_images.py` in `docs/ui/readme/`. A new, renamed or removed app changes it too.
 - **Branch:** `capitano` is the default one on GitHub, on request of the user: publish the work there. `tools/release.py` uses it too.
 - There is no OK key: texts say "Tap to ..." and "Hold ...", never "OK to ...".
@@ -95,8 +97,8 @@ Update this section before every interruption: what is halfway, what blocks, nex
 - Large circles that fill the glass: `gfx::fillDiscs()`, each pixel once; what moves slowly: `Canvas::fillDot()`, without whole coordinates.
 - Sky and ground by rows: `gfx::BandPainter`. Two pixels at a time: `gfx::fillRow()`. Cost of drawing: count it in QEMU first, then ask for Check-up.
 - Smooth edges are drawn by `gfx::smooth` (`smooth_shapes.cpp`), not by the library. `Canvas::beginScreen()` for who covers every pixel by itself.
-- Everything draws on `gfx::Canvas` (`common/gfx/canvas.h`), never on `LGFX_Sprite`: with coordinates 0-239 it draws on 340x340 (games)
-  or 466x466 pixels (`look::useSharpCanvas()`, chosen by the launcher). Pixel by pixel: `pixelX()`, `scale()`, `gfx::CanvasPixels`. A drawing
+- Everything draws on `gfx::Canvas` (`common/gfx/canvas.h`), never on `LGFX_Sprite`: with coordinates 0-239 it draws on 466x466 pixels,
+  or on 340x340 with Full Sharpness off or in a game that is too slow. Pixel by pixel: `pixelX()`, `scale()`, `gfx::CanvasPixels`. A drawing
   method that is not shadowed there would ignore the density: add it.
 - Black theme: colors are changed by `gfx::Canvas` from the last `fillScreen()`. A picture with its own colors uses `gfx::TrueColors`, an app
   already dark calls `look::useAppColors(false)` in `onOpen()`. Icons and fonts need `"sharp": true` in the manifest.
@@ -157,7 +159,7 @@ Update this section before every interruption: what is halfway, what blocks, nex
   accents), `common/text_file`, `Hal::startWebForm`/`startWebSite`, `Hal::loadAppText`/`saveAppText` (NVS).
 - Simulator: `CHAIN_CAPTAIN_SIMU_WIFI_SCAN`, `_BLE_SCAN`, `_HTTP`, `_POST`, `_POST_BODY`, `_FORM`, `_NO_WIFI`, `_WEATHER_CODE`,
   `_NTP` (time of the network, seconds since 1970), `_TIMEZONE`, `_CRASH`, `_APP` (opens an app by its name; alarms do not ring), `_GUARD`, `_BLE_REMOTE`, `_UPLOAD`, `_MEMO`, `_JOIN`, `_IRDB`, `_IR`, `_NOISE`, `_I2C`, `_LAN_NEW`, `_WAKE_LOG`, `_REST` (=1: on
-  battery, the log tells when it rests), `_SCREEN_OFF` and `_SPLASH` (seconds), `_SPEED` (how much faster time goes with the display off), `_CLOCK` (startup time, seconds since 1970); the
+  battery, the log tells when it rests), `_SCREENSAVER` (its identifier), `_SCREEN_OFF` and `_SPLASH` (seconds), `_SPEED` (how much faster time goes with the display off), `_CLOCK` (startup time, seconds since 1970); the
   step `wifi:high` of `tools/simu_shot.py`, after the app opens, simulates the connection. `SIMU_SHOT_STORAGE` gives a starting
   memory. It starts on the dashboard: `ok` opens the menu, where `prev` goes to Settings, Games, Tools, Lab, Control, Daily, Favorites.
 - The main loop is `common/main_loop`: alarms (`alarms::service()`), then app, then display. An app that must not be interrupted

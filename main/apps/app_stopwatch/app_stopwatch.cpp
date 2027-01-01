@@ -73,6 +73,8 @@ void AppStopwatch::onOpen()
         return;
     }
     _key_manager = {};
+    // The time counts from when the finger touches, not from when it is known to be a press.
+    GetHAL().useImmediateTouch(true);
     _dirty       = true;
 }
 
@@ -106,6 +108,7 @@ void AppStopwatch::onRunning()
 void AppStopwatch::onClose()
 {
     mclog::tagInfo(getAppInfo().name, "on close");
+    GetHAL().useImmediateTouch(false);
 }
 
 void AppStopwatch::draw(std::uint32_t now) const

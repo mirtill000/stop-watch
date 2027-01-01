@@ -50,7 +50,7 @@ bool AppLauncher::openApp(int app)
         return false;
     }
     // The app may choose otherwise when it opens.
-    look::useSharpCanvas(!launcher::isGame(app));
+    look::openScreen(!launcher::isGame(app));
     look::useAppColors(!launcher::isGame(app));
     GetHAL().noteOpenApp(mooncake::GetMooncake().getAppInfo(app).name);
     return true;
@@ -70,7 +70,7 @@ void AppLauncher::onLauncherOpen()
     GetHAL().noteOpenApp("the menu");
     const bool in_the_dark = std::exchange(_left_in_the_dark, false);
     GetHAL().setDisplayRenderer(DisplayRenderer::Gfx);
-    look::useSharpCanvas(true);
+    look::openScreen(true);
     look::useAppColors(false);
     // An app that has just closed may ask for another one.
     if (const auto next = launcher::takeNextApp(); next && openApp(_find_app(*next))) {

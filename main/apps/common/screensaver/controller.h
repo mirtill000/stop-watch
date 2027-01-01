@@ -7,6 +7,8 @@
 
 #include "screensaver.h"
 
+#include <apps/common/frame_log/sharpness.h>
+
 namespace screensaver {
 
 class Controller {
@@ -25,6 +27,8 @@ public:
 private:
     void stop();
     void begin(const Registration& registration, std::uint32_t now);
+    void draw();
+
     std::unique_ptr<Screensaver> _screensaver;
     std::uint32_t _last_activity = 0;
     std::uint32_t _updated_at    = 0;
@@ -33,6 +37,8 @@ private:
     bool _awaiting_release       = false;
     bool _hint                   = false;
     bool _was_dense              = false;
+    bool _sharp                  = false;
+    frame_log::Sharpness _sharpness;
 };
 
 }  // namespace screensaver

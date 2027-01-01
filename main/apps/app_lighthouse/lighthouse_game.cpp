@@ -9,13 +9,14 @@
 #include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/gfx/discs.h>
 #include <apps/common/gfx/glass.h>
-#include <apps/common/gfx/sector.h>
+#include <apps/common/gfx/ring.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
 #include <cmath>
-#include <cstring>
 #include <hal/hal.h>
 
 using motion_game::around;
@@ -24,8 +25,7 @@ using motion_game::write;
 
 namespace {
 
-constexpr int ScreenSize   = 240;
-constexpr int Middle       = ScreenSize / 2;
+constexpr int Middle       = 120;
 constexpr int BorderRadius = 171;
 constexpr int SeaEdge      = 164;
 // From the sea of the rules to the glass.
@@ -84,27 +84,23 @@ const lgfx::LVGLFont SmallFont{&font_noto_sans_semibold_16};
 
 void drawLight(gfx::Canvas& canvas, int x, int y, float degrees, float half, float reach, std::uint32_t color)
 {
-    const int radius = static_cast<int>(reach);
-    // Its angles start from the right side.
-    const gfx::Sector sector(radius, degrees - half - 90.0F, degrees + half - 90.0F);
-    canvas.setColor(color);
-    canvas.startWrite();
-    for (int row = -radius; row <= radius; ++row) {
-        const auto span = sector.row(row);
-        if (span.last >= span.first) {
-            canvas.writeFastHLine(x + span.first, y + row, span.last - span.first + 1);
-        }
-    }
-    canvas.endWrite();
+    gfx::fillBand(canvas, static_cast<float>(x), static_cast<float>(y), reach, 0.0F, degrees - half, degrees + half,
+                  color);
 }
 
 // The part of the sea circle farther than some distance from the center, towards some degrees.
 void drawLand(gfx::Canvas& canvas, float degrees, float from, std::uint32_t color)
 {
-    const float side = std::sin(degrees * Radians);
-    const float down = -std::cos(degrees * Radians);
-    for (int row = -SeaEdge; row <= SeaEdge; ++row) {
-        const float edge = std::sqrt(static_cast<float>(SeaEdge * SeaEdge - row * row));
+    const float side   = std::sin(degrees * Radians);
+    const float down   = -std::cos(degrees * Radians);
+    const float scale  = canvas.scale();
+    const float radius = static_cast<float>(SeaEdge) * scale;
+    const int middle   = static_cast<int>(std::lround(canvas.pixelX(Middle)));
+    const int center   = static_cast<int>(std::lround(canvas.pixelY(Middle)));
+    const int farthest = static_cast<int>(radius);
+    from *= scale;
+    for (int row = -farthest; row <= farthest; ++row) {
+        const float edge = std::sqrt(radius * radius - static_cast<float>(row * row));
         float left       = -edge;
         float right      = edge;
         const float rest = from - static_cast<float>(row) * down;
@@ -120,7 +116,7 @@ void drawLand(gfx::Canvas& canvas, float degrees, float from, std::uint32_t colo
         const int first = static_cast<int>(std::ceil(left));
         const int width = static_cast<int>(std::floor(right)) - first + 1;
         if (width > 0) {
-            canvas.drawFastHLine(Middle + first, Middle + row, width, color);
+            canvas.pixels().drawFastHLine(middle + first, center + row, width, color);
         }
     }
 }
@@ -157,12 +153,7 @@ void drawHull(gfx::Canvas& canvas, const Point& place, float heading, bool steam
 
 namespace lighthouse {
 
-LighthouseGame::LighthouseGame() : _sea(motion_game::createSprite(ScreenSize, ScreenSize, -glass::First))
-{
-    if (_sea != nullptr) {
-        drawSea(*_sea);
-    }
-}
+LighthouseGame::LighthouseGame() = default;
 
 LighthouseGame::~LighthouseGame() = default;
 
@@ -182,7 +173,7 @@ void LighthouseGame::step(const motion_game::Controls& controls)
     _angle                  = controls.motion.angle();
     _time += Seconds;
     _sparks.step(Seconds, 0.0F, 2.0F);
-    if (controls.okTapped) {
+    if (controls.anyTapped()) {
         _rules.toggleBeam();
         audio::play_effect({audio::EffectShape::Triangle, 520.0F, _rules.wide() ? 390.0F : 700.0F, 0.06F, 0.3F, 0.0F});
     }
@@ -211,6 +202,7 @@ void LighthouseGame::showEvents(std::uint8_t events)
         audio::play_effect({EffectShape::Sine, 1175.0F, 1175.0F, 0.14F, 0.3F, 0.08F});
     }
     if ((events & Wrecked) != 0) {
+        haptics::buzz(haptics::Blow);
         _sparks.burst(x, y, 14, 100.0F, 0.7F, 5.0F, Danger, GetHAL().randomU32());
         audio::play_effect({EffectShape::Noise, 900.0F, 200.0F, 0.35F, 0.4F, 0.0F});
         audio::play_effect({EffectShape::Triangle, 330.0F, 110.0F, 0.4F, 0.35F, 0.0F});
@@ -226,9 +218,8 @@ std::string LighthouseGame::summary() const
 
 void LighthouseGame::drawSea(gfx::Canvas& canvas) const
 {
-    canvas.fillScreen(Theme.background);
-    canvas.fillSmoothCircle(Middle, Middle, BorderRadius, Border);
-    canvas.fillSmoothCircle(Middle, Middle, SeaEdge, Sea);
+    gfx::fillDiscs(canvas, glass::Middle, glass::Middle, Theme.background,
+                   {{static_cast<float>(BorderRadius), Border}, {static_cast<float>(SeaEdge), Sea}});
 }
 
 void LighthouseGame::drawBoat(gfx::Canvas& canvas, const Boat& boat) const
@@ -261,11 +252,7 @@ void LighthouseGame::drawBoat(gfx::Canvas& canvas, const Boat& boat) const
 
 void LighthouseGame::draw(gfx::Canvas& canvas)
 {
-    if (_sea != nullptr) {
-        std::memcpy(canvas.getBuffer(), _sea->getBuffer(), _sea->bufferLength());
-    } else {
-        drawSea(canvas);
-    }
+    drawSea(canvas);
     const auto place = [this](const Place& item, float move = 0.0F) {
         return around(item.angle - _angle, item.distance * Zoom + move, Middle, Middle);
     };

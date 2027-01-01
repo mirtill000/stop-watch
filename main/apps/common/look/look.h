@@ -23,7 +23,7 @@ Theme theme();
 bool setTheme(Theme theme);
 bool isBlack();
 
-// Texts, shapes and icons with all the pixels of the panel, or with fewer of them, as the games.
+// Texts, shapes and icons with all the pixels of the panel, or with fewer of them, enlarged later.
 bool isSharp();
 bool setSharp(bool sharp);
 
@@ -31,8 +31,8 @@ bool setSharp(bool sharp);
 bool hasEdge();
 bool setEdge(bool shown);
 
-// Before a screen with menus and texts, or before a picture that moves quickly. The canvas may become black.
-void useSharpCanvas(bool sharp);
+// Before a screen with menus and texts, that is calm, or before a game. The canvas may become black.
+void openScreen(bool calm);
 // Whether the last one was a screen with menus and texts.
 bool isCalm();
 // The colors of an app, that were made for a light background. The dashboard, the menus and Settings have their own.

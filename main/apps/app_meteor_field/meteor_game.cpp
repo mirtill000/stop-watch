@@ -11,6 +11,7 @@
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/fill_polygon.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -195,11 +196,13 @@ void MeteorGame::step(const motion_game::Controls& controls)
         _dust.burst(_rules.eventX(), _rules.eventY(), 5 + 3 * size, 70.0F, 0.6F, 3.4F, 0xE8D9C8, GetHAL().randomU32());
     }
     if ((events & Crashed) != 0) {
+        haptics::buzz(haptics::Blow);
         audio::play_effect({EffectShape::Noise, 700.0F, 90.0F, 0.6F, 0.5F, 0.0F});
         audio::play_effect({EffectShape::Triangle, 330.0F, 82.0F, 0.6F, 0.35F, 0.0F});
         _dust.burst(_rules.eventX(), _rules.eventY(), 22, 120.0F, 1.0F, 5.0F, FlameEdge, GetHAL().randomU32());
     }
     if ((events & Caught) != 0) {
+        haptics::buzz(haptics::Touch);
         audio::play_effect({EffectShape::Sine, 784.0F, 784.0F, 0.10F, 0.3F, 0.0F});
         audio::play_effect({EffectShape::Sine, 1175.0F, 1175.0F, 0.18F, 0.3F, 0.09F});
     }

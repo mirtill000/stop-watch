@@ -11,7 +11,10 @@
 #include <algorithm>
 #include <apps/common/gfx/canvas.h>
 #include <apps/common/gfx/fill_row.h>
+#include <array>
 #include <cmath>
+#include <cstdlib>
+#include <utility>
 
 namespace {
 
@@ -96,6 +99,8 @@ void fillRoundRectWith(const Brush<Pixel>& brush, int x, int y, int width, int h
     }
     radius         = std::min({radius, width / 2, height / 2});
     const int last = x + width - 1;
+    // All of it can be seen: nothing to check at each pixel.
+    const bool inside = x > brush.left && last < brush.right && y > brush.top && y + height <= brush.bottom;
     for (int row = std::max(y + radius, brush.top); row <= std::min(y + height - radius - 1, brush.bottom); ++row) {
         brush.line(x, last, row);
     }
@@ -125,6 +130,13 @@ void fillRoundRectWith(const Brush<Pixel>& brush, int x, int y, int width, int h
             }
             const int near = x + across - 1;
             const int far  = last - across + 1;
+            if (inside) {
+                brush.mix(brush.row(above)[near], cover);
+                brush.mix(brush.row(above)[far], cover);
+                brush.mix(brush.row(below)[far], cover);
+                brush.mix(brush.row(below)[near], cover);
+                continue;
+            }
             brush.mixAt(near, above, cover);
             brush.mixAt(far, above, cover);
             brush.mixAt(far, below, cover);
@@ -239,6 +251,217 @@ void drawWedgeWith(const Brush<Pixel>& brush, float ax, float ay, float bx, floa
     }
 }
 
+template <typename Pixel>
+void fillRectWith(const Brush<Pixel>& brush, int x, int y, int width, int height)
+{
+    const int from  = std::max(x, brush.left);
+    const int count = std::min(x + width - 1, brush.right) - from + 1;
+    const int last  = std::min(y + height - 1, brush.bottom);
+    for (int row = std::max(y, brush.top); row <= last; ++row) {
+        brush.fillPixels(brush.row(row) + from, count);
+    }
+}
+
+// One side of a triangle, row by row, with the steps of the library.
+struct TriangleSide {
+    TriangleSide(int from_x, int from_y, int to_x, int to_y, bool left)
+        : place(from_x), _across(std::abs(to_x - from_x)), _down(to_y - from_y), _step(to_x < from_x ? -1 : 1)
+    {
+        const bool outwards = left ? _step < 0 : _step > 0;
+        _rest               = (std::max(_across, _down) >> 1) + (outwards ? std::min(_across, _down) : _across);
+    }
+    // Up to this place, if any.
+    void next(const int* end)
+    {
+        _rest -= _across;
+        if (_rest >= 0) {
+            return;
+        }
+        // A flat side goes many pixels across in each row.
+        int steps = -_rest <= _down ? 1 : (_down - 1 - _rest) / _down;
+        if (end != nullptr) {
+            const int left = (*end - place) * _step;
+            steps          = left > 0 ? std::min(steps, left) : steps;
+        }
+        _rest += steps * _down;
+        place += steps * _step;
+    }
+
+    int place;
+
+private:
+    int _across;
+    int _down;
+    int _step;
+    int _rest = 0;
+};
+
+// Not with all the corners on one line.
+template <typename Pixel>
+void fillTriangleWith(const Brush<Pixel>& brush, int x0, int y0, int x1, int y1, int x2, int y2)
+{
+    const bool change = (x1 - x0) * (y2 - y0) > (x2 - x0) * (y1 - y0);
+    TriangleSide left(x0, y0, change ? x2 : x1, change ? y2 : y1, true);
+    TriangleSide right(x0, y0, change ? x1 : x2, change ? y1 : y2, false);
+    for (; y0 < y1; ++y0) {
+        left.next(nullptr);
+        right.next(nullptr);
+        brush.line(left.place, right.place, y0);
+    }
+    (change ? right : left) = TriangleSide(x1, y1, x2, y2, !change);
+    for (; y0 <= y2; ++y0) {
+        left.next(&x2);
+        right.next(&x2);
+        brush.line(left.place, right.place, y0);
+    }
+}
+
+// The places of a row where all of some lines are above a value, or below it.
+struct Stretch {
+    float first = -10000.0F;
+    float last  = 10000.0F;
+
+    // Where slope * place + rest is at least zero.
+    void keep(float slope, float rest)
+    {
+        if (std::abs(slope) < 0.00001F) {
+            if (rest < 0.0F) {
+                last = first - 1.0F;
+            }
+        } else if (slope > 0.0F) {
+            first = std::max(first, -rest / slope);
+        } else {
+            last = std::min(last, -rest / slope);
+        }
+    }
+};
+
+// The two ends of an arc, as lines through the center.
+class ArcEnds {
+public:
+    ArcEnds(float start, float end)
+    {
+        constexpr float Radians = 3.14159265F / 180.0F;
+        const float sweep       = end - start;
+        const float turn        = sweep < 0.0F ? sweep + 360.0F : sweep;
+        const float middle      = (start + turn / 2.0F) * Radians;
+        _whole                  = std::abs(sweep) >= 360.0F;
+        _wide                   = turn > 180.0F;
+        _lines                  = {{{-std::sin(start * Radians), std::cos(start * Radians)},
+                                    {std::sin(end * Radians), -std::cos(end * Radians)},
+                                    // The others go on beyond the center: on that side they say nothing.
+                                    {std::cos(middle), std::sin(middle)}}};
+    }
+
+    void startRow(float down)
+    {
+        for (std::size_t index = 0; index < _lines.size(); ++index) {
+            _rests[index] = _lines[index].down * down + 0.5F;
+        }
+        _sure  = {};
+        _maybe = {};
+        for (std::size_t index = 0; index < _lines.size() && !_whole; ++index) {
+            if (_wide) {
+                // The part that is missing, and its edges.
+                _sure.keep(-_lines[index].across, 1.0F - _rests[index]);
+            } else {
+                _sure.keep(_lines[index].across, _rests[index] - 1.0F);
+                _maybe.keep(_lines[index].across, _rests[index]);
+            }
+        }
+    }
+    // Out of it there is nothing in this row.
+    const Stretch& maybe() const
+    {
+        return _maybe;
+    }
+    // Up to where it is surely full from this place on, or something before it.
+    float fullUntil(float across) const
+    {
+        if (_wide && !_whole) {
+            return _sure.last < _sure.first || across > _sure.last ? 10000.0F : _sure.first;
+        }
+        return across >= _sure.first ? _sure.last : across - 1.0F;
+    }
+    float cover(float across) const
+    {
+        if (_whole) {
+            return 1.0F;
+        }
+        const auto at = [&](std::size_t index) { return _lines[index].across * across + _rests[index]; };
+        return _wide ? std::max({at(0), at(1), at(2)}) : std::min({at(0), at(1), at(2)});
+    }
+
+private:
+    struct Line {
+        float across;
+        float down;
+    };
+    std::array<Line, 3> _lines{};
+    std::array<float, 3> _rests{};
+    Stretch _sure;
+    Stretch _maybe;
+    bool _whole = false;
+    bool _wide  = false;
+};
+
+// The radii are those of the edges, where half of a pixel is covered.
+template <typename Pixel>
+void fillArcWith(const Brush<Pixel>& brush, float x, float y, float outer, float inner, float start, float end)
+{
+    ArcEnds ends(start, end);
+    const float reach  = outer + 0.5F;
+    const float hollow = inner - 0.5F;
+    // Half of a row within a radius.
+    const auto half = [](float radius, float down) {
+        const float space = radius > 0.0F ? radius * radius - down * down : 0.0F;
+        return space > 0.0F ? std::sqrt(space) : 0.0F;
+    };
+    const int top    = std::max(brush.top, static_cast<int>(std::ceil(y - reach)));
+    const int bottom = std::min(brush.bottom, static_cast<int>(std::floor(y + reach)));
+    for (int row = top; row <= bottom; ++row) {
+        const float dy = static_cast<float>(row) - y;
+        ends.startRow(dy);
+        const float wide      = half(reach, dy);
+        const float skip      = half(hollow, dy);
+        const float full_from = half(inner + 0.5F, dy);
+        const float full_to   = half(outer - 0.5F, dy);
+        auto* const line      = brush.row(row);
+        const auto part       = [&](float from, float to, float full_first, float full_last) {
+            from           = std::max(from, ends.maybe().first);
+            to             = std::min(to, ends.maybe().last);
+            const int last = std::min(brush.right, static_cast<int>(std::floor(x + to)));
+            for (int at = std::max(brush.left, static_cast<int>(std::ceil(x + from))); at <= last; ++at) {
+                const float dx = static_cast<float>(at) - x;
+                if (dx >= full_first && dx <= full_last) {
+                    const float until = std::min(full_last, ends.fullUntil(dx));
+                    if (const int stop = std::min(last, static_cast<int>(std::floor(x + until))); stop >= at) {
+                        brush.fillPixels(line + at, stop - at + 1);
+                        at = stop;
+                        continue;
+                    }
+                }
+                const float away  = std::sqrt(dx * dx + dy * dy);
+                const float cover = std::min({ends.cover(dx), reach - away, away - hollow});
+                if (cover >= FullCover) {
+                    brush.fillPixels(line + at, 1);
+                } else if (cover >= LeastCover) {
+                    brush.mix(line[at], cover);
+                }
+            }
+        };
+        if (skip >= 1.0F) {
+            part(-wide, -skip, -full_to, -full_from);
+            part(skip, wide, full_from, full_to);
+        } else if (full_from > 0.0F) {
+            part(-wide, -0.001F, -full_to, -full_from);
+            part(0.0F, wide, full_from, full_to);
+        } else {
+            part(-wide, wide, -full_to, full_to);
+        }
+    }
+}
+
 template <typename Draw>
 void with(gfx::Canvas& canvas, std::uint32_t color, const Draw& draw)
 {
@@ -265,9 +488,53 @@ void fillRoundRect(Canvas& canvas, int x, int y, int width, int height, int radi
     with(canvas, color, [&](const auto& brush) { fillRoundRectWith(brush, x, y, width, height, std::max(0, radius)); });
 }
 
+void fillRect(Canvas& canvas, int x, int y, int width, int height, std::uint32_t color)
+{
+    if (width < 0) {
+        x += width;
+        width = -width;
+    }
+    if (height < 0) {
+        y += height;
+        height = -height;
+    }
+    with(canvas, color, [&](const auto& brush) { fillRectWith(brush, x, y, width, height); });
+}
+
+void fillTriangle(Canvas& canvas, int x0, int y0, int x1, int y1, int x2, int y2, std::uint32_t color)
+{
+    if ((x1 - x0) * (y2 - y0) == (x2 - x0) * (y1 - y0)) {
+        // A line.
+        canvas.pixels().fillTriangle(x0, y0, x1, y1, x2, y2, color);
+        return;
+    }
+    // From the highest one.
+    if (y0 > y1) {
+        std::swap(y0, y1);
+        std::swap(x0, x1);
+    }
+    if (y1 > y2) {
+        std::swap(y1, y2);
+        std::swap(x1, x2);
+    }
+    if (y0 > y1) {
+        std::swap(y0, y1);
+        std::swap(x0, x1);
+    }
+    with(canvas, color, [&](const auto& brush) { fillTriangleWith(brush, x0, y0, x1, y1, x2, y2); });
+}
+
 void drawWedge(Canvas& canvas, float ax, float ay, float bx, float by, float start, float end, std::uint32_t color)
 {
     with(canvas, color, [&](const auto& brush) { drawWedgeWith(brush, ax, ay, bx, by, start, end); });
+}
+
+void fillArc(Canvas& canvas, float x, float y, float outer, float inner, float start, float end, std::uint32_t color)
+{
+    if (outer <= 0.0F || start == end) {
+        return;
+    }
+    with(canvas, color, [&](const auto& brush) { fillArcWith(brush, x, y, outer, inner, start, end); });
 }
 
 }  // namespace gfx::smooth

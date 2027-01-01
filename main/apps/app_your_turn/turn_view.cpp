@@ -72,36 +72,32 @@ std::string timeText(std::uint32_t milliseconds, bool up)
     return text;
 }
 
-std::unique_ptr<gfx::Canvas> loadSide(const gfx_image_dsc_t& image)
-{
-    auto side = motion_game::createSprite(CoinSize, CoinSize);
-    if (side != nullptr) {
-        gfx::drawImage(*side, image, 0, 0);
-    }
-    return side;
-}
-
 // Flattened to a height, around a middle line. The corners of the picture are left out.
-void drawFlattened(gfx::Canvas& canvas, gfx::Canvas& side, int middle, int height)
+void drawFlattened(gfx::Canvas& canvas, gfx::Canvas& side, int middle, int size)
 {
     const auto* source = static_cast<const std::uint16_t*>(side.getBuffer());
     const gfx::CanvasPixels<std::uint16_t> target(canvas);
+    const auto pixel               = [](float place) { return static_cast<int>(std::lround(place)); };
+    const int wide                 = side.pixelWidth();
+    const int height               = pixel(static_cast<float>(size) * canvas.scale());
+    const int left                 = pixel(canvas.pixelX(static_cast<float>(Middle - CoinSize / 2)));
+    const int top                  = pixel(canvas.pixelY(static_cast<float>(middle) - static_cast<float>(size) / 2.0F));
     const std::uint16_t background = source[0];
     for (int row = 0; row < height; ++row) {
-        const int y = middle - height / 2 + row;
+        const int y = top + row;
         if (y < target.first || y > target.last_y) {
             continue;
         }
-        const auto* first = source + (row * 2 + 1) * CoinSize / (height * 2) * CoinSize;
-        const auto* last  = first + CoinSize;
-        int x             = Middle - CoinSize / 2;
+        const auto* first = source + (row * 2 + 1) * side.pixelHeight() / (height * 2) * wide;
+        const auto* last  = first + wide;
+        int x             = left;
         for (; first != last && *first == background; ++first) {
             ++x;
         }
         for (; last != first && last[-1] == background; --last) {
         }
         // The soft pixels of its border would be seen on the thickness.
-        if (height < CoinSize && last - first > 4) {
+        if (size < CoinSize && last - first > 4) {
             first += 2;
             last -= 2;
             x += 2;
@@ -132,13 +128,13 @@ void drawSetup(const char* title, const std::vector<Field>& fields, std::size_t 
           Theme.background);
 }
 
-Coin::Coin() : _heads(loadSide(image_coin_heads)), _tails(loadSide(image_coin_tails))
+Coin::Coin() : _heads(CoinSize, CoinSize), _tails(CoinSize, CoinSize)
 {
 }
 
 Coin::~Coin() = default;
 
-void Coin::draw(float half_turns, float height, const char* label, const std::string& hint) const
+void Coin::draw(float half_turns, float height, const char* label, const std::string& hint)
 {
     auto& canvas = GetHAL().gfxCanvas();
     canvas.setTextSize(1);
@@ -152,7 +148,12 @@ void Coin::draw(float half_turns, float height, const char* label, const std::st
         // Its thickness, seen from the side.
         canvas.fillEllipse(Middle, y, CoinSize / 2 - 1, size / 2 + 3, CoinEdge);
     }
-    const auto& side = turn > 0.0F ? _heads : _tails;
+    bool empty       = false;
+    const bool heads = turn > 0.0F;
+    auto* const side = (heads ? _heads : _tails).prepare(canvas, empty);
+    if (side != nullptr && empty) {
+        gfx::drawImage(*side, heads ? image_coin_heads : image_coin_tails, 0, 0);
+    }
     if (side != nullptr && size > 8) {
         drawFlattened(canvas, *side, y, size);
     }

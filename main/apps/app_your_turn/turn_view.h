@@ -8,6 +8,7 @@
 #include "turn_rules.h"
 
 #include <apps/common/list_view/list_view.h>
+#include <apps/common/motion_game/drawing.h>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -43,11 +44,11 @@ public:
     ~Coin();
 
     // The turn goes from 0, heads, by half turns: an odd number is tails.
-    void draw(float half_turns, float height, const char* label, const std::string& hint) const;
+    void draw(float half_turns, float height, const char* label, const std::string& hint);
 
 private:
-    std::unique_ptr<gfx::Canvas> _heads;
-    std::unique_ptr<gfx::Canvas> _tails;
+    motion_game::Layer _heads;
+    motion_game::Layer _tails;
 };
 
 // The one under the light is larger. Once it has stopped the others fade.

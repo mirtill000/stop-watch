@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -116,10 +117,10 @@ void SafeCrackerGame::step(const motion_game::Controls& controls)
     _time += Seconds;
     _wrong_left = std::max(0.0F, _wrong_left - Seconds);
     _coins.step(Seconds, 260.0F, 0.6F);
-    if (controls.ok) {
+    if (controls.ok || controls.previous || controls.next) {
         _pressed_angle = _angle;
     }
-    const auto tried  = controls.okTapped ? std::optional<float>(_pressed_angle) : std::nullopt;
+    const auto tried  = controls.anyTapped() ? std::optional<float>(_pressed_angle) : std::nullopt;
     const auto events = _rules.step(_angle, controls.motion.turnRate(), tried, Seconds);
     _events           = events;
     if ((events & Wrong) != 0) {
@@ -151,6 +152,7 @@ void SafeCrackerGame::playSounds(std::uint8_t events)
         }
     }
     if ((events & Found) != 0) {
+        haptics::buzz(haptics::Touch);
         audio::play_effect({EffectShape::Square, 190.0F, 90.0F, 0.09F, 0.3F, 0.0F});
         audio::play_effect({EffectShape::Triangle, 784.0F, 1175.0F, 0.13F, 0.3F, 0.06F});
     }
@@ -160,12 +162,14 @@ void SafeCrackerGame::playSounds(std::uint8_t events)
         audio::play_effect({EffectShape::Triangle, 1568.0F, 1568.0F, 0.25F, 0.3F, 0.38F});
     }
     if ((events & Wrong) != 0) {
+        haptics::buzz(haptics::Touch);
         audio::play_effect({EffectShape::Square, 160.0F, 110.0F, 0.2F, 0.3F, 0.0F});
     }
     if ((events & NewSafe) != 0) {
         audio::play_effect({EffectShape::Triangle, 440.0F, 660.0F, 0.12F, 0.25F, 0.0F});
     }
     if ((events & Caught) != 0) {
+        haptics::buzz(haptics::Blow);
         audio::play_effect({EffectShape::Square, 880.0F, 440.0F, 0.6F, 0.35F, 0.0F});
     }
 
@@ -301,7 +305,7 @@ void SafeCrackerGame::draw(gfx::Canvas& canvas)
             _door_safe = _rules.safe();
             drawDoor(*door, _door_safe);
         }
-        canvas.copy(*door);
+        canvas.copySeen(*door);
     } else {
         drawDoor(canvas, _rules.safe());
     }

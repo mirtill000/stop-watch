@@ -37,7 +37,6 @@ public:
     void paint(int row, const Bands& bands);
 
 private:
-    std::array<std::uint32_t, 3> _colors;
     std::array<std::uint16_t, 3> _pixels{};
     Canvas& _canvas;
 };

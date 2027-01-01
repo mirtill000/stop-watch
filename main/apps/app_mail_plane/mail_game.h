@@ -8,10 +8,10 @@
 #include "mail_rules.h"
 
 #include <apps/common/gfx/canvas.h>
+#include <apps/common/motion_game/drawing.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <cstdint>
-#include <memory>
 #include <string>
 
 namespace mail_plane {
@@ -56,7 +56,9 @@ private:
 
     Rules _rules;
     // The island, that does not change during a game. Empty without memory: then it is drawn each time.
-    std::unique_ptr<gfx::Canvas> _island;
+    motion_game::Layer _island;
+    // Another round, with other houses.
+    bool _new_island    = true;
     float _time         = 0.0F;
     float _engine_pause = 0.0F;
     float _show_points  = 0.0F;

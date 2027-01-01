@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <array>
 #include <assets/assets.h>
@@ -102,9 +103,7 @@ void drawParcel(gfx::Canvas& canvas, int x, int y, int half)
 
 namespace mail_plane {
 
-MailGame::MailGame() : _island(motion_game::createSprite(ScreenSize, ScreenSize, -glass::First))
-{
-}
+MailGame::MailGame() = default;
 
 MailGame::~MailGame() = default;
 
@@ -116,9 +115,7 @@ void MailGame::start()
     _wasted       = false;
     _puffs.clear();
     _rules.start(GetHAL().randomU32());
-    if (_island != nullptr) {
-        drawIsland(*_island);
-    }
+    _new_island = true;
 }
 
 void MailGame::step(const motion_game::Controls& controls)
@@ -129,7 +126,7 @@ void MailGame::step(const motion_game::Controls& controls)
     _show_points  = std::max(0.0F, _show_points - Seconds);
     _puffs.step(Seconds, 0.0F, 2.0F);
     // The far side down goes faster.
-    showEvents(_rules.step(controls.motion.tiltX(), -controls.motion.tiltY(), controls.okTapped, Seconds));
+    showEvents(_rules.step(controls.motion.tiltX(), -controls.motion.tiltY(), controls.anyTapped(), Seconds));
     if (_engine_pause <= 0.0F) {
         _engine_pause    = 0.12F;
         const float tone = 98.0F - 14.0F * std::clamp(controls.motion.tiltY(), -1.0F, 1.0F);
@@ -154,6 +151,7 @@ void MailGame::showEvents(std::uint8_t events)
         _puffs.burst(last.x, last.y, roof ? 12 : 6, 60.0F, 0.6F, 4.0F, roof ? Wings : White, GetHAL().randomU32());
     }
     if ((events & Wasted) != 0) {
+        haptics::buzz(haptics::Touch);
         _show_points = 1.1F;
         _wasted      = true;
         audio::play_effect({EffectShape::Triangle, 262.0F, 196.0F, 0.2F, 0.25F, 0.0F});
@@ -291,8 +289,12 @@ void MailGame::drawWind(gfx::Canvas& canvas) const
 
 void MailGame::draw(gfx::Canvas& canvas)
 {
-    if (_island != nullptr) {
-        _island->pushSprite(&canvas, 0, 0);
+    if (auto* const island = _island.prepare(canvas, _new_island); island != nullptr) {
+        if (_new_island) {
+            _new_island = false;
+            drawIsland(*island);
+        }
+        canvas.copySeen(*island);
     } else {
         drawIsland(canvas);
     }

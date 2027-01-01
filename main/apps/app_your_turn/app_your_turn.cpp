@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/game/game.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/screen_off/screen_off.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -96,6 +97,8 @@ void AppYourTurn::onRunning()
         }
         return;
     }
+    // The turn passes when the finger touches, not when it is known to be a press.
+    GetHAL().useImmediateTouch(_page == Page::Clock);
     bool drawn = false;
     switch (_page) {
         case Page::Menu:
@@ -126,6 +129,7 @@ void AppYourTurn::onRunning()
 void AppYourTurn::onClose()
 {
     mclog::tagInfo(getAppInfo().name, "on close");
+    GetHAL().useImmediateTouch(false);
     saveOptions();
     _list.reset();
     _coin.reset();
@@ -377,6 +381,7 @@ bool AppYourTurn::updateClock(std::uint32_t now, input::KeyEvent event)
             _alarm_at = now;
             _dirty    = true;
             playTimeUp();
+            haptics::buzz(haptics::Blow);
         }
     }
     if (!_clock.paused() && _clock.elapsed() < LongestTurnMs) {

@@ -9,6 +9,7 @@
 #include <apps/common/gfx/canvas.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
+#include <apps/common/haptics/haptics.h>
 #include <assets/assets.h>
 
 namespace {
@@ -86,6 +87,7 @@ bool SequenceGame::input(input::KeyEvent event)
         _lit_for = WrongFor;
         _redraw  = true;
         audio::play_tone(WrongTone, 0.4F);
+        haptics::buzz(haptics::Blow);
         return true;
     }
     light(pad, PressedFor);

@@ -247,7 +247,7 @@ void RingGame::draw(gfx::Canvas& canvas)
         if (empty) {
             drawField(*field);
         }
-        canvas.copy(*field);
+        canvas.copySeen(*field);
     } else {
         drawField(canvas);
     }

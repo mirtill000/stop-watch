@@ -65,6 +65,7 @@ set_source_files_properties(
     "apps/app_tuner/pitch.cpp"
     "apps/common/gfx/bands.cpp"
     "apps/common/gfx/canvas.cpp"
+    "apps/common/gfx/canvas_font.cpp"
     "apps/common/gfx/discs.cpp"
     "apps/common/gfx/fill_polygon.cpp"
     "apps/common/gfx/image.cpp"

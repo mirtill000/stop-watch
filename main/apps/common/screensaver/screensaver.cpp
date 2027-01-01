@@ -22,10 +22,10 @@ const std::vector<Registration>& registry()
     static const std::vector<Registration> registrations = {
         {"off", "Off", nullptr},
         {"aquarium", "Aquarium",
-         []() -> std::unique_ptr<Screensaver> { return std::make_unique<AquariumScreensaver>(); }},
+         []() -> std::unique_ptr<Screensaver> { return std::make_unique<AquariumScreensaver>(); }, true},
         {"watch", "Watch", []() -> std::unique_ptr<Screensaver> { return std::make_unique<WatchScreensaver>(); }, true},
         {"snow-globe", "Snow Globe",
-         []() -> std::unique_ptr<Screensaver> { return std::make_unique<SnowGlobeScreensaver>(); }},
+         []() -> std::unique_ptr<Screensaver> { return std::make_unique<SnowGlobeScreensaver>(); }, true},
         {"rps", "RPS", []() -> std::unique_ptr<Screensaver> { return std::make_unique<RpsScreensaver>(); }},
         {"starry-night", "Starry Night",
          []() -> std::unique_ptr<Screensaver> { return std::make_unique<StarryNightScreensaver>(); }},

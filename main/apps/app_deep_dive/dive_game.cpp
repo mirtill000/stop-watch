@@ -110,7 +110,7 @@ void DiveGame::step(const motion_game::Controls& controls)
     constexpr float Seconds = motion_game::StepSeconds;
     _time += Seconds;
     _bubbles.step(Seconds, -40.0F, 1.5F);
-    const bool ping = controls.okTapped || controls.previous || controls.next;
+    const bool ping = controls.anyTapped();
     showEvents(_rules.step({controls.motion.tiltX(), controls.motion.tiltY()}, ping, Seconds));
     if (std::abs(_rules.speed().x) > 6.0F) {
         _left = _rules.speed().x < 0.0F;
@@ -141,13 +141,13 @@ void DiveGame::showEvents(std::uint16_t events)
     }
     if ((events & Bumped) != 0) {
         audio::play_effect({EffectShape::Noise, 500.0F, 150.0F, 0.18F, 0.35F, 0.0F});
-        haptics::buzz(40);
+        haptics::buzz(haptics::Touch);
         _bubbles.burst(last.x, last.y, 6, 50.0F, 0.9F, 3.0F, AirBlue, GetHAL().randomU32());
     }
     if ((events & Bitten) != 0) {
         audio::play_effect({EffectShape::Square, 190.0F, 70.0F, 0.3F, 0.35F, 0.0F});
         audio::play_effect({EffectShape::Noise, 1400.0F, 300.0F, 0.25F, 0.35F, 0.0F});
-        haptics::buzz(180);
+        haptics::buzz(haptics::Blow);
         _bubbles.burst(last.x, last.y, 14, 90.0F, 1.1F, 4.5F, AirBlue, GetHAL().randomU32());
     }
     if ((events & Air) != 0) {

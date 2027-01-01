@@ -40,6 +40,12 @@ struct Controls {
     // The player wants the nose down when the near side goes down.
     bool invertedPitch = false;
 
+    // For a game with a single action: wherever the finger taps, and with the real buttons.
+    bool anyTapped() const
+    {
+        return okTapped || previous || next;
+    }
+
     // For the flying games, from -1 to 1.
     float noseUp() const
     {

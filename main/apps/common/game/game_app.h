@@ -8,6 +8,7 @@
 #include "game.h"
 
 #include <apps/common/frame_log/frame_log.h>
+#include <apps/common/frame_log/sharpness.h>
 #include <apps/common/gfx/canvas.h>
 #include <assets/gfx_image.h>
 #include <cstdint>
@@ -86,6 +87,7 @@ private:
     std::uint32_t _worst_frame = 0;
     SendingCost _sending_start;
     frame_log::DrawingCost _drawing_cost;
+    frame_log::Sharpness _sharpness;
 };
 
 }  // namespace game

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -146,6 +147,7 @@ void SlalomGame::step(const motion_game::Controls& controls)
         audio::play_effect({EffectShape::Triangle, 311.0F, 185.0F, 0.3F, 0.35F, 0.0F});
     }
     if ((events & Fallen) != 0) {
+        haptics::buzz(haptics::Blow);
         audio::play_effect({EffectShape::Noise, 1500.0F, 300.0F, 0.4F, 0.4F, 0.0F});
         _snow.burst(skier.x, skier.y, 18, 110.0F, 0.8F, 5.0F, White, GetHAL().randomU32());
     }

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/frame_log/frame_log.h>
+#include <apps/common/look/look.h>
 #include <apps/common/scores/score_book.h>
 #include <apps/common/screen_off/screen_off.h>
 #include <assets/assets.h>
@@ -120,7 +121,10 @@ void GameApp::onRunning()
             saveGame();
             showCard();
         }
-    } else if (event == input::KeyEvent::OkPressed && (_state != State::Over || now - _over_since >= RestartAfterMs)) {
+    } else if (_state == State::Over ? event == input::KeyEvent::OkPressed && now - _over_since >= RestartAfterMs
+                                     : event == input::KeyEvent::OkPressed || event == input::KeyEvent::Previous ||
+                                           event == input::KeyEvent::Next) {
+        // Wherever the finger taps, but not at the end: who was playing with PREV and NEXT may press them again.
         audio::play_ui_sfx(audio::UiSfx::Confirm);
         if (_state == State::Over) {
             _game->start();
@@ -147,6 +151,7 @@ void GameApp::onRunning()
     const bool moving      = _state == State::Playing && _game->animating();
     if (_dirty || card_moving || moving || event != input::KeyEvent::None) {
         _dirty = card_moving || moving;
+        GetHAL().setCanvasDense(look::isSharp() && _sharpness.sharp(_state == State::Playing));
         {
             const frame_log::Timed timed(_drawing_cost, moving);
             draw();
@@ -171,8 +176,8 @@ void GameApp::onClose()
     if (_frame_time > 0) {
         frame_log::add(_info.name, _frames, _frame_time, _worst_frame, GetHAL().sendingCost().since(_sending_start),
                        _drawing_cost.average());
-        mclog::tagInfo(_info.name, "{} frames, {} fps, slowest {} ms", _frames, _frames * 1000U / _frame_time,
-                       _worst_frame);
+        mclog::tagInfo(_info.name, "{} frames, {} fps, slowest {} ms, drawing {} us", _frames,
+                       _frames * 1000U / _frame_time, _worst_frame, _drawing_cost.average());
     }
     if (_game != nullptr && _state == State::Playing) {
         saveGame();
@@ -190,6 +195,7 @@ void GameApp::saveGame() const
 void GameApp::play(std::uint32_t now)
 {
     _state       = State::Playing;
+    _sharpness.begin();
     _new_record  = false;
     _last_tick   = now;
     _accumulated = 0;
@@ -231,6 +237,9 @@ void GameApp::countFrame(std::uint32_t now)
         ++_frames;
         _frame_time += elapsed;
         _worst_frame = std::max(_worst_frame, elapsed);
+        if (_sharpness.add(elapsed)) {
+            mclog::tagInfo(_info.name, "slow: fewer pixels");
+        }
     }
     _last_frame = now;
 }

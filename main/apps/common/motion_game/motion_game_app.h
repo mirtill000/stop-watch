@@ -38,8 +38,6 @@ struct GameInfo {
     bool pauseWithArrows = false;
     // For the flying games: PREV and NEXT choose the pitch under the instruction, that must stay above y 140.
     bool pitchOption = false;
-    // Drawn with the pixels of the panel, as long as it is quick enough.
-    bool sharp = false;
 };
 
 // Title with the record, instruction, calibration, game, result. OK held for a second pauses.

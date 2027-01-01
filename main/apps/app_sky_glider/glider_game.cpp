@@ -11,6 +11,7 @@
 #include <apps/common/audio/audio.h>
 #include <apps/common/flight/flight_view.h>
 #include <apps/common/gfx/glass.h>
+#include <apps/common/haptics/haptics.h>
 #include <apps/common/motion_game/drawing.h>
 #include <assets/assets.h>
 #include <cmath>
@@ -107,7 +108,7 @@ void GliderGame::step(const motion_game::Controls& controls)
     _wind_pause  = std::max(0.0F, _wind_pause - Seconds);
     _show_points = std::max(0.0F, _show_points - Seconds);
 
-    const auto events = _rules.step(controls.motion.tiltX(), controls.noseUp(), controls.okTapped, Seconds);
+    const auto events = _rules.step(controls.motion.tiltX(), controls.noseUp(), controls.anyTapped(), Seconds);
     if ((events & Through) != 0) {
         _show_points     = 0.9F;
         _perfect         = (events & Perfect) != 0;
@@ -117,6 +118,7 @@ void GliderGame::step(const motion_game::Controls& controls)
         _sparks.burst(Middle, GliderY - 12, _perfect ? 16 : 8, 150.0F, 0.6F, 5.0F, NextRing, GetHAL().randomU32());
     }
     if ((events & Lost) != 0) {
+        haptics::buzz(haptics::Touch);
         audio::play_effect({EffectShape::Triangle, 330.0F, 196.0F, 0.3F, 0.3F, 0.0F});
     }
     if ((events & Boosted) != 0) {
