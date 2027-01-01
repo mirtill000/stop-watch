@@ -37,6 +37,8 @@ set(CHAIN_CAPTAIN_ASSET_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_ble_scan_sharp.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_ble_trackers.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_ble_trackers_sharp.c"
+    "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_blind_pilot.c"
+    "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_blind_pilot_sharp.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_bricks.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_bricks_sharp.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_daily_challenge.c"

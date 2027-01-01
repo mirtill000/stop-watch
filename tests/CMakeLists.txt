@@ -189,6 +189,9 @@ capitano_test(touch_scroll_test)
 capitano_test(link_session_test
     "${ROOT}/main/apps/common/link/link_session.cpp"
 )
+capitano_test(pilot_rules_test
+    "${ROOT}/main/apps/app_blind_pilot/pilot_rules.cpp"
+)
 capitano_test(duo_games_test
     "${ROOT}/main/apps/app_duel/duel_rules.cpp"
     "${ROOT}/main/apps/app_sea_battle/sea_rules.cpp"

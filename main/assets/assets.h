@@ -31,6 +31,8 @@ extern const gfx_image_dsc_t image_app_ble_scan;
 extern const gfx_image_dsc_t image_app_ble_scan_sharp;
 extern const gfx_image_dsc_t image_app_ble_trackers;
 extern const gfx_image_dsc_t image_app_ble_trackers_sharp;
+extern const gfx_image_dsc_t image_app_blind_pilot;
+extern const gfx_image_dsc_t image_app_blind_pilot_sharp;
 extern const gfx_image_dsc_t image_app_bricks;
 extern const gfx_image_dsc_t image_app_bricks_sharp;
 extern const gfx_image_dsc_t image_app_daily_challenge;
