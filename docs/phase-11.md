@@ -13,7 +13,7 @@ simulator; to be tried on the device. Screenshots in `docs/ui/phase11/`.
   are excluded. On waking the log reports `HAL-REST: rested for ...`.
 - **Night Mode (S6)**: in Settings, Display. Dark colors for dashboard, menu and Settings, and lower light everywhere.
 - **Dashboard (S3)**: up to six tiles, to choose in Settings and scroll with PREV/NEXT.
-- **Favorites (S4)**: menu folder after Quick Notes, to fill in Settings, Device, Favorites; when empty it says so.
+- **Favorites (S4)**: first folder of the menu (after Quick Notes until 0.46.1), to fill in Settings, Device, Favorites; when empty it says so.
 - **Aquarium (S7)**: dawn, day, sunset and night with the time of the device.
 - **Snow Globe (S9)**: new screensaver, shake it and the snow falls again.
 

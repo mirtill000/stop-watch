@@ -77,7 +77,7 @@ Update this section before every interruption: what is halfway, what blocks, nex
 - **Liked best by the user:** Tiny Planet and Safe Cracker alone; Sea Battle, Sumo and Defuse for two. New games must look for the same thing.
 - **0.44.0:** the prompt for the same four games on the Captain was given in chat. When it has them: try a StopWatch with a Captain
   (`DUO_SECOND`). The ids are in the order `BlindPilot, LiarsDice, TugOfWorlds` of `link_session.h`, the same `ProtocolVersion`. Tests in `docs/two-player-games.md`.
-- **StopWatch, next step:** flash of 0.46.0 (it includes 0.45.0, 0.44.0, 0.42.x and 0.43.x), then Sumo and Defuse (`docs/two-player-games.md`), the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
+- **StopWatch, next step:** flash of 0.46.1 (Quick Notes in Daily; it includes 0.46.0, 0.45.0, 0.44.0, 0.42.x and 0.43.x), then Sumo and Defuse (`docs/two-player-games.md`), the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
   the clock right after being off (0.41.1, `docs/reliability.md`); from Check-up, "Draw N, display M of K ms" of Sky Glider (26 fps before 0.43.1), Final Approach (34),
   Paper Pilot (36), Lighthouse, Sumo and Defuse. If "Draw" is still most of Sky Glider: the two cores drawing half each, or texts (`docs/speed.md`). The
   user was asked nothing about O7 (neon games) and O8 (tear sync).
@@ -229,7 +229,7 @@ Update this section before every interruption: what is halfway, what blocks, nex
   `main/apps/app_settings/view/menu/`).
 - PREV/NEXT scroll, OK confirms, a short press of the red button = Home. Nothing else on the red button.
 - First screen: the dashboard (`main/apps/app_launcher/view/dashboard.cpp`). The red button in the menu returns there.
-- Menu, in the order asked by the user: Quick Notes (the original Recorder), Favorites, the folders Daily, Control (since 0.30.0),
+- Menu, in the order asked by the user: Favorites, the folders Daily (with Quick Notes, the original Recorder, since 0.46.1), Control (since 0.30.0),
   Lab, Tools and Games, which open the same carousel with their own apps, and Settings last. The content of each one is in
   `docs/system.md`; no more than about 10 items in a list. Whoever renames an app should update `RenamedApps` in `shortcut.cpp`. Chain IoT
   was removed (last commit: `e322145`).

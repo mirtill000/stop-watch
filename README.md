@@ -47,7 +47,8 @@ what is still to be tried is in [docs/stopwatch.md](docs/stopwatch.md) and in th
 | Lists | shopping, things to do and notes, also written from the phone |
 | Pomodoro | flip the device to start |
 | Watch, Night Clock | several faces, and the time can stay always on; red digits for the night |
-| Voice Memos | long recordings; Quick Notes, in the menu, is for the short ones, with reminders |
+| Quick Notes | short voice notes, also as reminders |
+| Voice Memos | long recordings |
 | QR Codes | guest Wi-Fi, contact, link |
 
 ### Control
