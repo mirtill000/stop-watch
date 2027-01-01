@@ -8,7 +8,7 @@ Status: installed on the device and tried in QEMU ESP32-S3 emulation (see below)
 
 ## Publishing a version
 
-On your own computer, in the copy of the repository with an up-to-date `main` branch:
+On your own computer, in the copy of the repository with an up-to-date `capitano` branch:
 
 ```bash
 ~/.platformio/penv/bin/python tools/release.py     # Windows: %USERPROFILE%\.platformio\penv\Scripts\python tools\release.py
