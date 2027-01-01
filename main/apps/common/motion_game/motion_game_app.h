@@ -7,6 +7,7 @@
 
 #include "motion_game.h"
 
+#include <apps/common/frame_log/frame_log.h>
 #include <apps/common/gfx/canvas.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <apps/common/motion/motion_sensor.h>
@@ -106,6 +107,7 @@ private:
     std::uint32_t _frame_time  = 0;
     std::uint32_t _worst_frame = 0;
     SendingCost _sending_start;
+    frame_log::DrawingCost _drawing_cost;
 };
 
 }  // namespace motion_game

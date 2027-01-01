@@ -5,6 +5,7 @@
  */
 #include "flight_view.h"
 
+#include <apps/common/gfx/bands.h>
 #include <apps/common/gfx/glass.h>
 #include <M5GFX.h>
 #include <apps/common/gfx/canvas.h>
@@ -37,13 +38,13 @@ namespace flight {
 
 void drawLandscape(gfx::Canvas& canvas, const Camera& camera, const Colors& colors)
 {
-    // Each pixel once: writing in the large memory is a good part of a picture.
-    canvas.beginScreen(colors.sky);
-    const auto run = [&canvas](int row, int from, int to, std::uint32_t color) {
-        if (from <= to) {
-            canvas.drawFastHLine(from, row, to - from + 1, color);
-        }
+    enum : std::size_t {
+        Sky,
+        Haze,
+        Ground,
     };
+    canvas.beginScreen(colors.sky);
+    gfx::BandPainter painter(canvas, {colors.sky, colors.haze, colors.ground});
     for (int row = glass::First; row <= glass::Last; ++row) {
         int haze_first   = 0;
         int haze_last    = 0;
@@ -52,26 +53,24 @@ void drawLandscape(gfx::Canvas& canvas, const Camera& camera, const Colors& colo
         camera.groundInRow(row + HazeRows, haze_first, haze_last);
         camera.groundInRow(row, ground_first, ground_last);
         const bool ground = ground_first <= ground_last;
-        if (haze_first > haze_last && !ground) {
-            run(row, glass::First, glass::Last, colors.sky);
-            continue;
+        gfx::Bands bands;
+        if (haze_first <= haze_last || ground) {
+            if (haze_first > haze_last) {
+                haze_first = ground_first;
+                haze_last  = ground_last;
+            } else if (ground) {
+                haze_first = std::min(haze_first, ground_first);
+                haze_last  = std::max(haze_last, ground_last);
+            }
+            bands.add(haze_first, Sky);
+            if (ground) {
+                bands.add(ground_first, Haze);
+                bands.add(ground_last + 1, Ground);
+            }
+            bands.add(haze_last + 1, Haze);
         }
-        if (haze_first > haze_last) {
-            haze_first = ground_first;
-            haze_last  = ground_last;
-        } else if (ground) {
-            haze_first = std::min(haze_first, ground_first);
-            haze_last  = std::max(haze_last, ground_last);
-        }
-        run(row, glass::First, haze_first - 1, colors.sky);
-        run(row, haze_last + 1, glass::Last, colors.sky);
-        if (ground) {
-            run(row, haze_first, ground_first - 1, colors.haze);
-            run(row, ground_first, ground_last, colors.ground);
-            run(row, ground_last + 1, haze_last, colors.haze);
-        } else {
-            run(row, haze_first, haze_last, colors.haze);
-        }
+        bands.add(glass::Last + 1, Sky);
+        painter.paint(row, bands);
     }
 }
 
@@ -89,18 +88,26 @@ void drawShape(gfx::Canvas& canvas, const Camera& camera, const Point* corners, 
 void drawTree(gfx::Canvas& canvas, const Camera& camera, const Point& base, float height, std::uint32_t leaves,
               std::uint32_t trunk)
 {
-    const Projection low  = camera.project(base);
+    const Projection low = camera.project(base);
+    if (!low.visible) {
+        return;
+    }
     const Projection high = camera.project({base.x, base.y, base.z + height * 0.65F});
     const float radius    = height * 0.35F * high.scale;
-    if (!low.visible || !high.visible || radius > LargestSize || !onScreen(high.position, radius + 20.0F)) {
+    if (!high.visible || radius > LargestSize || !onScreen(high.position, radius + 20.0F)) {
         return;
     }
     if (radius < SmallestTree) {
         canvas.fillCircle(rounded(high.position.x), rounded(high.position.y), 1, leaves);
         return;
     }
-    canvas.drawWideLine(rounded(low.position.x), rounded(low.position.y), rounded(high.position.x),
-                        rounded(high.position.y), std::max(1.0F, radius * 0.2F), trunk);
+    // The leaves hide the rest.
+    const float side  = low.position.x - high.position.x;
+    const float down  = low.position.y - high.position.y;
+    const float whole = std::sqrt(side * side + down * down);
+    const float part  = whole > radius ? radius * 0.7F / whole : 0.0F;
+    canvas.drawWideLine(rounded(low.position.x), rounded(low.position.y), rounded(high.position.x + side * part),
+                        rounded(high.position.y + down * part), std::max(1.0F, radius * 0.2F), trunk);
     canvas.fillSmoothCircle(rounded(high.position.x), rounded(high.position.y), rounded(radius), leaves);
 }
 

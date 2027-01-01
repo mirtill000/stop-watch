@@ -26,7 +26,6 @@ constexpr float Radians     = 3.14159265F / 180.0F;
 constexpr float Behind      = 17.0F;
 constexpr float Above       = 4.5F;
 constexpr float LastSeconds = 6.0F;
-constexpr int RingParts     = 18;
 constexpr int GliderY       = 150;
 
 constexpr std::uint32_t Sky      = 0xCBE8F2;
@@ -160,13 +159,21 @@ void GliderGame::drawRing(gfx::Canvas& canvas, const Ring& ring, bool next) cons
     const float cosine    = std::cos(ring.heading * Radians);
     const float thickness = std::clamp(middle.scale * 0.55F, 1.2F, 7.0F);
     const auto color      = next ? NextRing : LateRing;
+    // A far one is round with fewer parts.
+    const float radius = ring.radius * middle.scale;
+    const int parts    = radius < 14.0F ? 10 : (radius < 26.0F ? 12 : 18);
+    const float turn   = 6.2831853F / static_cast<float>(parts);
+    const float turn_x = std::cos(turn);
+    const float turn_y = std::sin(turn);
+    float side         = ring.radius;
+    float up           = 0.0F;
     flight::Projection old;
-    for (int part = 0; part <= RingParts; ++part) {
-        const float angle = static_cast<float>(part) * 6.2831853F / RingParts;
-        const float side  = std::cos(angle) * ring.radius;
-        const auto seen   = _camera.project(
-            {ring.x + cosine * side, ring.y - sine * side, ring.height + std::sin(angle) * ring.radius});
-        const bool near = std::abs(seen.position.x) < 600.0F && std::abs(seen.position.y) < 600.0F;
+    for (int part = 0; part <= parts; ++part) {
+        const auto seen       = _camera.project({ring.x + cosine * side, ring.y - sine * side, ring.height + up});
+        const float next_side = side * turn_x - up * turn_y;
+        up                    = side * turn_y + up * turn_x;
+        side                  = next_side;
+        const bool near       = std::abs(seen.position.x) < 600.0F && std::abs(seen.position.y) < 600.0F;
         if (!seen.visible || !near) {
             old = {};
             continue;

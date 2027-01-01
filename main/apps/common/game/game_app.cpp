@@ -88,6 +88,7 @@ void GameApp::onOpen()
     _frame_time    = 0;
     _worst_frame   = 0;
     _sending_start = GetHAL().sendingCost();
+    _drawing_cost  = {};
     _last_frame    = 0;
     _game          = createGame();
     _game->start();
@@ -146,7 +147,10 @@ void GameApp::onRunning()
     const bool moving      = _state == State::Playing && _game->animating();
     if (_dirty || card_moving || moving || event != input::KeyEvent::None) {
         _dirty = card_moving || moving;
-        draw();
+        {
+            const frame_log::Timed timed(_drawing_cost, moving);
+            draw();
+        }
         GetHAL().presentGfx();
         if (_state == State::Playing) {
             _game->presented();
@@ -165,7 +169,8 @@ void GameApp::onClose()
     mclog::tagInfo(_info.name, "on close");
     GetHAL().useImmediateTouch(false);
     if (_frame_time > 0) {
-        frame_log::add(_info.name, _frames, _frame_time, _worst_frame, GetHAL().sendingCost().since(_sending_start));
+        frame_log::add(_info.name, _frames, _frame_time, _worst_frame, GetHAL().sendingCost().since(_sending_start),
+                       _drawing_cost.average());
         mclog::tagInfo(_info.name, "{} frames, {} fps, slowest {} ms", _frames, _frames * 1000U / _frame_time,
                        _worst_frame);
     }

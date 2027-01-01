@@ -24,7 +24,7 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 |---|---|---|---|
 | SW | Port to the StopWatch; the whole round glass (0.38.0) | first version started on the device (two photos of the user); 0.38.0 compiled and seen in the simulator | `docs/stopwatch.md`, `docs/ui/stopwatch/`; its tests are to do |
 | W2P | Games for two devices from the Captain (0.39.0): Duel, Sea Battle, Ring Pong, Safe Heist, Pet Visit, with ESP-NOW | compiled and seen in the simulator, also with a Captain; radio and motor never tried | `docs/two-player-games.md`, `docs/ui/two-players/` |
-| SP | Speed (0.40.0): only what changed goes to the panel, program in PSRAM, quicker buttons; on the device the games of 0.39.0 made 14-19 fps and the menu lagged | tried on the device: "it all works", Sky Glider and Safe Cracker 43 fps, Gyro Pong 37, Lighthouse 23; 0.40.1 with a faster Lighthouse compiled and seen in the simulator | `docs/speed.md` |
+| SP | Speed (0.40.0): only what changed goes to the panel, program in PSRAM, quicker buttons; on the device the games of 0.39.0 made 14-19 fps and the menu lagged | tried on the device: "it all works", Sky Glider and Safe Cracker 43 fps, Gyro Pong 37, Lighthouse 23; 0.40.1 with a faster Lighthouse and 0.43.1 with a faster Sky Glider (26 fps before) compiled and seen in the simulator | `docs/speed.md` |
 | OL | OLED display (0.41.0): full sharpness, black theme, Watch, Always On, moving pixels, Edge Light (O1-O6 chosen by the user) | compiled and seen in the simulator; colors, smoothness and consumption never judged on the device | `docs/oled.md`, `docs/ui/oled/` |
 | TB | Touch and buttons (0.42.0), requested after trying 0.41.x: lists and menus follow the finger, buttons in Moon Lander and Meteor Field, "Tap" instead of "OK", face Station, faster edges and landscapes, Sand Art and Beat Tap removed | compiled and seen in the simulator | `docs/touch-and-buttons.md`, `docs/speed.md`, `docs/ui/touch/` |
 | W2L | "Leave the game?" in the games for two (0.42.1), from the Captain `ce5f1e5`, with buttons for a finger | compiled and seen in the simulator, also with a Captain | `docs/two-player-games.md` |
@@ -71,13 +71,15 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 
 Update this section before every interruption: what is halfway, what blocks, next step.
 
-- **StopWatch, next step:** ok asked for the flash of 0.43.0 (it includes 0.42.x), then Sumo and Defuse (`docs/two-player-games.md`), the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
-  the clock right after being off (0.41.1, `docs/reliability.md`), fps of Sky Glider (it was 23 with 0.41.x) and Paper Pilot (33). The
+- **StopWatch, next step:** ok asked for the flash of 0.43.1 (it includes 0.42.x and 0.43.0), then Sumo and Defuse (`docs/two-player-games.md`), the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
+  the clock right after being off (0.41.1, `docs/reliability.md`); from Check-up, "Draw N, display M of K ms" of Sky Glider (26 fps before 0.43.1), Final Approach (34),
+  Paper Pilot (36), Lighthouse, Sumo and Defuse. If "Draw" is still most of Sky Glider: the two cores drawing half each, or texts (`docs/speed.md`). The
   user was asked nothing about O7 (neon games) and O8 (tear sync).
 - There is no OK key: texts say "Tap to ..." and "Hold ...", never "OK to ...".
 - What scrolls uses `Hal::takeDrag()` with `common/touch_scroll`, at each picture; the other screens get swipes as buttons. An action that
   is held in a motion game reads `Controls::anyHeld`, so that a real button does it too.
 - Large circles that fill the glass: `gfx::fillDiscs()`, each pixel once; what moves slowly: `Canvas::fillDot()`, without whole coordinates.
+- Sky and ground by rows: `gfx::BandPainter`. Two pixels at a time: `gfx::fillRow()`. Cost of drawing: count it in QEMU first, then ask for Check-up.
 - Smooth edges are drawn by `gfx::smooth` (`smooth_shapes.cpp`), not by the library. `Canvas::beginScreen()` for who covers every pixel by itself.
 - Everything draws on `gfx::Canvas` (`common/gfx/canvas.h`), never on `LGFX_Sprite`: with coordinates 0-239 it draws on 340x340 (games)
   or 466x466 pixels (`look::useSharpCanvas()`, chosen by the launcher). Pixel by pixel: `pixelX()`, `scale()`, `gfx::CanvasPixels`. A drawing

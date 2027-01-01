@@ -27,6 +27,41 @@ With 0.41.x, from the user:
 | Paper Pilot | 33 | 38 ms | 4 of 30 ms |
 | Sky Glider | 23 | 54 ms | 5 of 43 ms |
 
+After it, on 2027-01-01, from the user. The version was not told:
+
+| Game | Frames per second | Slowest picture |
+|---|---|---|
+| Marble Maze | 55 | 20 ms |
+| Mail Plane | 41 | 67 ms |
+| Paper Pilot | 36 | 31 ms |
+| Final Approach | 34 | 33 ms |
+| Sky Glider | 26 | 50 ms |
+
+## Sky Glider, 0.43.1
+
+Status: compiled and seen in the simulator, **not measured on the device**. The real drawing code ran in QEMU for 40 seconds of flight, with a
+pilot that goes through the rings. Thousands of instructions for a picture:
+
+| Part | 0.43.0 | 0.43.1 | How |
+|---|---|---|---|
+| Landscape | 531 | 186 | `gfx::BandPainter`: whole rows, two pixels at a time, and not what the round glass hides (a fifth) |
+| Rings | 350 | 223 | far ones with 10 or 12 parts instead of 18, sine and cosine only once |
+| Trees and fields | 290 | 236 | trunks only up to the leaves |
+| Glider | 206 | 118 | lines, below |
+| Points, time, boost | 173 | 155 | round rectangles, below |
+| Whole picture, average | 1587 | 945 | |
+| Whole picture, worst | 2051 | 1224 | |
+
+- Lines of `gfx::smooth`, for every screen: beside the line the distance needs no square root, and only the edges are calculated. Compared
+  with those before on 20000 random shapes: lines as wide at both ends and round rectangles are the same, at most one level of color apart;
+  18 lines with very different ends got a few pixels that were missing.
+- Landscape and trees are also those of Final Approach.
+- 1.6 million instructions are less than 10 ms at 240 MHz, but about 33 went to something else than the display. QEMU does not know the
+  waits for the large memory, where the canvas and the program are: they are probably the rest. So Check-up now tells
+  "Draw N, display M of K ms": what is left is moves, sensors, touch and sound.
+- Not the sound: the double precision of `audio.cpp` is used only when one starts.
+- Found and left: a text of four digits costs 50 thousand instructions, in `LVGLFont` of M5GFX. It is in every game.
+
 ## Edges and landscapes, 0.42.0
 
 Sky Glider went from 43 to 23. The cause was not established: the two versions were not compared on the same scene, and near the ground,
@@ -110,7 +145,7 @@ reminder. Same partitions, same data.
 | # | Test | If it fails |
 |---|---|---|
 | 1 | It starts, and how long it takes | `CONFIG_SPIRAM_XIP_FROM_PSRAM` |
-| 2 | Settings, Check-up after a few games: frames per second, and below them "Display N of M ms", the part of a picture that goes to the panel | if Display is the smaller part, what is left is drawing |
+| 2 | Settings, Check-up after a few games: frames per second, and below them "Draw N, display M of K ms": a picture in the canvas and its way to the panel | if Display is the smaller part, what is left is drawing |
 | 3 | Menu and dashboard: no pieces of the page before, also after the display was off, after five minutes in the dark and with the picture turned | `Shown` and `LcdShown.forget()` |
 | 4 | Buttons: a press is never counted twice | `DebounceMs` in `hal_button.cpp` |
 | 5 | Touch: the first tap after a while without touching, and swipes | `RarePollMs` in `hal_touch.cpp` |

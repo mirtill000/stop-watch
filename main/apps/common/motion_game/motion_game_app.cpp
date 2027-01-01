@@ -102,6 +102,7 @@ void MotionGameApp::onOpen()
     _frame_time     = 0;
     _worst_frame    = 0;
     _sending_start  = GetHAL().sendingCost();
+    _drawing_cost   = {};
     _game           = createGame();
     show(State::Title, GetHAL().millis());
 }
@@ -148,7 +149,10 @@ void MotionGameApp::onRunning()
     const bool moving = playing || _state == State::Hint || _state == State::Calibrating;
     if (_dirty || moving || !_card.done()) {
         _dirty = !_card.done();
-        draw(now);
+        {
+            const frame_log::Timed timed(_drawing_cost, playing);
+            draw(now);
+        }
         GetHAL().presentGfx();
     }
     if (playing) {
@@ -166,7 +170,8 @@ void MotionGameApp::onClose()
     mclog::tagInfo(_info.name, "on close");
     GetHAL().useImmediateTouch(false);
     if (_frame_time > 0) {
-        frame_log::add(_info.name, _frames, _frame_time, _worst_frame, GetHAL().sendingCost().since(_sending_start));
+        frame_log::add(_info.name, _frames, _frame_time, _worst_frame, GetHAL().sendingCost().since(_sending_start),
+                       _drawing_cost.average());
         mclog::tagInfo(_info.name, "{} frames, {} fps, slowest {} ms", _frames, framesPerSecond(), _worst_frame);
         GetHAL().logMemory(_info.name);
     }
@@ -251,8 +256,8 @@ void MotionGameApp::play(std::uint32_t now, input::KeyEvent event)
         _tapped = true;
         _held_since.reset();
     }
-    _previous        = _previous || event == input::KeyEvent::Previous;
-    _next            = _next || event == input::KeyEvent::Next;
+    _previous         = _previous || event == input::KeyEvent::Previous;
+    _next             = _next || event == input::KeyEvent::Next;
     const bool either = GetHAL().btnB.isPressed() || GetHAL().btnC.isPressed();
     const bool pause  = _info.pauseWithArrows
                             ? GetHAL().btnB.pressedFor(PauseBothMs) && GetHAL().btnC.pressedFor(PauseBothMs)

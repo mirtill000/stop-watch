@@ -10,6 +10,7 @@
 #include <M5GFX.h>
 #include <algorithm>
 #include <apps/common/gfx/canvas.h>
+#include <apps/common/gfx/fill_row.h>
 #include <cmath>
 
 namespace {
@@ -61,16 +62,17 @@ public:
         to   = std::min(to, right);
         if (from <= to && y >= top && y <= bottom) {
             auto* const row = _pixels.row(y);
-            std::fill(row + from, row + to + 1, _full);
+            fillPixels(row + from, to - from + 1);
         }
+    }
+    void fillPixels(Pixel* to, int count) const
+    {
+        static_assert(sizeof(Pixel) == sizeof(std::uint16_t));
+        gfx::fillRow(reinterpret_cast<std::uint16_t*>(to), count, _full.raw);
     }
     Pixel* row(int y) const
     {
         return _pixels.row(y);
-    }
-    const Pixel& full() const
-    {
-        return _full;
     }
 
     int left   = 0;
@@ -152,6 +154,7 @@ void drawWedgeWith(const Brush<Pixel>& brush, float ax, float ay, float bx, floa
     const float across  = bx - ax;
     const float down    = by - ay;
     const float inverse = 1.0F / (across * across + down * down);
+    const float length  = std::sqrt(inverse);
     const float change  = start - end;
     const float reach   = start + 0.5F;
     // What is surely full, or surely empty, does not need a square root.
@@ -161,36 +164,70 @@ void drawWedgeWith(const Brush<Pixel>& brush, float ax, float ay, float bx, floa
     const float slope    = sloped ? across / down : 0.0F;
     const float halfWide = sloped ? widest * std::sqrt(1.0F + slope * slope) + 1.0F : 0.0F;
     for (int y = top; y <= bottom; ++y) {
-        int from          = left;
-        int to            = right;
-        const float dy    = static_cast<float>(y) - ay;
+        int from       = left;
+        int to         = right;
+        const float dy = static_cast<float>(y) - ay;
         if (sloped) {
             const float middle = ax + dy * slope;
             from               = std::max(from, static_cast<int>(std::floor(middle - halfWide)));
             to                 = std::min(to, static_cast<int>(std::ceil(middle + halfWide)));
         }
         auto* const row = brush.row(y);
-        bool inside     = false;
-        for (int x = from; x <= to; ++x) {
-            const float dx      = static_cast<float>(x) - ax;
-            const float along   = std::clamp((dx * across + dy * down) * inverse, 0.0F, 1.0F);
-            const float aside_x = dx - across * along;
-            const float aside_y = dy - down * along;
+        // How much of a pixel is inside: full from 1.
+        const auto coverAt = [&](int x) {
+            const float dx    = static_cast<float>(x) - ax;
+            const float along = (dx * across + dy * down) * inverse;
+            if (along >= 0.0F && along <= 1.0F) {
+                // Beside the line: the distance needs no square root.
+                const float cover = reach - along * change - std::abs(dx * down - dy * across) * length;
+                return cover <= LeastCover ? 0.0F : (cover > FullCover ? 1.0F : cover);
+            }
+            const float aside_x = along < 0.0F ? dx : dx - across;
+            const float aside_y = along < 0.0F ? dy : dy - down;
             const float square  = aside_x * aside_x + aside_y * aside_y;
-            const float most    = reach - along * change;
+            const float most    = along < 0.0F ? reach : reach - change;
             const float empty   = most - LeastCover;
             if (empty <= 0.0F || square >= empty * empty) {
-                if (inside) {
-                    break;
-                }
-                continue;
+                return 0.0F;
             }
-            inside           = true;
             const float full = most - FullCover;
-            if (full > 0.0F && square < full * full) {
-                row[x] = brush.full();
-            } else {
-                brush.mix(row[x], std::min(most - std::sqrt(square), 1.0F));
+            return full > 0.0F && square < full * full ? 1.0F : std::min(most - std::sqrt(square), FullCover);
+        };
+        // From both sides up to what is full: a line as wide at both ends has no holes, and the rest is not calculated.
+        bool inside = false;
+        int x       = from;
+        for (; x <= to; ++x) {
+            const float cover = coverAt(x);
+            if (cover == 1.0F) {
+                break;
+            }
+            if (cover > 0.0F) {
+                inside = true;
+                brush.mix(row[x], cover);
+            } else if (inside) {
+                x = to + 1;
+            }
+        }
+        for (; to > x; --to) {
+            const float cover = coverAt(to);
+            if (cover == 1.0F) {
+                break;
+            }
+            if (cover > 0.0F) {
+                brush.mix(row[to], cover);
+            }
+        }
+        if (change == 0.0F) {
+            brush.fillPixels(row + x, to - x + 1);
+            continue;
+        }
+        // With two different ends the edge can come back in the middle.
+        for (; x <= to; ++x) {
+            const float cover = coverAt(x);
+            if (cover == 1.0F) {
+                brush.fillPixels(row + x, 1);
+            } else if (cover > 0.0F) {
+                brush.mix(row[x], cover);
             }
         }
     }
@@ -219,8 +256,7 @@ void fillRoundRect(Canvas& canvas, int x, int y, int width, int height, int radi
     if (width <= 0 || height <= 0) {
         return;
     }
-    with(canvas, color,
-         [&](const auto& brush) { fillRoundRectWith(brush, x, y, width, height, std::max(0, radius)); });
+    with(canvas, color, [&](const auto& brush) { fillRoundRectWith(brush, x, y, width, height, std::max(0, radius)); });
 }
 
 void drawWedge(Canvas& canvas, float ax, float ay, float bx, float by, float start, float end, std::uint32_t color)

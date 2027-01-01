@@ -68,7 +68,8 @@ std::vector<CheckupPart> checkup()
     for (const auto& game : frame_log::games()) {
         games.lines.push_back(game.name + ": " + std::to_string(game.framesPerSecond) + ", slowest " +
                               std::to_string(game.slowestMs) + " ms");
-        games.lines.push_back("Display " + std::to_string((game.sendingUs + 500) / 1000) + " of " +
+        games.lines.push_back("Draw " + std::to_string((game.drawingUs + 500) / 1000) + ", display " +
+                              std::to_string((game.sendingUs + 500) / 1000) + " of " +
                               std::to_string(1000 / std::max(1, game.framesPerSecond)) + " ms");
     }
     if (games.lines.empty()) {

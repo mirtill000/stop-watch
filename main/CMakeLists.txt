@@ -63,6 +63,7 @@ set_source_files_properties(
     "apps/app_sound_maker/synth.cpp"
     "apps/app_spectrum/spectrum.cpp"
     "apps/app_tuner/pitch.cpp"
+    "apps/common/gfx/bands.cpp"
     "apps/common/gfx/canvas.cpp"
     "apps/common/gfx/discs.cpp"
     "apps/common/gfx/fill_polygon.cpp"

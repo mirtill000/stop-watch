@@ -143,6 +143,7 @@ void DuoGameApp::onOpen()
     _frame_time    = 0;
     _worst_frame   = 0;
     _sending_start = GetHAL().sendingCost();
+    _drawing_cost  = {};
     _radio         = false;
     _session       = {};
     _game          = createGame();
@@ -197,7 +198,10 @@ void DuoGameApp::onRunning()
     if (_dirty || playing || (!still && now - _drawn_at >= FrameMs)) {
         _dirty    = false;
         _drawn_at = now;
-        draw(now);
+        {
+            const frame_log::Timed timed(_drawing_cost, playing && !paused());
+            draw(now);
+        }
         GetHAL().presentGfx();
         if (playing && !paused()) {
             _game->shown(gameTime(GetHAL().millis()));
@@ -213,7 +217,8 @@ void DuoGameApp::onClose()
 {
     mclog::tagInfo(_info.name, "on close");
     if (_frame_time > 0) {
-        frame_log::add(_info.name, _frames, _frame_time, _worst_frame, GetHAL().sendingCost().since(_sending_start));
+        frame_log::add(_info.name, _frames, _frame_time, _worst_frame, GetHAL().sendingCost().since(_sending_start),
+                       _drawing_cost.average());
         GetHAL().logMemory(_info.name);
     }
     if (_game != nullptr) {

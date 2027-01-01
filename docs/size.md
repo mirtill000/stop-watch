@@ -56,6 +56,7 @@ Minimum heap measured on the device; the simulator does not test it.
 | 0.42.0, touch and buttons (`docs/touch-and-buttons.md`) | 3562096 | 5242880 (ota_0 / ota_1) | 67.9% | in Check-up: to report | to report |
 | 0.42.1, question before leaving a game for two (`docs/two-player-games.md`) | 3563152 | 5242880 (ota_0 / ota_1) | 68.0% | in Check-up: to report | to report |
 | 0.43.0, Sumo and Defuse (`docs/two-player-games.md`) | 3601872 | 5242880 (ota_0 / ota_1) | 68.7% | in Check-up: to report | to report |
+| 0.43.1, Sky Glider faster (`docs/speed.md`) | 3606464 | 5242880 (ota_0 / ota_1) | 68.8% | in Check-up: to report | to report |
 
 Since Phase 2 the firmware writes the minimum heap in the serial log 15 s after startup (`HAL-OTA: running ...`).
 When Wi-Fi Scan closes it writes the free internal heap, the largest block and the minimum (`HAL-WIFI-SCAN: stopped ...`): these
