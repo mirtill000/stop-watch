@@ -16,11 +16,9 @@ Codes W are games between two devices: `docs/two-devices.md`.
 Codes P, games as engaging as Tiny Planet, Safe Cracker, Sea Battle, Sumo and Defuse, the best ones for the user. **Done, 0.44.0:** P1 Deep Dive, P6 Blind
 Pilot, P7 Liar's Dice, P8 Tug of Worlds. Still to choose:
 
-- P2 (N) Black Hole: a hole under a city seen from above, that swallows benches, then cars, houses and towers.
 - P3 (N) Lock Pick: turn the device to find the angle, hold to force it; when it shakes it is the wrong place.
 - P4 (N) Swarm: a firefly gathers the others and brings them to a lighthouse; bats take some away.
 - P5 (N) Submarine Hunt, for two: the sonar tells where the other one is, and where this one is too.
-- P9 (N) Spy Code, for two: guess the combination set by the other one with the dial.
 
 ## Second series, after 0.23.0
 
@@ -63,9 +61,6 @@ The codes are for choosing: D Daily, L Lab, T Tools, G Games, S system.
 - G5 (N) Minefield: minesweeper with the buttons.
 - G6 (N) Picture Cross: hidden pictures to uncover with numbers.
 - G7 (N) Sea Battle: battleship between two Capitanos by infrared.
-- G8 (E) Marble Maze: ever new mazes and hard levels.
-- G9 (E) Flying games: the ghost of your own best flight.
-- G10 (E) Pet: grows with your steps, has objects and small games.
 - **Done, 0.24.0.** S1 (E) Power saving: processor at rest with the display off, to last longer.
 - S2 (E) LED for notifications, with brightness and silence at night (see below).
 - **Done, 0.24.0.** S3 (E) Dashboard: more tiles, to choose and scroll.

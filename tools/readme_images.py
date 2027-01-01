@@ -22,7 +22,7 @@ STRIPS = {
     "control": ["ble_remote", "universal", "quick_keys", "remote", "ir_analyzer"],
     "lab": ["wifi_scan", "wifi_guard", "lan_devices", "lan_ports", "ble_trackers"],
     "tools": ["tuner", "spectrum", "tone", "stopwatch", "angle"],
-    "games-motion": ["tiny_planet", "gone_fishing", "moon_lander", "safe_cracker", "tea_time"],
+    "games-motion": ["tiny_planet", "black_hole", "moon_lander", "safe_cracker", "tea_time"],
     "games-flying": ["paper_pilot", "sky_glider", "mail_plane", "final_approach", "flight_school"],
     "games-classics": ["snake", "bricks", "2048", "your_turn", "pet"],
     "games-two": ["sea_battle", "sumo", "defuse", "tug_of_worlds", "blind_pilot"],

@@ -26,6 +26,7 @@ answer, go on with the game. Meanwhile it is paused on both, and the other one r
 | **Sea Battle** (W3) | 7x7 sea, ships of 4, 3, 2 and 2 that never touch; who hits shoots again | arrows for another fleet; slide a finger to aim, then the button Fire; the two buttons move the aim by one square |
 | **Ring Pong** (W12) | a round field, everyone defends the nearer half; the first to five points | turn the device |
 | **Sumo** (W4) | two marbles on a table that shrinks: push the other one out; the first to three points | tilt; the yellow or the blue button is a dash, a touch too |
+| **Spy Code** (P9) | hide four numbers from 1 to 6, then open the code of the other one: each try tells how many are in place and how many are elsewhere; eight tries | tap a number on the edge; the buttons change it, "Try" sends |
 | **Safe Heist** (W8) | one turns the dial of Safe Cracker without hints, the other one feels the clicks and says stop | turn, OK; OK says stop |
 | **Defuse** (W7) | together: one has the bomb, the other one its manual, and they talk; then they change | tap to choose, tap again to press; or arrows and a tap |
 | **Blind Pilot** (P6) | together: one steers a submarine without seeing, the other one has the chart and tells the way; then they change | tilt; with the chart, a tap lights up the sea for the pilot |
@@ -40,6 +41,9 @@ answer, go on with the game. Meanwhile it is paused on both, and the other one r
 - **Pet Visit:** the pet at home stays saved, and gets what happens to the copy that travels. When the link breaks everybody is at
   home: nothing is lost or doubled. An egg can only host.
 
+- **Spy Code**, since 0.49.0: both hide a code in 45 seconds and try at the same time, 60 seconds for each try. Who opens the other one
+  with fewer tries wins; with the same tries, who took less time. Seen with two simulators, also with 40% of the messages lost. The
+  Captain needs the same game to play it (`GameId::SpyCode`, after Tug of Worlds).
 - **Sumo**, since 0.43.0 (Captain 0.39.0, `6840e7b`): everyone is below, in blue. Both devices move everything, so the own marble answers at
   once; only the host decides who falls, and it waits before its own push as long as that of the guest travels. The dash is ready again after
   2.5 seconds, when the ring around the marble is gold; it goes where the hand tilts, or to the other marble if it is flat.
@@ -122,6 +126,7 @@ changes a message increases `ProtocolVersion`, so that an older firmware says "A
 | Ring Pong | 1, x, y, landing, speed (each 2 bytes, 1/50); 2, balls missed | angle of the paddle |
 | Safe Heist | 1, events of `safe_rules.h`, safes, score (2 bytes); 2 stop | clicks, nearness, on the number, alarm, found, seconds |
 | Sumo | 1, bout, push of the dash (x, y, each 1/100); 2, bout, 1 if the host fell, points of the host, of the guest | host: bout, seconds (2 bytes, 1/20), its marble and the other one (x, y 1/50, speeds 1/20, each 2 bytes), its push, step, round trip (1/10 of a step); guest: bout, push, last step of the host |
+| Spy Code | 1, the four numbers of the own code; 2, try (from 1), its four numbers, time so far (2 bytes, tenths of a second) | both the same: each one checks the tries on its own device |
 | Defuse | 1, events of `defuse_rules.h`, parts done, mistakes, tenths of a second left (2 bytes) | parts done, mistakes, tenths left (2 bytes) |
 | Blind Pilot | 1 light; 2 what happened: event, mines gone (3 bytes), chests, hull, time | pilot: place, speed, time, every 3 steps |
 | Liar's Dice | 1 hand, count, face; 2 hand, liar | none |
@@ -182,6 +187,7 @@ None of these is reported one by one. Both devices need their firmware; ask the 
 | Ring Pong, three games | the ball never jumps back for more than a moment |
 | Sumo, three games, then with the roles of host and guest exchanged | the marbles never jump, nobody wins because of the device; the tilt is right; the two buttons are easy to reach |
 | Defuse, two bombs, one each role | the manual can be read aloud, the time is right, a finger takes the wire it wants |
+| Spy Code, two games | both see the same result; the marks are understood without reading; 60 seconds for a try are enough |
 | Blind Pilot, two rounds, one each role | the way can be told in time; the near mine is felt before it is hit; "up" is the same on both |
 | Liar's Dice, a match | a finger takes the face it wants; a shake rolls; the two counts agree |
 | Tug of Worlds, a match, then with host and guest exchanged | nobody is eaten from afar; the worlds are at the same place on both |

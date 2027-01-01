@@ -42,6 +42,27 @@ counts as level. Without the sensor it is played as before, with the buttons.
 Tests on the device: tilt direction, sliding not too easy, rocking without mistakes, shaking; that it does not get dizzy during
 normal play.
 
+## Pet, steps and things, version 0.49.0
+
+Requested by the user. Compiled and seen in the simulator; **the step counter was never tried on the device**. Screenshots in
+`docs/ui/new-games/` (`pet-*.png`).
+
+- **Steps**: the motion sensor (BMI270) counts them by itself, with the display off and the processor asleep. `pet_steps.*` reads it every 10
+  minutes, when Pet opens and before Power Off. Only once there is a pet, and with Settings, Battery, Count Steps (on at first). The
+  gyroscope is off and the accelerometer works at 50 Hz in its saving mode: how much it uses was not measured. What was walked since the last
+  reading is lost if the device is turned off with its button.
+- **Growth**: 4000 steps are worth one more day of age, twice a day at most. The day of birth moves back, so the saved pet and the
+  messages of Pet Visit are the same as before.
+- **Stars**: one every 500 steps; from the games at most 10 a day (3 catches, 3 berries or one cup found give one).
+- **Shop**: six things to wear (one on the head at a time) and five for the room, from 8 to 120 stars. They are seen on the dashboard too, not in Pet Visit.
+- **Games**: Ball as before, Berries (20 seconds, tilt to run under them, a chili stops it) and Cups (five rounds; tap the cup, or the
+  buttons and a tap). The home button goes back to the room.
+- Code: `pet_home.*` (stars, steps, things, text `pet_home`) and `pet_games.*`, without hardware, in `tests/pet_test.cpp`. Simulator:
+  `CHAIN_CAPTAIN_SIMU_STEPS`.
+
+To try: 200 steps counted by hand against those shown, in the pocket and at the wrist; the standby of a night with Count Steps on and off
+(Settings, Battery, Last standby); that the games with motion answer as before after the count.
+
 ## Dashboard
 
 - It is the first screen, inside the launcher. PREV/NEXT choose among Menu, Weather and Pet, OK opens, and the bar at the

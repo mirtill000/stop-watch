@@ -29,11 +29,12 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 | TB | Touch and buttons (0.42.0), requested after trying 0.41.x: lists and menus follow the finger, buttons in Moon Lander and Meteor Field, "Tap" instead of "OK", face Station, faster edges and landscapes, Sand Art and Beat Tap removed | compiled and seen in the simulator | `docs/touch-and-buttons.md`, `docs/speed.md`, `docs/ui/touch/` |
 | W2L | "Leave the game?" in the games for two (0.42.1), from the Captain `ce5f1e5`, with buttons for a finger | compiled and seen in the simulator, also with a Captain | `docs/two-player-games.md` |
 | W2S | Sumo and Defuse for two (0.43.0), from the Captain 0.39.0 (`6840e7b`), drawn for the round glass | compiled and seen in the simulator, also with a Captain and a bad radio | `docs/two-player-games.md` |
-| P | Games chosen by the user (0.44.0): Deep Dive alone, Blind Pilot, Liar's Dice and Tug of Worlds for two | compiled and seen in the simulator, with two StopWatch; not with a Captain, that does not have them yet | `docs/motion-games.md` 13, `docs/two-player-games.md`; P2-P5 and P9 in `docs/ideas.md` |
+| P | Games chosen by the user (0.44.0): Deep Dive alone, Blind Pilot, Liar's Dice and Tug of Worlds for two | compiled and seen in the simulator, with two StopWatch; not with a Captain, that does not have them yet | `docs/motion-games.md` 13, `docs/two-player-games.md`; P3-P5 in `docs/ideas.md` |
 | TP | A more precise finger (0.45.0), requested by the user: aim that follows the finger and Fire in Sea Battle, place where the finger settles, touch chip read by its own task, only the buttons wake from standby (T1, T2, T5) | compiled and seen in the simulator, that has no touch chip: the task is only compiled | `docs/touch-and-buttons.md` |
 | SG | Sharp games (0.46.0), after "some look stretched" of the user: the games for two and Deep Dive with all the pixels of the panel, round StopWatch in the instructions | compiled and seen in the simulator, also with a Captain; speed on the device to be measured | `docs/oled.md` |
 | EV | What was good for some apps, for all (0.47.0), requested by the user: all the pixels in every game and in Aquarium and Snow Globe, quicker texts, polygons and turned pictures, vibration in the games played alone, taps that count wherever they are | compiled and seen in the simulator; speed, touch and motor on the device to be tried | `docs/everywhere.md`, `docs/ui/everywhere/` |
 | QW | Quiet work (0.48.0), requested by the user: short messages to the power chip and the motor, 30 pictures a second while searching, quicker transparent rectangles, fades of Settings, Quick Notes and Level back, leaf of Pet | compiled and seen in the simulator, that has neither the chips nor the motor | `docs/quiet-work.md` |
+| N1 | New games and games renewed (0.49.0), chosen by the user: Black Hole, Spy Code for two, Marble Maze always new and with a hard level, ghost of the best flight, Pet that grows with the steps, with a shop and two more small games | compiled and seen in the simulator, Spy Code with two StopWatch; the step counter is only compiled | `docs/motion-games.md` 14, `docs/two-player-games.md`, `docs/phases-4-6.md`, `docs/phase-8.md`, `docs/ui/new-games/` |
 | 0 | Original simulator | seen in the simulator | 8 screens in `docs/ui/original/` |
 | 0 | Original firmware | compiled | 2476912 bytes, `dependencies.lock` unchanged |
 | 0 | 16 MB backup and `docs/restore.md` | tried on the device | `Backup OK` reported by the user; SHA-256 not given; restore not tried |
@@ -79,13 +80,16 @@ Update this section before every interruption: what is halfway, what blocks, nex
 - **Liked best by the user:** Tiny Planet and Safe Cracker alone; Sea Battle, Sumo and Defuse for two. New games must look for the same thing.
 - **0.44.0:** the Captain has the same four games since its commit `1e1af15`. To do: try a StopWatch with a Captain
   (`DUO_SECOND`). The ids are in the order `BlindPilot, LiarsDice, TugOfWorlds` of `link_session.h`, the same `ProtocolVersion`. Tests in `docs/two-player-games.md`.
-- **StopWatch, next step:** flash of 0.48.0 (`docs/quiet-work.md`, ok asked; it includes 0.47.0 of `docs/everywhere.md`, 0.46.1, 0.46.0, 0.45.0, 0.44.0, 0.42.x and 0.43.x), then Sumo and Defuse (`docs/two-player-games.md`), the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
+- **StopWatch, next step:** flash of 0.49.0 (ok asked; it includes 0.48.0 of `docs/quiet-work.md`, 0.47.0 of `docs/everywhere.md`, 0.46.1, 0.46.0, 0.45.0, 0.44.0, 0.42.x and 0.43.x), then Sumo and Defuse (`docs/two-player-games.md`), the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
   the clock right after being off (0.41.1, `docs/reliability.md`); from Check-up, "Draw N, display M of K ms" of Sky Glider (26 fps before 0.43.1), Final Approach (34),
   Paper Pilot (36), Lighthouse, Sumo and Defuse. If "Draw" is still most of Sky Glider: the two cores drawing half each, or texts (`docs/speed.md`). The
   user was asked nothing about O7 (neon games) and O8 (tear sync).
 - **0.45.0:** ok asked for its flash, that includes 0.44.0. Not chosen: T3 (a tap opens the row that is touched, in lists, Settings and dashboard: now the left part is PREV) and T4 (Touch Test
   with calibration and millimeters). M5GFX tells that the CST820 gives 0-233, the firmware of M5Stack uses it as 0-465 as here: if somebody has a touch that is all in a corner, it is that.
 - The touch chip belongs to its task (`hal_touch.cpp`, `ChipLock`); the readings arrive with `touchTake()`. While the finger counts for its place the answer comes when it leaves.
+- **0.49.0:** `GameId::SpyCode` is the last of the list, same `ProtocolVersion`: the Captain must add it at the same place (prompt given to the user).
+  To ask: are the steps counted right (`Hal::stepCount()`, `app_pet/pet_steps.*`), and the standby with Count Steps. A flying game is a
+  `flight::GhostGame`; `MotionGame::choosePage()` tells which title page was chosen. The saved `pet` text and Pet Visit did not change: the rest is in `pet_home`.
 - **0.48.0:** what is read from the power chip often goes through `pmicRead()` of `hal_power.cpp`, never the library, that waits 50 ms after a lost message. The red
   button only with `readPowerButton()` and `takePowerButtonPress()`: reading it makes the chip forget the press. Screens where only a dot moves use
   `common::FrameLimit`.
@@ -161,7 +165,7 @@ Update this section before every interruption: what is halfway, what blocks, nex
   too), `common/connection` (Wi-Fi on demand), `common/network_join` (password, test and saving of a network) and `network_consent` (confirmation per network, needed by Ping too),
   `common/qr_view`, `common/web`, `common/ble`, `Hal::httpGet`/`httpPost`/`httpUpload`, `common/text_view` (long text, with
   accents), `common/text_file`, `Hal::startWebForm`/`startWebSite`, `Hal::loadAppText`/`saveAppText` (NVS).
-- Simulator: `CHAIN_CAPTAIN_SIMU_WIFI_SCAN`, `_BLE_SCAN`, `_HTTP`, `_POST`, `_POST_BODY`, `_FORM`, `_NO_WIFI`, `_WEATHER_CODE`,
+- Simulator: `CHAIN_CAPTAIN_SIMU_STEPS` (steps of the day, all at once), `_WIFI_SCAN`, `_BLE_SCAN`, `_HTTP`, `_POST`, `_POST_BODY`, `_FORM`, `_NO_WIFI`, `_WEATHER_CODE`,
   `_NTP` (time of the network, seconds since 1970), `_TIMEZONE`, `_CRASH`, `_APP` (opens an app by its name; alarms do not ring), `_GUARD`, `_BLE_REMOTE`, `_UPLOAD`, `_MEMO`, `_JOIN`, `_IRDB`, `_IR`, `_NOISE`, `_I2C`, `_LAN_NEW`, `_WAKE_LOG`, `_REST` (=1: on
   battery, the log tells when it rests), `_SCREENSAVER` (its identifier), `_SCREEN_OFF` and `_SPLASH` (seconds), `_SPEED` (how much faster time goes with the display off), `_CLOCK` (startup time, seconds since 1970); the
   step `wifi:high` of `tools/simu_shot.py`, after the app opens, simulates the connection. `SIMU_SHOT_STORAGE` gives a starting
