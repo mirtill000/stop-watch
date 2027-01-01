@@ -30,6 +30,7 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 | W2L | "Leave the game?" in the games for two (0.42.1), from the Captain `ce5f1e5`, with buttons for a finger | compiled and seen in the simulator, also with a Captain | `docs/two-player-games.md` |
 | W2S | Sumo and Defuse for two (0.43.0), from the Captain 0.39.0 (`6840e7b`), drawn for the round glass | compiled and seen in the simulator, also with a Captain and a bad radio | `docs/two-player-games.md` |
 | P | Games chosen by the user (0.44.0): Deep Dive alone, Blind Pilot, Liar's Dice and Tug of Worlds for two | compiled and seen in the simulator, with two StopWatch; not with a Captain, that does not have them yet | `docs/motion-games.md` 13, `docs/two-player-games.md`; P2-P5 and P9 in `docs/ideas.md` |
+| TP | A more precise finger (0.45.0), requested by the user: aim that follows the finger and Fire in Sea Battle, place where the finger settles, touch chip read by its own task, only the buttons wake from standby (T1, T2, T5) | compiled and seen in the simulator, that has no touch chip: the task is only compiled | `docs/touch-and-buttons.md` |
 | 0 | Original simulator | seen in the simulator | 8 screens in `docs/ui/original/` |
 | 0 | Original firmware | compiled | 2476912 bytes, `dependencies.lock` unchanged |
 | 0 | 16 MB backup and `docs/restore.md` | tried on the device | `Backup OK` reported by the user; SHA-256 not given; restore not tried |
@@ -75,10 +76,13 @@ Update this section before every interruption: what is halfway, what blocks, nex
 - **Liked best by the user:** Tiny Planet and Safe Cracker alone; Sea Battle, Sumo and Defuse for two. New games must look for the same thing.
 - **0.44.0:** the prompt for the same four games on the Captain was given in chat. When it has them: try a StopWatch with a Captain
   (`DUO_SECOND`). The ids are in the order `BlindPilot, LiarsDice, TugOfWorlds` of `link_session.h`, the same `ProtocolVersion`. Tests in `docs/two-player-games.md`.
-- **StopWatch, next step:** ok asked for the flash of 0.44.0 (it includes 0.42.x and 0.43.x), then Sumo and Defuse (`docs/two-player-games.md`), the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
+- **StopWatch, next step:** flash of 0.45.0 (it includes 0.44.0, 0.42.x and 0.43.x), then Sumo and Defuse (`docs/two-player-games.md`), the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
   the clock right after being off (0.41.1, `docs/reliability.md`); from Check-up, "Draw N, display M of K ms" of Sky Glider (26 fps before 0.43.1), Final Approach (34),
   Paper Pilot (36), Lighthouse, Sumo and Defuse. If "Draw" is still most of Sky Glider: the two cores drawing half each, or texts (`docs/speed.md`). The
   user was asked nothing about O7 (neon games) and O8 (tear sync).
+- **0.45.0:** ok asked for its flash, that includes 0.44.0. Not chosen: T3 (a tap opens the row that is touched, in lists, Settings and dashboard: now the left part is PREV) and T4 (Touch Test
+  with calibration and millimeters). M5GFX tells that the CST820 gives 0-233, the firmware of M5Stack uses it as 0-465 as here: if somebody has a touch that is all in a corner, it is that.
+- The touch chip belongs to its task (`hal_touch.cpp`, `ChipLock`); the readings arrive with `touchTake()`. While the finger counts for its place the answer comes when it leaves.
 - There is no OK key: texts say "Tap to ..." and "Hold ...", never "OK to ...".
 - What scrolls uses `Hal::takeDrag()` with `common/touch_scroll`, at each picture; the other screens get swipes as buttons. An action that
   is held in a motion game reads `Controls::anyHeld`, so that a real button does it too.
