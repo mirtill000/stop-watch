@@ -71,6 +71,8 @@ set(CHAIN_CAPTAIN_ASSET_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_lan_devices_sharp.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_lan_ports.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_lan_ports_sharp.c"
+    "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_liars_dice.c"
+    "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_liars_dice_sharp.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_light.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_light_sharp.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_lighthouse.c"

@@ -65,6 +65,8 @@ extern const gfx_image_dsc_t image_app_lan_devices;
 extern const gfx_image_dsc_t image_app_lan_devices_sharp;
 extern const gfx_image_dsc_t image_app_lan_ports;
 extern const gfx_image_dsc_t image_app_lan_ports_sharp;
+extern const gfx_image_dsc_t image_app_liars_dice;
+extern const gfx_image_dsc_t image_app_liars_dice_sharp;
 extern const gfx_image_dsc_t image_app_light;
 extern const gfx_image_dsc_t image_app_light_sharp;
 extern const gfx_image_dsc_t image_app_lighthouse;
