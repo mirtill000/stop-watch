@@ -13,6 +13,15 @@ Codes F are ideas from the Unleashed firmware. **Done, 0.35.0:** F1 known protoc
 
 Codes W are games between two devices: `docs/two-devices.md`.
 
+Codes P, games as engaging as Tiny Planet, Safe Cracker, Sea Battle, Sumo and Defuse, the best ones for the user. **Done, 0.44.0:** P1 Deep Dive, P6 Blind
+Pilot, P7 Liar's Dice, P8 Tug of Worlds. Still to choose:
+
+- P2 (N) Black Hole: a hole under a city seen from above, that swallows benches, then cars, houses and towers.
+- P3 (N) Lock Pick: turn the device to find the angle, hold to force it; when it shakes it is the wrong place.
+- P4 (N) Swarm: a firefly gathers the others and brings them to a lighthouse; bats take some away.
+- P5 (N) Submarine Hunt, for two: the sonar tells where the other one is, and where this one is too.
+- P9 (N) Spy Code, for two: guess the combination set by the other one with the dial.
+
 ## Second series, after 0.23.0
 
 The codes are for choosing: D Daily, L Lab, T Tools, G Games, S system.
@@ -122,7 +131,7 @@ Done in 0.20.0: Night Clock, Stopwatch, Tuner, Spectrum, Light, the protractor a
 3. (N) Trophies: medals and records of all the games in one place.
 4. (N) Daily Challenge: one game a day, the same for everyone, with a streak of days.
 5. (N) Captain's Voyage: a sailing boat among islands, with the wind to use.
-6. (N) Deep Dive: a submarine in the dark, with sonar.
+6. **Done, 0.44.0.** (N) Deep Dive: a submarine in the dark, with sonar.
 7. (N) Mini Golf: tilt to aim, flick to shoot.
 8. (N) Pinball: PREV/NEXT for the flippers, a shake to nudge.
 9. (N) Beat Tap: rhythm with the three buttons.

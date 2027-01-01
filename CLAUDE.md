@@ -29,6 +29,7 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 | TB | Touch and buttons (0.42.0), requested after trying 0.41.x: lists and menus follow the finger, buttons in Moon Lander and Meteor Field, "Tap" instead of "OK", face Station, faster edges and landscapes, Sand Art and Beat Tap removed | compiled and seen in the simulator | `docs/touch-and-buttons.md`, `docs/speed.md`, `docs/ui/touch/` |
 | W2L | "Leave the game?" in the games for two (0.42.1), from the Captain `ce5f1e5`, with buttons for a finger | compiled and seen in the simulator, also with a Captain | `docs/two-player-games.md` |
 | W2S | Sumo and Defuse for two (0.43.0), from the Captain 0.39.0 (`6840e7b`), drawn for the round glass | compiled and seen in the simulator, also with a Captain and a bad radio | `docs/two-player-games.md` |
+| P | Games chosen by the user (0.44.0): Deep Dive alone, Blind Pilot, Liar's Dice and Tug of Worlds for two | compiled and seen in the simulator, with two StopWatch; not with a Captain, that does not have them yet | `docs/motion-games.md` 13, `docs/two-player-games.md`; P2-P5 and P9 in `docs/ideas.md` |
 | 0 | Original simulator | seen in the simulator | 8 screens in `docs/ui/original/` |
 | 0 | Original firmware | compiled | 2476912 bytes, `dependencies.lock` unchanged |
 | 0 | 16 MB backup and `docs/restore.md` | tried on the device | `Backup OK` reported by the user; SHA-256 not given; restore not tried |
@@ -71,7 +72,10 @@ States: `to do`, `in progress`, `compiled`, `seen in the simulator`, `tried on t
 
 Update this section before every interruption: what is halfway, what blocks, next step.
 
-- **StopWatch, next step:** ok asked for the flash of 0.43.1 (it includes 0.42.x and 0.43.0), then Sumo and Defuse (`docs/two-player-games.md`), the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
+- **Liked best by the user:** Tiny Planet and Safe Cracker alone; Sea Battle, Sumo and Defuse for two. New games must look for the same thing.
+- **0.44.0:** the prompt for the same four games on the Captain was given in chat. When it has them: try a StopWatch with a Captain
+  (`DUO_SECOND`). The ids are in the order `BlindPilot, LiarsDice, TugOfWorlds` of `link_session.h`, the same `ProtocolVersion`. Tests in `docs/two-player-games.md`.
+- **StopWatch, next step:** ok asked for the flash of 0.44.0 (it includes 0.42.x and 0.43.x), then Sumo and Defuse (`docs/two-player-games.md`), the tests of 0.42.0 (`docs/touch-and-buttons.md`) and those of `docs/oled.md`. To ask: is
   the clock right after being off (0.41.1, `docs/reliability.md`); from Check-up, "Draw N, display M of K ms" of Sky Glider (26 fps before 0.43.1), Final Approach (34),
   Paper Pilot (36), Lighthouse, Sumo and Defuse. If "Draw" is still most of Sky Glider: the two cores drawing half each, or texts (`docs/speed.md`). The
   user was asked nothing about O7 (neon games) and O8 (tear sync).

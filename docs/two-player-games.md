@@ -28,6 +28,9 @@ answer, go on with the game. Meanwhile it is paused on both, and the other one r
 | **Sumo** (W4) | two marbles on a table that shrinks: push the other one out; the first to three points | tilt; the yellow or the blue button is a dash, a touch too |
 | **Safe Heist** (W8) | one turns the dial of Safe Cracker without hints, the other one feels the clicks and says stop | turn, OK; OK says stop |
 | **Defuse** (W7) | together: one has the bomb, the other one its manual, and they talk; then they change | tap to choose, tap again to press; or arrows and a tap |
+| **Blind Pilot** (P6) | together: one steers a submarine without seeing, the other one has the chart and tells the way; then they change | tilt; with the chart, a tap lights up the sea for the pilot |
+| **Liar's Dice** (P7) | say how many dice of a face there are in all, always more, or call the lie; the first to three points | shake or tap to roll; a tap on a face, on - and +, on "Say it" or "Liar!" |
+| **Tug of Worlds** (P8) | grow with the small worlds until the other planet can be eaten; the first to two points | tilt; a tap or a button is a dash |
 | **Pet Visit** (W11) | the pet goes to the other device; treats and ball, better together | arrows and OK |
 
 - **Duel:** each device measures its own player from when its display shows the star. The radio only carries the results.
@@ -46,6 +49,19 @@ answer, go on with the game. Meanwhile it is paused on both, and the other one r
   - Symbols: one row only of the manual has all four; they are pressed in its order.
   - Lights: a sequence of colors, a button for each. A mistake starts it again.
   - Dial: a letter and how many lamps are lit tell the number.
+
+New here since 0.44.0, chosen by the user after "the best ones are Tiny Planet, Safe Cracker, Sea Battle, Sumo and Defuse":
+
+- **Blind Pilot:** 90 seconds, three chests and then the port at the top. Three mines sink the submarine. The pilot sees only the water that
+  goes by, and hears and feels that a mine is near, not on which side. Who has the chart can light up the sea around the submarine twice,
+  for a second and a half. Each time they arrive there are two more mines, and from the second level some of them move. Everything can
+  always be reached: tested on 2400 seas. Only the pilot moves things; the other device is told.
+- **Liar's Dice:** five dice each. A one counts as any face, so nobody says ones. Who is wrong gives a point, loses a die and begins. The
+  dice come from the same seed on both: no message carries them. On the yellow and the blue button, the next thing that can be said, with "Liar!"
+  before the least. No radio is ever in a hurry here.
+- **Tug of Worlds:** bouts of 75 seconds at most; in the last 45 the space closes. Gray worlds with a red edge are larger: they take away
+  12%. The other one can be eaten when it is 12% smaller, and both are told. A dash costs 6%. When the time is up the larger one wins. Both
+  devices know where every world is from the seed and the clock; each one decides only for its own planet, also whether it was eaten, and the host gives the points.
 
 ## On the StopWatch
 
@@ -105,6 +121,9 @@ changes a message increases `ProtocolVersion`, so that an older firmware says "A
 | Safe Heist | 1, events of `safe_rules.h`, safes, score (2 bytes); 2 stop | clicks, nearness, on the number, alarm, found, seconds |
 | Sumo | 1, bout, push of the dash (x, y, each 1/100); 2, bout, 1 if the host fell, points of the host, of the guest | host: bout, seconds (2 bytes, 1/20), its marble and the other one (x, y 1/50, speeds 1/20, each 2 bytes), its push, step, round trip (1/10 of a step); guest: bout, push, last step of the host |
 | Defuse | 1, events of `defuse_rules.h`, parts done, mistakes, tenths of a second left (2 bytes) | parts done, mistakes, tenths left (2 bytes) |
+| Blind Pilot | 1 light; 2 what happened: event, mines gone (3 bytes), chests, hull, time | pilot: place, speed, time, every 3 steps |
+| Liar's Dice | 1 hand, count, face; 2 hand, liar | none |
+| Tug of Worlds | 1 bout, world, its number, when the next one comes; 2 bout, dash; 3 bout, I was eaten; 4 bout, host won, eaten | both: bout, time, place, speed, radius, every 2 steps |
 | Pet Visit | 1 and the text of the pet, 2 leaves, 3 treat, 4 ball, 5 ball together | |
 
 ## Code
@@ -113,8 +132,8 @@ changes a message increases `ProtocolVersion`, so that an older firmware says "A
 - `Hal::startLink()` and companions: `main/hal/hal_link.cpp` (ESP-NOW), `simu/hal/hal_link.cpp` (sockets in a common folder).
 - `common/duo_game`: `DuoGameApp` does all that is around a game, `DuoGame` is the game. Only `this_device.h` and `feel.cpp` change
   from a device to another.
-- Rules without display or hardware: `duel_rules`, `sea_rules`, `ring_rules`, `visit_rules`, `sumo_rules`, `defuse_rules`, and `safe_rules` of Safe Cracker.
-  Test: `tests/duo_games_test.cpp`.
+- Rules without display or hardware: `duel_rules`, `sea_rules`, `ring_rules`, `visit_rules`, `sumo_rules`, `defuse_rules`, `pilot_rules`, `liars_rules`, `tug_rules`, and `safe_rules` of Safe Cracker.
+  Tests: `tests/duo_games_test.cpp`, `tests/pilot_rules_test.cpp`.
 - Two simulators: `tools/simu_duo.sh`; `DUO_RANDOM=NUMBER` repeats the same game; by hand, open two of them: they meet in the folder of the temporary files.
 
 ## Checks in the simulator
@@ -140,6 +159,16 @@ Sumo and Defuse, on 2026-12-31, with 0.43.0 and the Captain at `6840e7b`:
 | Sumo | a match to its result card, 3 : 0 and 0 : 3 | perfect radio: bouts up to 0 : 3 and 3 : 0; 10% lost and 60 ms late: the result card, the same score on both |
 | Defuse | two bombs defused, one each role; one more with a finger only, with a mistake | 10% lost and 60 ms late: two bombs defused, one each role; bomb, manual, time and parts match |
 
+Blind Pilot, Liar's Dice and Tug of Worlds, on 2027-01-01, with two StopWatch of 0.44.0. The Captain does not have them yet.
+
+| | Two StopWatch |
+|---|---|
+| Blind Pilot | 10% lost and 60 ms late: a round to its result card and the next one with the roles exchanged; a light seen by both |
+| Liar's Dice | bids, a called lie and the next hand; 10% lost and 60 ms late: hands up to 2 points, the same count on both |
+| Tug of Worlds | bouts, one eaten planet and the next bout; the same places and sizes on both in the log |
+
+A whole match to the end is in `tests/duo_games_test.cpp`: simulated players win 52 : 48 with no delay and 54 : 46 with the worst one.
+
 ## Tests on the devices
 
 None of these is reported one by one. Both devices need their firmware; ask the user before each flash.
@@ -151,7 +180,10 @@ None of these is reported one by one. Both devices need their firmware; ask the 
 | Ring Pong, three games | the ball never jumps back for more than a moment |
 | Sumo, three games, then with the roles of host and guest exchanged | the marbles never jump, nobody wins because of the device; the tilt is right; the two buttons are easy to reach |
 | Defuse, two bombs, one each role | the manual can be read aloud, the time is right, a finger takes the wire it wants |
-| Check-up after Sumo and Defuse | frames per second, never measured |
+| Blind Pilot, two rounds, one each role | the way can be told in time; the near mine is felt before it is hit; "up" is the same on both |
+| Liar's Dice, a match | a finger takes the face it wants; a shake rolls; the two counts agree |
+| Tug of Worlds, a match, then with host and guest exchanged | nobody is eaten from afar; the worlds are at the same place on both |
+| Check-up after Sumo, Defuse, Blind Pilot and Tug of Worlds | frames per second, never measured |
 | Safe Heist, StopWatch that listens | with the eyes closed the right number is felt; near and far clicks are told apart; else `feel.cpp` |
 | Safe Heist with Vibration off | the instruction says it before the game |
 | Duel, three games with the buttons and three with a finger | how many milliseconds the touch adds |

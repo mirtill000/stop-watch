@@ -78,10 +78,10 @@ Versions 0.21.0 and 0.30.0, requested by the user. Compiled and seen in the simu
 | Lab | Wi-Fi Scan, Wi-Fi Signal, Wi-Fi Channels, Wi-Fi Guard, LAN Devices, LAN Ports, BLE Scan, BLE Finder, BLE Trackers, Beacon Reader |
 | Tools | Light, Stopwatch, Bubble Level, Motion Guard, Tuner, Sound Maker, Spectrum, Noise |
 | Games | Motion, Flying, Classics, Pet, Daily Challenge, Trophies |
-| Games, Motion | Tiny Planet, Gone Fishing, Moon Lander, Ski Slalom, Meteor Field, Safe Cracker, Gyro Pong, Lighthouse, Tea Time, Marble Maze |
+| Games, Motion | Tiny Planet, Deep Dive, Gone Fishing, Moon Lander, Ski Slalom, Meteor Field, Safe Cracker, Gyro Pong, Lighthouse, Tea Time, Marble Maze |
 | Games, Flying | Flight School, Paper Pilot, Sky Glider, Mail Plane, Final Approach |
 | Games, Classics | Snake, Bricks, 2048, Sequence, Reflex, Dice, Your Turn |
-| Games, Two Players | Duel, Sea Battle, Ring Pong, Sumo, Safe Heist, Defuse, Pet Visit: with another device (`docs/two-player-games.md`) |
+| Games, Two Players | Duel, Sea Battle, Liar's Dice, Ring Pong, Sumo, Tug of Worlds, Safe Heist, Defuse, Blind Pilot, Pet Visit: with another device (`docs/two-player-games.md`) |
 | Settings | Update, Motion Test and I2C Scan are opened from here and come back here |
 
 - 0.30.0: no list has more than 10 items (Games had 25). From the dashboard, with the folders never opened before, an app takes
