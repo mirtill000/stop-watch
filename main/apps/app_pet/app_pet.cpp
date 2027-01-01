@@ -375,7 +375,7 @@ void AppPet::draw(std::uint32_t now)
         const int y      = 122 - static_cast<int>(std::sin(path * 3.14F) * 26.0F);
         const int radius = 9 - (done > 0.4F ? 3 : 0) - (done > 0.6F ? 3 : 0);
         canvas.fillSmoothCircle(berry, y, radius, BerryColor);
-        canvas.fillSmoothCircle(berry + 1, y - radius, 2, 0x9CCB5E);
+        canvas.fillSmoothCircle(berry + 1, y - radius, 2, 0x9CCB5EU);
     } else if (_playing) {
         drawBall(CenterX + static_cast<int>(std::lround(_body.ball().x)));
     }
