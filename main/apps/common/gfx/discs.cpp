@@ -70,10 +70,11 @@ void fill(Canvas& canvas, float x, float y, std::uint32_t background, std::initi
             const auto plain = under.mixed<Pixel>(under, 0.0F);
             const int from   = std::max(left, static_cast<int>(std::ceil(middle - outer)));
             const int to     = std::min(right, static_cast<int>(std::floor(middle + outer)));
-            for (; left < from; ++left) {
+            // The middle may be out of the canvas, and with it both ends of the circle.
+            for (; left < from && left <= right; ++left) {
                 line[left] = plain;
             }
-            for (; right > to; --right) {
+            for (; right > to && right >= left; --right) {
                 line[right] = plain;
             }
             const float inner  = reach(radius - 0.5F, down);
