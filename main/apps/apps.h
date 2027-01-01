@@ -7,6 +7,7 @@
 #include "app_alarms/app_alarms.h"
 #include "app_assistant/app_assistant.h"
 #include "app_beacons/app_beacons.h"
+#include "app_black_hole/app_black_hole.h"
 #include "app_ble_finder/app_ble_finder.h"
 #include "app_ble_remote/app_ble_remote.h"
 #include "app_ble_scan/app_ble_scan.h"
