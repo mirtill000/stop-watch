@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <apps/common/frame_limit/frame_limit.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <apps/common/list_view/detail_view.h>
 #include <apps/common/list_view/list_view.h>
@@ -53,6 +54,7 @@ private:
     std::string _message;
     // The page after the details.
     bool _explaining            = false;
+    common::FrameLimit _frames;
     bool _scanning              = false;
     std::uint32_t _opened_at    = 0;
     std::uint32_t _refreshed_at = 0;

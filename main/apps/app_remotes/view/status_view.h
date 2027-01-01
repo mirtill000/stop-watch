@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <apps/common/frame_limit/frame_limit.h>
 #include <cstdint>
 #include <smooth_ui_toolkit.hpp>
 #include <string>
@@ -48,6 +49,7 @@ private:
     StatusContent _content;
     uitk::AnimateValue _pop;
     uitk::AnimateValue _progress;
+    common::FrameLimit _frames;
     bool _dirty = true;
 };
 

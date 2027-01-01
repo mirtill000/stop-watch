@@ -37,6 +37,10 @@ public:
 
     void setContent(DetailContent content);
     void update(std::uint32_t now);
+    void redraw()
+    {
+        _frames.reset();
+    }
 
 private:
     void draw(std::uint32_t now);
@@ -45,6 +49,7 @@ private:
     ListTheme _theme;
     DetailContent _content;
     uitk::AnimateValue _level;
+    common::FrameLimit _frames;
 };
 
 }  // namespace view

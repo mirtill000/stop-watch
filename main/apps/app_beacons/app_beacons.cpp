@@ -120,9 +120,14 @@ void AppBeacons::onRunning()
             return;
         }
         if (_explaining) {
-            drawExplanation();
-            GetHAL().presentGfx();
+            if (_frames.pass(now, event != input::KeyEvent::None)) {
+                drawExplanation();
+                GetHAL().presentGfx();
+            }
         } else {
+            if (event != input::KeyEvent::None) {
+                _detail->redraw();
+            }
             _detail->update(now);
         }
         return;

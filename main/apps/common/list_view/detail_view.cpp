@@ -52,6 +52,7 @@ DetailView::DetailView(const ListTheme& theme) : _theme(theme)
 void DetailView::setContent(DetailContent content)
 {
     _content = std::move(content);
+    _frames.reset();
     _level.move(!_content.received ? 0.0F
                                    : std::clamp(static_cast<float>(_content.rssi - WeakRssi) /
                                                     static_cast<float>(StrongRssi - WeakRssi),
@@ -61,6 +62,9 @@ void DetailView::setContent(DetailContent content)
 void DetailView::update(std::uint32_t now)
 {
     _level.update(static_cast<float>(now) / 1000.0F);
+    if (!_frames.pass(now, !_level.done())) {
+        return;
+    }
     draw(now);
     getToastManager().draw(GetHAL().gfxCanvas(), _theme.background);
     GetHAL().presentGfx();

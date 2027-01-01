@@ -183,9 +183,9 @@ void ListView::update(std::uint32_t now)
     followFinger(now);
     _selector_y.update(static_cast<float>(now) / 1000.0F);
     _camera_y.update(static_cast<float>(now) / 1000.0F);
-    const bool animating = _busy || !_selector_y.done() || !_camera_y.done();
-    if (animating || _dirty) {
-        _dirty = animating;
+    const bool moving = !_selector_y.done() || !_camera_y.done();
+    if ((moving || _dirty || _busy) && _frames.pass(now, moving || _dirty)) {
+        _dirty = moving;
         draw(now);
         getToastManager().draw(GetHAL().gfxCanvas(), _theme.background);
         GetHAL().presentGfx();

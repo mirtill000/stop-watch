@@ -73,9 +73,10 @@ void StatusView::update(std::uint32_t now)
 {
     _pop.update(static_cast<float>(now) / 1000.0F);
     _progress.update(static_cast<float>(now) / 1000.0F);
-    const bool animating = _content.kind == StatusContent::Kind::Listening || !_pop.done() || !_progress.done();
-    if (animating || _dirty) {
-        _dirty = animating;
+    const bool listening = _content.kind == StatusContent::Kind::Listening;
+    const bool moving    = !_pop.done() || !_progress.done();
+    if ((listening || moving || _dirty) && _frames.pass(now, moving || _dirty)) {
+        _dirty = moving;
         draw(now);
         GetHAL().presentGfx();
     }

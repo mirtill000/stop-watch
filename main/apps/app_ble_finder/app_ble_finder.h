@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <apps/common/frame_limit/frame_limit.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <apps/common/list_view/list_view.h>
 #include <cstdint>
@@ -54,6 +55,7 @@ private:
     std::string _message;
     // From 0, far, to 1, near.
     uitk::AnimateValue _closeness;
+    common::FrameLimit _frames;
     bool _finding               = false;
     bool _sound                 = true;
     bool _scanning              = false;

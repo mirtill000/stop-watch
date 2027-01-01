@@ -192,8 +192,10 @@ void AppBleFinder::updateFinder(std::uint32_t now, input::KeyEvent event)
         }
     }
     _closeness.update(static_cast<float>(now) / 1000.0F);
-    drawFinder(now);
-    GetHAL().presentGfx();
+    if (_frames.pass(now, event != input::KeyEvent::None)) {
+        drawFinder(now);
+        GetHAL().presentGfx();
+    }
 }
 
 void AppBleFinder::drawFinder(std::uint32_t now)

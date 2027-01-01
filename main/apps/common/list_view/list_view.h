@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <apps/common/frame_limit/frame_limit.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <cstddef>
 #include <apps/common/touch_scroll/touch_scroll.h>
@@ -89,6 +90,7 @@ private:
     bool _busy            = false;
     bool _dirty           = true;
     TouchScroll _scroll;
+    common::FrameLimit _frames;
     uitk::AnimateValue _selector_y;
     uitk::AnimateValue _camera_y;
 };

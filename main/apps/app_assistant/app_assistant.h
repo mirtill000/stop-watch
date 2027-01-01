@@ -9,6 +9,7 @@
 
 #include <apps/common/audio/adpcm_clip.h>
 #include <apps/common/connection/connection.h>
+#include <apps/common/frame_limit/frame_limit.h>
 #include <apps/common/key_manager/key_manager.h>
 #include <apps/common/list_view/list_view.h>
 #include <apps/common/text_view/text_view.h>
@@ -127,6 +128,7 @@ private:
     std::uint32_t _used_at = 0;
 
     std::uint32_t _started_at = 0;
+    common::FrameLimit _frames;
     std::optional<std::uint32_t> _released_at;
     // Opened by a button that is still down.
     bool _held = false;

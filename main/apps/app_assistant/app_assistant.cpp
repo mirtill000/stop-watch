@@ -343,7 +343,9 @@ void AppAssistant::updateListening(std::uint32_t now, input::KeyEvent event)
         finishListening();
         return;
     }
-    drawListening();
+    if (_frames.pass(now, false)) {
+        drawListening();
+    }
 }
 
 void AppAssistant::drawListening() const
@@ -390,6 +392,7 @@ void AppAssistant::startWaiting()
     _connection.start();
     _cancelled.reset();
     _page       = Page::Wait;
+    _frames.reset();
     _started_at = GetHAL().millis();
 }
 
@@ -412,7 +415,9 @@ void AppAssistant::updateWaiting(std::uint32_t now, input::KeyEvent event)
             return;
         }
     }
-    drawWaiting(now);
+    if (_frames.pass(now, false)) {
+        drawWaiting(now);
+    }
 }
 
 void AppAssistant::drawWaiting(std::uint32_t now) const
