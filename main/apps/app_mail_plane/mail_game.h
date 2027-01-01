@@ -9,6 +9,7 @@
 
 #include <apps/common/gfx/canvas.h>
 #include <apps/common/motion_game/drawing.h>
+#include <apps/common/flight/ghost_game.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <cstdint>
@@ -25,7 +26,7 @@ inline constexpr motion_game::Theme Theme = {
 };
 
 // The whole island from above. The parcels fall slowly and go with the wind.
-class MailGame : public motion_game::MotionGame {
+class MailGame : public flight::GhostGame {
 public:
     MailGame();
     ~MailGame() override;

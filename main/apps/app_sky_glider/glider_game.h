@@ -9,6 +9,7 @@
 
 #include <apps/common/gfx/canvas.h>
 #include <apps/common/flight/camera.h>
+#include <apps/common/flight/ghost_game.h>
 #include <apps/common/motion_game/motion_game.h>
 #include <apps/common/particles/particles.h>
 #include <cstdint>
@@ -25,8 +26,12 @@ inline constexpr motion_game::Theme Theme = {
 };
 
 // Seen from behind the glider.
-class GliderGame : public motion_game::MotionGame {
+class GliderGame : public flight::GhostGame {
 public:
+    GliderGame() : GhostGame("GLIDER", Theme, 0.25F)
+    {
+    }
+
     void start() override;
     void step(const motion_game::Controls& controls) override;
     void draw(gfx::Canvas& canvas) override;

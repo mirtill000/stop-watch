@@ -114,7 +114,12 @@ void MotionGameApp::onRunning()
         return;
     }
     const std::uint32_t now = GetHAL().millis();
-    const auto event        = _key_manager.update();
+    if (const int pages = _game->titlePages(); pages >= 0) {
+        _game->idle();
+        // There is a page that was not there.
+        _dirty = _dirty || (_state == State::Title && _game->titlePages() != pages);
+    }
+    const auto event = _key_manager.update();
     if (event == input::KeyEvent::Home) {
         audio::play_ui_sfx(audio::UiSfx::Back);
         close();
@@ -241,6 +246,7 @@ void MotionGameApp::press(std::uint32_t now)
     }
     audio::play_ui_sfx(audio::UiSfx::Confirm);
     if (_state == State::Title) {
+        _game->choosePage(_title_page);
         show(State::Hint, now);
     } else if (_state == State::Paused) {
         show(State::Playing, now);

@@ -10,6 +10,7 @@ Steps: shot:NAME  log:NAME  wait:SECONDS  home  ok  prev  next  hold:BUTTON:SECO
        drag:X1:Y1:X2:Y2:SECONDS (the finger stays there) lift
        wifi:SIGNAL (off, low, medium, high, failed)
 SIMU_SHOT_STORAGE names a folder with files to start from, such as nvs_KEY.txt. It is not changed.
+SIMU_SHOT_KEEP names a folder where the files are copied at the end, to start from them another time.
 SIMU_SHOT_GUIDE=1 starts from the touch guide of the first start.
 SIMU_BINARY is another build of the simulator to run.
 Buttons are pressed through the simulator's ZeroMQ debugger endpoint.
@@ -231,6 +232,8 @@ def main() -> None:
                     raise RuntimeError(f"the simulator exited after {step}")
         finally:
             simulator.close()
+            if "SIMU_SHOT_KEEP" in os.environ:
+                shutil.copytree(storage, os.environ["SIMU_SHOT_KEEP"], dirs_exist_ok=True)
 
 
 if __name__ == "__main__":

@@ -65,9 +65,9 @@ public:
     // The whole screen.
     virtual void draw(gfx::Canvas& canvas) = 0;
     // The movement to do, above y 176, on the background color.
-    virtual void drawHint(gfx::Canvas& canvas, float seconds)       = 0;
-    virtual bool over() const                                       = 0;
-    virtual int score() const                                       = 0;
+    virtual void drawHint(gfx::Canvas& canvas, float seconds) = 0;
+    virtual bool over() const                                 = 0;
+    virtual int score() const                                 = 0;
     virtual std::string scoreText(int score) const
     {
         return std::to_string(score);
@@ -88,6 +88,14 @@ public:
         return 0;
     }
     virtual void drawTitlePage(gfx::Canvas&, int)
+    {
+    }
+    // The one that was on the screen when the game was chosen, 0 for the title itself. Before start().
+    virtual void choosePage(int)
+    {
+    }
+    // At each turn of the loop, also without a game: for what was read or written in the meantime.
+    virtual void idle()
     {
     }
     // The game ended or is being closed: what lasts longer than a game goes to NVS now, if it changed.
