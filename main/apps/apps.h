@@ -62,6 +62,7 @@
 #include "app_sound_maker/app_sound_maker.h"
 #include "app_spectrum/app_spectrum.h"
 #include "app_stopwatch/app_stopwatch.h"
+#include "app_spy_code/app_spy_code.h"
 #include "app_sumo/app_sumo.h"
 #include "app_tea_time/app_tea_time.h"
 #include "app_tiles/app_tiles.h"
