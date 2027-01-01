@@ -87,7 +87,7 @@ Update this section before every interruption: what is halfway, what blocks, nex
 - **0.46.0:** to ask from Check-up the frames of Sumo, Tug of Worlds, Ring Pong, Safe Heist and Deep Dive, and if one of them turns softer after
   two seconds (`frame_log::Sharpness` gave up). The other motion games and the classics are still at 340x340: offered to the user. For them: `.sharp = true` in
   `GameInfo`, and `motion_game::Layer` for what is copied byte by byte (Gyro Pong, Mail Plane, Lighthouse).
-- The work is also on the branch `capitano` of this repository, created on request of the user: `tools/release.py` still wants `main`.
+- **Branch:** `capitano` is the default one on GitHub, on request of the user: publish the work there. `tools/release.py` uses it too.
 - There is no OK key: texts say "Tap to ..." and "Hold ...", never "OK to ...".
 - What scrolls uses `Hal::takeDrag()` with `common/touch_scroll`, at each picture; the other screens get swipes as buttons. An action that
   is held in a motion game reads `Controls::anyHeld`, so that a real button does it too.
@@ -199,7 +199,7 @@ Update this section before every interruption: what is halfway, what blocks, nex
 - PlatformIO does not notice new source files in a build already configured: after adding some, delete `.pio`.
 - The build of the firmware needs `dl.espressif.com`, `components.espressif.com` and `components-file.espressif.com`,
   already enabled in the Default cloud environment.
-- Cloud containers are temporary: always publish the work on `origin`, on the branch of the session.
+- Cloud containers are temporary: always publish the work on `origin`, on the branch `capitano`.
 - `pio run -t upload` writes only 0x0, 0x8000, 0x10000 (otadata) and 0x20000 and leaves NVS and storage. With a new
   `partitions.csv` review `platformio.ini` and, if `sdkconfig.defaults` changes, delete `sdkconfig` and `sdkconfig.capitano`. Never
   `-t erase`.

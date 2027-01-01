@@ -4,11 +4,11 @@ Between the Chain Captain and an M5Stack StopWatch (C152), for which the user is
 **Done in 0.38.0 on the Chain Captain and in 0.39.0 here: W1, W3, W8, W11 and W12** (`docs/two-player-games.md`). **W4 and W7 in
 0.39.0 on the Captain and in 0.43.0 here.** The others wait for the user.
 
-- The StopWatch of the user is **v1.0.1**. The port is `mirtill000/stop-watch`, branch `claude/clever-galileo-ne3f30`: Capitano 0.37.0,
+- The StopWatch of the user is **v1.0.1**. The port is `mirtill000/stop-watch`, branch `capitano`: Capitano 0.37.0,
   same rules of the games, not tried on the device yet.
 - Checked on 2026-12-30 at commit `e0f7cda`, only read: it builds with ESP-IDF (2834016 bytes, 54.1%), 51 logic tests pass, menu, touch and
   a game seen in the simulator; pins, panel, touch, motor, audio and axes agree with the official M5Stack sources. To correct there:
-  dark bands beside Meteor Field when a rock crosses the edge; `tools/release.py` wants a branch `main` that does not exist.
+  dark bands beside Meteor Field when a rock crosses the edge; `tools/release.py` wanted a branch `main` that does not exist (since 0.46.0 it uses `capitano`).
 - From its page (<https://docs.m5stack.com/en/core/StopWatch>): ESP32-S3, round 466x466 touch AMOLED, 2 buttons and the power one,
   vibration, BMI270, ES8311, microphone, speaker, RX8130, 450 mAh. **No infrared.** On v1.0.1 the pin marked BAT really is the
   battery; on v1.0 it is a 5 V input.

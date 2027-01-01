@@ -26,7 +26,7 @@ except ImportError:
 
 ROOT = ota.ROOT
 REPOSITORY = "mirtill000/stop-watch"
-BRANCH = "main"
+BRANCH = "capitano"
 BUILD = ROOT / ".pio/build/capitano"
 LATEST = f"https://github.com/{REPOSITORY}/releases/latest/download/capitano.ota"
 
