@@ -141,6 +141,8 @@ extern const gfx_image_dsc_t image_app_tiny_planet;
 extern const gfx_image_dsc_t image_app_tiny_planet_sharp;
 extern const gfx_image_dsc_t image_app_trophies;
 extern const gfx_image_dsc_t image_app_trophies_sharp;
+extern const gfx_image_dsc_t image_app_tug_of_worlds;
+extern const gfx_image_dsc_t image_app_tug_of_worlds_sharp;
 extern const gfx_image_dsc_t image_app_tuner;
 extern const gfx_image_dsc_t image_app_tuner_sharp;
 extern const gfx_image_dsc_t image_app_universal;

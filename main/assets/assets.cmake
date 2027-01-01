@@ -147,6 +147,8 @@ set(CHAIN_CAPTAIN_ASSET_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_tiny_planet_sharp.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_trophies.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_trophies_sharp.c"
+    "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_tug_of_worlds.c"
+    "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_tug_of_worlds_sharp.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_tuner.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_tuner_sharp.c"
     "${CMAKE_CURRENT_LIST_DIR}/res_c/image_app_universal.c"
