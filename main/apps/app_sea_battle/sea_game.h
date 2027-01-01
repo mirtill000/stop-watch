@@ -30,7 +30,7 @@ public:
     void drawHint(gfx::Canvas& canvas, float seconds) override;
     std::string hint() const override
     {
-        return "Tap the sea twice to fire";
+        return "Slide to aim, then Fire";
     }
     bool over() const override
     {
@@ -57,24 +57,28 @@ private:
     void fire(duo::Line& line);
     void aim(const duo::Controls& controls, duo::Line& line);
     void begin();
-    void moveCursor(int change);
+    void moveAim(int change);
+    void point(int x, int y);
+    bool isFree(int cell) const;
+    int nearestTo(float x, float y) const;
     void show(const Answer& answer, bool mine);
     void drawSea(gfx::Canvas& canvas, bool mine) const;
     void drawShip(gfx::Canvas& canvas, const Ship& ship, bool sunk) const;
     void drawMark(gfx::Canvas& canvas, int cell, Mark mark, bool on_ship) const;
     void drawFleets(gfx::Canvas& canvas) const;
+    void drawAim(gfx::Canvas& canvas) const;
 
     Rules _rules;
     Stage _stage      = Stage::Placing;
     bool _first       = false;
     bool _peer_placed = false;
-    int _column       = Side / 2;
-    int _row          = Side / 2;
-    bool _row_chosen  = false;
-    // The column is chosen, now the row.
-    bool _choosing_row = false;
-    // With the finger, both of them at once.
-    bool _touched = false;
+    int _aim          = Side / 2 * Side + Side / 2;
+    // Something is chosen for the next shot.
+    bool _aimed = false;
+    // A finger is on the glass, and looks for a square or presses the button.
+    bool _finger_down = false;
+    bool _pointing    = false;
+    bool _on_button   = false;
     // The last shot is looked at before the turn changes.
     float _show_for  = 0.0F;
     bool _shown_mine = false;

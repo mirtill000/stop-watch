@@ -7,6 +7,7 @@
 
 #include <M5GFX.h>
 #include <apps/common/gfx/canvas.h>
+#include <apps/common/gfx/glass.h>
 #include <algorithm>
 #include <apps/common/audio/audio.h>
 #include <apps/common/duo_game/feel.h>
@@ -20,13 +21,20 @@ using motion_game::write;
 
 namespace {
 
-constexpr int Middle        = 120;
-constexpr int CellSize      = 30;
-constexpr int SeaSize       = CellSize * sea_battle::Side;
-constexpr int SeaX          = (240 - SeaSize) / 2;
-constexpr int SeaY          = 18;
-constexpr int TitleY        = -3;
-constexpr int BottomY       = 246;
+constexpr int Middle   = 120;
+constexpr int CellSize = 30;
+constexpr int SeaSize  = CellSize * sea_battle::Side;
+constexpr int SeaX     = (240 - SeaSize) / 2;
+constexpr int SeaY     = 4;
+constexpr int TitleY   = -16;
+constexpr int BottomY  = 238;
+// The button under the sea. A finger that begins from here on is for it.
+constexpr int FireX         = 62;
+constexpr int FireY         = 223;
+constexpr int FireWidth     = 116;
+constexpr int FireHeight    = 38;
+constexpr int FireFrom      = 219;
+constexpr int FleetAside    = 136;
 constexpr float LookSeconds = 1.3F;
 constexpr float LastSeconds = 2.4F;
 
@@ -46,6 +54,7 @@ constexpr std::uint8_t ShotAt     = 2;
 constexpr std::uint8_t AnswerTo   = 3;
 
 const lgfx::LVGLFont SmallFont{&font_noto_sans_semibold_16};
+const lgfx::LVGLFont ButtonFont{&font_noto_sans_semibold_20};
 
 int centerX(int cell)
 {
@@ -82,7 +91,12 @@ void SeaGame::step(const duo::Controls& controls, duo::Line& line)
     _time += duo::StepSeconds;
     _show_for         = std::max(0.0F, _show_for - duo::StepSeconds);
     const bool aiming = _stage == Stage::Fighting && _show_for <= 0.0F && _rules.myTurn();
-    GetHAL().useTapArea(aiming ? TapArea{SeaX, SeaY, SeaSize, SeaSize} : TapArea{});
+    // The whole glass: no touch may fire by mistake.
+    GetHAL().useTapArea(aiming ? TapArea{glass::First, glass::First, glass::Size, glass::Size} : TapArea{}, true);
+    if (!aiming) {
+        _pointing    = false;
+        _finger_down = false;
+    }
     if (_stage == Stage::Placing) {
         place(controls, line);
     } else if (aiming) {
@@ -103,60 +117,95 @@ void SeaGame::place(const duo::Controls& controls, duo::Line& line)
     }
 }
 
-// Those that are already known are skipped.
-void SeaGame::moveCursor(int change)
+// The next one that is not known yet, as in reading.
+void SeaGame::moveAim(int change)
 {
-    int& place = _choosing_row ? _row : _column;
-    for (int count = 0; count < Side; ++count) {
-        place = (place + change + Side) % Side;
-        if (!_choosing_row || _rules.theirs()[static_cast<std::size_t>(_row * Side + _column)] == Mark::Unknown) {
+    for (int count = 0; count < Cells; ++count) {
+        _aim = (_aim + change + Cells) % Cells;
+        if (isFree(_aim)) {
             break;
         }
     }
+    _aimed = true;
     audio::play_ui_sfx(audio::UiSfx::Navigate);
+}
+
+bool SeaGame::isFree(int cell) const
+{
+    return _rules.theirs()[static_cast<std::size_t>(cell)] == Mark::Unknown;
+}
+
+// The free square that is nearest to the finger. The one of before stays for a while, or it would tremble between two.
+int SeaGame::nearestTo(float x, float y) const
+{
+    constexpr float Stay = 0.2F;
+    int best             = -1;
+    float best_away      = 0.0F;
+    for (int cell = 0; cell < Cells; ++cell) {
+        if (!isFree(cell)) {
+            continue;
+        }
+        float away = std::hypot(x - static_cast<float>(centerX(cell)), y - static_cast<float>(centerY(cell))) /
+                     static_cast<float>(CellSize);
+        away -= _pointing && cell == _aim ? Stay : 0.0F;
+        if (best < 0 || away < best_away) {
+            best      = cell;
+            best_away = away;
+        }
+    }
+    return best;
+}
+
+void SeaGame::point(int x, int y)
+{
+    const int cell = nearestTo(static_cast<float>(x), static_cast<float>(y));
+    if (cell >= 0 && (cell != _aim || !_pointing)) {
+        _aim = cell;
+        audio::play_ui_sfx(audio::UiSfx::Navigate);
+    }
 }
 
 void SeaGame::fire(duo::Line& line)
 {
-    const int cell = _row * Side + _column;
-    _choosing_row  = false;
-    _touched       = false;
-    if (_rules.shoot(cell)) {
-        line.send({ShotAt, static_cast<std::uint8_t>(cell)});
+    if (_aimed && _rules.shoot(_aim)) {
+        line.send({ShotAt, static_cast<std::uint8_t>(_aim)});
         audio::play_effect({EffectShape::Noise, 1400.0F, 260.0F, 0.3F, 0.4F, 0.0F});
     } else {
         audio::play_ui_sfx(audio::UiSfx::Boundary);
     }
+    _aimed = false;
 }
 
+// A finger is larger than a square, and covers it: the aim follows it until it leaves, and only the button fires.
 void SeaGame::aim(const duo::Controls& controls, duo::Line& line)
 {
-    if (const auto tap = GetHAL().takeTap()) {
-        const int column = std::clamp((tap->x - SeaX) / CellSize, 0, Side - 1);
-        const int row    = std::clamp((tap->y - SeaY) / CellSize, 0, Side - 1);
-        if (_choosing_row && column == _column && row == _row) {
-            fire(line);
-        } else if (_rules.theirs()[static_cast<std::size_t>(row * Side + column)] == Mark::Unknown) {
-            // A finger is larger than a square: it only aims, the second time it fires.
-            _column       = column;
-            _row          = row;
-            _choosing_row = true;
-            _touched      = true;
-            audio::play_ui_sfx(audio::UiSfx::Navigate);
-        } else {
-            audio::play_ui_sfx(audio::UiSfx::Boundary);
+    const auto finger = GetHAL().finger();
+    const auto tap    = GetHAL().takeTap();
+    if (finger) {
+        if (!_finger_down) {
+            _finger_down = true;
+            _on_button   = finger->y >= FireFrom;
         }
-    } else if (controls.previous || controls.next) {
-        moveCursor(controls.next ? 1 : -1);
-    } else if (controls.ok && !_choosing_row) {
-        _choosing_row = true;
-        _touched      = false;
-        if (_rules.theirs()[static_cast<std::size_t>(_row * Side + _column)] != Mark::Unknown) {
-            moveCursor(1);
+        if (!_on_button) {
+            point(finger->x, finger->y);
+            _pointing = true;
         }
-        audio::play_ui_sfx(audio::UiSfx::Confirm);
-    } else if (controls.ok) {
-        fire(line);
+    } else {
+        if (tap) {
+            const bool button = _finger_down ? _on_button : tap->y >= FireFrom;
+            if (!button) {
+                point(tap->x, tap->y);
+                _aimed = isFree(_aim);
+            } else if (tap->y >= FireFrom) {
+                fire(line);
+            }
+        }
+        _pointing    = false;
+        _finger_down = false;
+        _on_button   = false;
+    }
+    if (!finger && (controls.previous || controls.next)) {
+        moveAim(controls.next ? 1 : -1);
     }
 }
 
@@ -276,9 +325,10 @@ void SeaGame::drawSea(gfx::Canvas& canvas, bool mine) const
 void SeaGame::drawFleets(gfx::Canvas& canvas) const
 {
     for (int index = 0; index < ShipCount; ++index) {
-        canvas.fillSmoothCircle(96 - index * 16, BottomY, 5,
+        const int y = Middle + (2 * index + 1 - ShipCount) * 9;
+        canvas.fillSmoothCircle(Middle - FleetAside, y, 6,
                                 index < ShipCount - _rules.lostShips() ? Hull : Theme.surface);
-        canvas.fillSmoothCircle(144 + index * 16, BottomY, 5,
+        canvas.fillSmoothCircle(Middle + FleetAside, y, 6,
                                 index < ShipCount - _rules.sunkByMe() ? Flame : Theme.surface);
     }
 }
@@ -299,7 +349,7 @@ void SeaGame::draw(gfx::Canvas& canvas)
     } else if (looking) {
         title = _news;
     } else if (_rules.myTurn()) {
-        title = _choosing_row ? (_touched ? "Again to fire" : "Choose the row") : "Your turn: column";
+        title = _aimed && !_pointing ? "Fire, or aim again" : "Your turn: aim";
     } else {
         title = _rules.waitingFor() ? "..." : "The other one aims";
     }
@@ -311,23 +361,35 @@ void SeaGame::draw(gfx::Canvas& canvas)
     }
     drawFleets(canvas);
     if (!looking && _rules.myTurn()) {
-        const int x = SeaX + _column * CellSize;
-        const int y = SeaY + _row * CellSize;
-        for (int width = 0; width < 3; ++width) {
-            canvas.drawRoundRect(x - width, SeaY - width, CellSize + 2 * width, SeaSize + 2 * width, 5, Cursor);
-        }
-        if (_choosing_row) {
-            const int beat = static_cast<int>(std::lround(1.5F + 1.5F * std::sin(_time * 7.0F)));
-            canvas.fillSmoothCircle(x + CellSize / 2, y + CellSize / 2, 9 + beat, White);
-            canvas.fillSmoothCircle(x + CellSize / 2, y + CellSize / 2, 6 + beat, Flame);
-        }
+        drawAim(canvas);
+        const bool ready = _aimed && !_pointing;
+        canvas.fillSmoothRoundRect(FireX, FireY, FireWidth, FireHeight, FireHeight / 2, ready ? Flame : Theme.surface);
+        write(canvas, "Fire", Middle, FireY + FireHeight / 2, ButtonFont, ready ? White : Theme.secondary,
+              ready ? Flame : Theme.surface);
     }
+}
+
+// The row and the column too: the finger covers the square, but not where they begin and end.
+void SeaGame::drawAim(gfx::Canvas& canvas) const
+{
+    if (!_aimed && !_pointing) {
+        return;
+    }
+    const int x = SeaX + _aim % Side * CellSize;
+    const int y = SeaY + _aim / Side * CellSize;
+    for (int width = 0; width < 2; ++width) {
+        canvas.drawRoundRect(x - width, SeaY - width, CellSize + 2 * width, SeaSize + 2 * width, 5, Cursor);
+        canvas.drawRoundRect(SeaX - width, y - width, SeaSize + 2 * width, CellSize + 2 * width, 5, Cursor);
+    }
+    const int beat = static_cast<int>(std::lround(1.5F + 1.5F * std::sin(_time * 7.0F)));
+    canvas.fillSmoothCircle(centerX(_aim), centerY(_aim), 10 + beat, White);
+    canvas.fillSmoothCircle(centerX(_aim), centerY(_aim), 7 + beat, Flame);
 }
 
 void SeaGame::drawHint(gfx::Canvas& canvas, float seconds)
 {
     constexpr int X    = 62;
-    constexpr int Y    = 34;
+    constexpr int Y    = 20;
     constexpr int Size = 29;
     const float turn   = std::fmod(seconds, 3.0F);
     for (int cell = 0; cell < 16; ++cell) {
@@ -336,15 +398,21 @@ void SeaGame::drawHint(gfx::Canvas& canvas, float seconds)
     }
     canvas.fillSmoothRoundRect(X + Size + 3, Y + 2 * Size + 4, 2 * Size - 6, Size - 8, 9, Hull);
     canvas.fillSmoothRoundRect(X + Size + 6, Y + 2 * Size + 7, 2 * Size - 12, Size - 14, 6, Deck);
-    const int column = X + 2 * Size;
-    for (int width = 0; width < 3; ++width) {
-        canvas.drawRoundRect(column - width, Y - width, Size + 2 * width, 4 * Size + 2 * width, 5, Cursor);
+    // The aim follows the finger, then the button fires.
+    const int column   = turn < 0.5F ? 0 : (turn < 1.0F ? 1 : 2);
+    const int row      = turn < 0.8F ? 1 : 2;
+    const int left     = X + column * Size;
+    const int top      = Y + row * Size;
+    const bool pressed = turn > 2.0F;
+    for (int width = 0; width < 2; ++width) {
+        canvas.drawRoundRect(left - width, Y - width, Size + 2 * width, 4 * Size + 2 * width, 5, Cursor);
+        canvas.drawRoundRect(X - width, top - width, 4 * Size + 2 * width, Size + 2 * width, 5, Cursor);
     }
-    if (turn > 1.0F) {
-        const int row = turn < 1.5F ? 1 : 2;
-        canvas.fillSmoothCircle(column + Size / 2, Y + row * Size + Size / 2, turn > 2.0F ? 12 : 9, Flame);
-        canvas.fillSmoothCircle(column + Size / 2, Y + row * Size + Size / 2, turn > 2.0F ? 6 : 4, Cursor);
-    }
+    canvas.fillSmoothCircle(left + Size / 2, top + Size / 2, pressed ? 12 : 9, pressed ? Flame : White);
+    canvas.fillSmoothCircle(left + Size / 2, top + Size / 2, 6, pressed ? Cursor : Flame);
+    canvas.fillSmoothRoundRect(Middle - 36, Y + 4 * Size + 8, 72, 26, 13, turn > 1.3F ? Flame : Theme.surface);
+    write(canvas, "Fire", Middle, Y + 4 * Size + 21, SmallFont, turn > 1.3F ? White : Theme.secondary,
+          turn > 1.3F ? Flame : Theme.surface);
 }
 
 }  // namespace sea_battle

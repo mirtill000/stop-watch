@@ -23,7 +23,7 @@ answer, go on with the game. Meanwhile it is paused on both, and the other one r
 | Game | What it is | Hands |
 |---|---|---|
 | **Duel** (W1) | press at the star, not before and not at the duck; the first to three points | the yellow and the blue button, or a touch |
-| **Sea Battle** (W3) | 7x7 sea, ships of 4, 3, 2 and 2 that never touch; who hits shoots again | arrows for another fleet; tap the square, tap again to fire, or column, OK, row, OK |
+| **Sea Battle** (W3) | 7x7 sea, ships of 4, 3, 2 and 2 that never touch; who hits shoots again | arrows for another fleet; slide a finger to aim, then the button Fire; the two buttons move the aim by one square |
 | **Ring Pong** (W12) | a round field, everyone defends the nearer half; the first to five points | turn the device |
 | **Sumo** (W4) | two marbles on a table that shrinks: push the other one out; the first to three points | tilt; the yellow or the blue button is a dash, a touch too |
 | **Safe Heist** (W8) | one turns the dial of Safe Cracker without hints, the other one feels the clicks and says stop | turn, OK; OK says stop |
@@ -73,8 +73,9 @@ Only what is around the rules changes. `common/link`, the `*_rules` files and th
   When Vibration is off the instruction says it, and where to turn it on, also to who will listen only in the next round.
 - **Touch:** in Duel, Ring Pong and Safe Heist a finger counts at once, without swipes, only while they are played
   (`GameInfo::quick`). Duel suggests the two buttons: the touch chip is read less often and answers later.
-- **Sea Battle:** a touch on the sea aims at that square, a second one on the same square fires; between the two the arrows still
-  change the row and OK fires. Swipes and the parts outside of the sea are buttons as always.
+- **Sea Battle:** since 0.45.0 the aim follows the finger, with its row and column lit up to the edges because the finger covers the square. It
+  goes to the nearest square that is not known yet. When the finger leaves nothing is fired: the button Fire does it, or the aim can be
+  moved again, also by one square with the yellow and the blue button. Touches elsewhere do nothing. Before, a shot needed the same square of 3.9 mm touched twice.
 - **Sumo:** the table fills the glass (`Zoom` 1.6, the units of the rules are the same); the points are on the rim, those of each player on
   their side. The two buttons dash, so that no finger is on the field; one that is held does not dash again.
 - **Defuse:** bomb and manual are as round as the glass, drawn with the pixels of the panel. On the rim, the parts on the left and the
@@ -86,7 +87,7 @@ Only what is around the rules changes. `common/link`, the `*_rules` files and th
 - **Leave the game?:** the buttons are 102x54, as large as a finger, and the card fits in the round glass. A touch on the card out of the
   buttons does nothing; for the first 0.4 s nothing counts, because the finger may still be playing. While the other one is asked,
   touches here are thrown away.
-- **Glass:** the field of Ring Pong is 1.44 times larger only when it is drawn, the squares of Sea Battle are 30 pixels instead of 25,
+- **Glass:** the field of Ring Pong is 1.44 times larger only when it is drawn, the squares of Sea Battle are 30 pixels instead of 25 (41 of the panel, 3.9 mm: seven do not fit larger),
   land, hills and backgrounds reach the edge.
 
 ## Protocol, version 1
@@ -187,7 +188,7 @@ None of these is reported one by one. Both devices need their firmware; ask the 
 | Safe Heist, StopWatch that listens | with the eyes closed the right number is felt; near and far clicks are told apart; else `feel.cpp` |
 | Safe Heist with Vibration off | the instruction says it before the game |
 | Duel, three games with the buttons and three with a finger | how many milliseconds the touch adds |
-| Sea Battle with a finger | the square under the finger is the chosen one, on the edges of the sea too |
+| Sea Battle, twenty shots with a finger | the aim is where it is wanted when the finger leaves, on the edges of the sea too; nothing fires by mistake |
 | After each game, a swipe in the menu | it turns the page: the quick touch is off again |
 | Walk away during a game | how far it goes; "Waiting for the other", then it goes on |
 | Pet Visit, turn a device off while the pet is away | it is at home, on its device, with its food and fun |
