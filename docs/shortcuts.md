@@ -13,6 +13,7 @@ They are changed in Settings, Home & Buttons, Shortcuts: for each button any app
 ## Where they work
 
 - **Dashboard**: the bar at the bottom fills up with the name of the app. Releasing the button before the end cancels.
+- On the StopWatch OK is the middle of the touch screen: since 0.45.0 it does nothing in standby, so its shortcut needs the display on.
 - Since 0.36.1 a press comes before the held one in standby: `docs/pocket-lock.md`.
 - **In standby** (display off, dimmed or with the screensaver): wherever you are, also inside an app, which closes as with the
   red button. A short press only wakes the display, as before.

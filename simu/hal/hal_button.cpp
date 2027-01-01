@@ -51,7 +51,7 @@ void Hal::updateButtonStates()
     const auto bit          = [](bool pressed, unsigned place) { return pressed ? 1U << place : 0U; };
     round_screen::Point finger;
     // The mouse. Asleep the touch screen is off.
-    const bool touched = !_display_asleep && hal::internal::touchRead(finger.x, finger.y);
+    const bool touched = !_display_asleep && !_touch_keys.isLocked() && hal::internal::touchRead(finger.x, finger.y);
     finger             = round_screen::toPicture(finger, _display_rotation);
     const unsigned down =
         _touch_keys.update(touched, finger.x, finger.y, now) | bit(_debug_btn_a_pressed || !lgfx::gpio_in(0), 0) |
@@ -76,7 +76,7 @@ void Hal::updateButtonStates()
     btnC.update(now, c, _buttons_held_back);
 }
 
-void Hal::useTapArea(const TapArea& area)
+void Hal::useTapArea(const TapArea& area, bool follow)
 {
     if (area.width <= 0 || area.height <= 0) {
         _touch_keys.setTapArea({0, 0}, {-1, -1});
@@ -84,7 +84,21 @@ void Hal::useTapArea(const TapArea& area)
     }
     const auto first = round_screen::fromCanvas({area.x, area.y});
     const auto last  = round_screen::fromCanvas({area.x + area.width, area.y + area.height});
-    _touch_keys.setTapArea({first.x, first.y}, {last.x - 1, last.y - 1});
+    _touch_keys.setTapArea({first.x, first.y}, {last.x - 1, last.y - 1}, follow);
+}
+
+std::optional<round_screen::Point> Hal::finger() const
+{
+    const auto finger = _touch_keys.finger();
+    if (!finger.touching || _wake_guard.guarding()) {
+        return std::nullopt;
+    }
+    return round_screen::toCanvas({finger.place.x, finger.place.y});
+}
+
+void Hal::lockTouch(bool locked)
+{
+    _touch_keys.setLocked(locked);
 }
 
 std::optional<round_screen::Point> Hal::takeTap()

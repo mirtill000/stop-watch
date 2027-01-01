@@ -6,6 +6,7 @@
 #include "check.h"
 
 #include <hal/touch_keys.h>
+#include <hal/touch_samples.h>
 #include <string>
 
 namespace {
@@ -138,7 +139,7 @@ int main()
     finger.stay(233, 420, 50);
     finger.up();
     CHECK(finger.take() == "po" && !finger.keys.takeTap());
-    finger.move(233, 233, 180, 233, 4);
+    finger.move(233, 233, 160, 233, 4);
     finger.up();
     CHECK(finger.take() == "n" && !finger.keys.takeTap());
     // One that is not taken does not wait for the next time.
@@ -149,6 +150,87 @@ int main()
     finger.stay(200, 200, 50);
     finger.up();
     CHECK(finger.take() == "o" && !finger.keys.takeTap());
+
+    // A finger that slides a little is still a press, where it settled: not where it landed or where it rolled away.
+    finger.keys.setTapArea({0, 0}, {465, 465});
+    finger.stay(200, 200, 10);
+    finger.move(206, 212, 210, 220, 1);
+    finger.stay(211, 222, 60);
+    finger.stay(222, 240, 10);
+    finger.up();
+    tap = finger.keys.takeTap();
+    CHECK(tap && std::abs(tap->x - 211) <= 1 && std::abs(tap->y - 222) <= 2 && finger.take().empty());
+    // One reading is enough, and one that is wrong does not count.
+    finger.stay(300, 310, 10);
+    finger.up();
+    tap = finger.keys.takeTap();
+    CHECK(tap && tap->x == 300 && tap->y == 310);
+    finger.stay(300, 310, 50);
+    finger.stay(250, 265, 10);
+    finger.stay(300, 310, 40);
+    finger.up();
+    tap = finger.keys.takeTap();
+    CHECK(tap && tap->x == 300 && tap->y == 310 && finger.take().empty());
+
+    // Followed: however far it goes, and it tells where it is.
+    finger.keys.setTapArea({0, 0}, {465, 465}, true);
+    CHECK(!finger.keys.finger().touching);
+    finger.move(100, 100, 400, 300, 20);
+    finger.stay(400, 300, 60);
+    CHECK(finger.keys.finger().touching && finger.keys.finger().place.x == 400 && !finger.keys.takeTap());
+    finger.up();
+    tap = finger.keys.takeTap();
+    CHECK(!finger.keys.finger().touching && tap && tap->x == 400 && tap->y == 300 && finger.take().empty());
+
+    // Only the buttons in standby: neither a finger that comes, nor one that was there before it ended.
+    finger.keys.setTapArea({0, 0}, {-1, -1});
+    finger.keys.setLocked(true);
+    finger.stay(233, 233, 300);
+    finger.up();
+    finger.move(400, 233, 60, 233, 6);
+    CHECK(finger.take().empty() && !finger.keys.isTouched());
+    finger.keys.setLocked(false);
+    finger.stay(60, 233, 400);
+    CHECK(finger.take().empty());
+    finger.up(50);
+    finger.stay(60, 233, 50);
+    finger.up();
+    CHECK(finger.take() == "p");
+
+    // A press that came and went between two pictures, with more than one reading.
+    TouchKeys keys;
+    keys.setImmediate(true);
+    keys.begin(1000);
+    keys.feed(true, 430, 233, 960);
+    keys.feed(true, 430, 233, 970);
+    keys.feed(false, 0, 0, 980);
+    CHECK(keys.keys(1000) == TouchKeys::Next);
+    keys.begin(1060);
+    keys.keys(1060);
+    keys.begin(1120);
+    CHECK(keys.keys(1120) == 0);
+    // Two of them are two.
+    for (const std::uint32_t at : {1130U, 1160U}) {
+        keys.feed(true, 30, 233, at);
+        keys.feed(false, 0, 0, at + 10);
+    }
+    int presses = 0;
+    bool before = false;
+    for (std::uint32_t now = 1180; now < 1700; now += 30) {
+        keys.begin(now);
+        const bool down = keys.keys(now) == TouchKeys::Prev;
+        presses += down && !before ? 1 : 0;
+        before = down;
+    }
+    CHECK(presses == 2);
+
+    // Too many readings: the last place, and every time it came or went.
+    TouchSamples samples;
+    for (int index = 0; index < 100; ++index) {
+        samples.add({true, index, 0, static_cast<std::uint32_t>(index)});
+    }
+    samples.add({false, 0, 0, 100});
+    CHECK(samples.size() == TouchSamples::Capacity && !(samples.end() - 1)->touched && (samples.end() - 2)->x == 99);
 
     // The display went to sleep under the finger.
     finger.keys.setImmediate(false);

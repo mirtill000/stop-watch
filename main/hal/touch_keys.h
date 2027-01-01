@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -29,6 +30,13 @@ public:
     // A finger that is still for this time is a press.
     static constexpr std::uint32_t DecideMs = 100;
     static constexpr int SwipeStart         = 24;
+    // Where the place counts a finger that slides is still a press, for more than half a centimeter.
+    static constexpr int AreaSwipeStart = 60;
+    // The first contact is the edge of the finger, and the last one rolls away: the place is the middle of what is in
+    // between, close to the end because the finger may still look for it.
+    static constexpr std::uint32_t LandMs   = 25;
+    static constexpr std::uint32_t LiftMs   = 20;
+    static constexpr std::uint32_t SettleMs = 100;
     // A long movement turns more pages.
     static constexpr int SwipeStep = 90;
     // Of a press that is already over when it is known, and of the pause after it: longer than the bounces of a button.
@@ -43,6 +51,9 @@ public:
     // The speed is that of the last part of a movement. A finger that stops before it leaves does not throw anything.
     static constexpr std::uint32_t SpeedMs = 90;
     static constexpr std::uint32_t StillMs = 60;
+
+    // More than what a finger does in the time above.
+    static constexpr std::size_t PlaceCount = 16;
 
     struct Point {
         int x = 0;
@@ -62,6 +73,38 @@ public:
         // Since the last time, to the right or down.
         float distance = 0.0F;
     };
+
+    // For a screen that shows where the finger is, before it leaves.
+    struct Finger {
+        bool touching = false;
+        Point place;
+    };
+
+    // Nothing that the finger does counts, until it leaves and comes back: the display sleeps, and only the buttons
+    // wake it.
+    void setLocked(bool locked)
+    {
+        if (locked && !_locked) {
+            const auto first     = _area_first;
+            const auto last      = _area_last;
+            const bool following = _following;
+            reset();
+            _area_first = first;
+            _area_last  = last;
+            _following  = following;
+        }
+        _locked       = locked;
+        _waiting_lift = _waiting_lift || locked;
+    }
+    bool isLocked() const
+    {
+        return _locked;
+    }
+    // A finger is there and counts.
+    bool isTouched() const
+    {
+        return _state != State::Up;
+    }
 
     // Movements along this axis are not buttons any more, as long as somebody keeps asking.
     Drag takeDrag(Axis axis, std::uint32_t now)
@@ -84,9 +127,11 @@ public:
         return _state == State::Dragging;
     }
 
-    // A press that begins inside is not a button: takeTap() tells where it was. Nothing is inside at first.
-    void setTapArea(Point first, Point last)
+    // A press that begins inside is not a button: takeTap() tells where it was, when the finger leaves. Nothing is
+    // inside at first. Followed, no movement is a swipe: finger() tells where it is in the meantime.
+    void setTapArea(Point first, Point last, bool follow = false)
     {
+        _following = follow;
         if (first.x == _area_first.x && first.y == _area_first.y && last.x == _area_last.x && last.y == _area_last.y) {
             return;
         }
@@ -99,6 +144,14 @@ public:
         const auto tap = _tap;
         _tap.reset();
         return tap;
+    }
+
+    Finger finger() const
+    {
+        if (_state == State::Up || !_on_area || !_following) {
+            return {};
+        }
+        return {true, middleOf(_last_place_at, _last_place_at - FingerMs)};
     }
 
     // Without movements a press counts at once: for the games.
@@ -117,10 +170,22 @@ public:
         _drag       = {};
         _axis       = Axis::None;
         _tap.reset();
+        _places_used = 0;
+        // What is there now is not a new finger.
+        _waiting_lift = true;
     }
 
     // Takes the finger, in the picture as it is seen, and gives the buttons that are down.
     std::uint8_t update(bool touched, int x, int y, std::uint32_t now)
+    {
+        begin(now);
+        feed(touched, x, y, now);
+        return keys(now);
+    }
+
+    // The same in three parts, when the finger was read more than once since the last picture: each reading with its
+    // own time, then the buttons.
+    void begin(std::uint32_t now)
     {
         if (_axis != Axis::None && now - _asked_at >= FollowMs) {
             _axis = Axis::None;
@@ -128,16 +193,36 @@ public:
             // The rest of the movement belongs to nobody.
             _state = _state == State::Dragging ? State::Pressed : _state;
         }
+    }
+    void feed(bool touched, int x, int y, std::uint32_t now)
+    {
+        if (!touched && !_locked) {
+            _waiting_lift = false;
+        }
+        if (_locked || _waiting_lift) {
+            touched = false;
+        }
+        if (touched) {
+            if (_state == State::Up) {
+                _places_used = 0;
+            }
+            _places[_places_used++ % _places.size()] = {x, y, now};
+            _last_place_at                           = now;
+        }
         if (!touched) {
             if (_state == State::Dragging) {
                 _drag.released = true;
                 _drag.speed    = speed(now);
             } else if (_state == State::Deciding && !_caught) {
+                const Point place = settled();
                 if (_on_area) {
-                    _tap = Point{_start_x, _start_y};
+                    _tap = place;
                 } else {
-                    push(keyAt(_start_x));
+                    push(keyAt(place.x));
                 }
+            } else if (_held != 0 && !_held_seen) {
+                // It came and went between two pictures.
+                push(_held);
             }
             _state = State::Up;
             _held  = 0;
@@ -148,7 +233,7 @@ public:
             _on_area    = onArea(x, y);
             _state      = State::Deciding;
             _caught     = false;
-            if (_immediate) {
+            if (_immediate && !_on_area) {
                 press();
             }
         } else if (_state == State::Deciding) {
@@ -161,6 +246,8 @@ public:
                 _marks      = {};
                 _marks_used = 0;
                 mark(now);
+            } else if (_on_area && (_following || moved(x, y) < AreaSwipeStart)) {
+                // It is known when it leaves.
             } else if (moved(x, y) >= SwipeStart) {
                 _state = State::Moving;
                 turn(x, y);
@@ -178,6 +265,10 @@ public:
         } else if (_state == State::Moving && moved(x, y) >= SwipeStep) {
             turn(x, y);
         }
+    }
+    std::uint8_t keys(std::uint32_t now)
+    {
+        _held_seen = true;
         return static_cast<std::uint8_t>(pulse(now) | _held);
     }
 
@@ -188,6 +279,52 @@ private:
         int place        = 0;
         std::uint32_t at = 0;
     };
+
+    struct Place {
+        int x            = 0;
+        int y            = 0;
+        std::uint32_t at = 0;
+    };
+    // The last readings, for where a finger is now.
+    static constexpr std::uint32_t FingerMs = 25;
+
+    // The middle one of those between the two times, for each axis: one that is wrong does not move it. The newest one
+    // when there are none.
+    Point middleOf(std::uint32_t newest, std::uint32_t oldest) const
+    {
+        std::array<int, PlaceCount> across{};
+        std::array<int, PlaceCount> down{};
+        std::size_t count      = 0;
+        const std::size_t used = std::min(_places_used, _places.size());
+        for (std::size_t index = 0; index < used; ++index) {
+            const auto& place = _places[index];
+            if (newest - place.at <= newest - oldest) {
+                across[count] = place.x;
+                down[count]   = place.y;
+                ++count;
+            }
+        }
+        if (count == 0) {
+            const auto& last = _places[(_places_used + _places.size() - 1) % _places.size()];
+            return {last.x, last.y};
+        }
+        const auto middle = [count](std::array<int, PlaceCount>& values) {
+            std::sort(values.begin(), values.begin() + static_cast<std::ptrdiff_t>(count));
+            return (values[(count - 1) / 2] + values[count / 2]) / 2;
+        };
+        return {middle(across), middle(down)};
+    }
+    // Where a finger that has just left was pressing.
+    Point settled() const
+    {
+        const std::uint32_t whole = _last_place_at - _started_at;
+        if (whole < LandMs + LiftMs) {
+            return middleOf(_last_place_at, _started_at);
+        }
+        const std::uint32_t last  = _last_place_at - LiftMs;
+        const std::uint32_t first = std::min(whole - LandMs, SettleMs);
+        return middleOf(last, _last_place_at - std::max(first, LiftMs));
+    }
 
     int along(int x, int y) const
     {
@@ -234,12 +371,9 @@ private:
     }
     void press()
     {
-        _state = State::Pressed;
-        if (_on_area) {
-            _tap = Point{_start_x, _start_y};
-        } else {
-            _held = keyAt(_start_x);
-        }
+        _state     = State::Pressed;
+        _held      = keyAt(middleOf(_last_place_at, _started_at).x);
+        _held_seen = false;
     }
     void turn(int x, int y)
     {
@@ -291,6 +425,14 @@ private:
     Point _area_first  = {0, 0};
     Point _area_last   = {-1, -1};
     bool _on_area      = false;
+    bool _following    = false;
+    bool _locked       = false;
+    bool _waiting_lift = false;
+    // The button was given at least once.
+    bool _held_seen = true;
+    std::array<Place, PlaceCount> _places{};
+    std::size_t _places_used     = 0;
+    std::uint32_t _last_place_at = 0;
     std::optional<Point> _tap;
     Axis _axis              = Axis::None;
     std::uint32_t _asked_at = 0;

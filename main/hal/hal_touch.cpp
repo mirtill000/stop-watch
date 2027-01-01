@@ -6,6 +6,7 @@
 #include "hal.h"
 #include "hal_internal.h"
 #include "round_screen.h"
+#include "touch_samples.h"
 
 #include <M5IOE1.h>
 #include <array>
@@ -13,10 +14,13 @@
 #include <driver/gpio.h>
 #include <esp_log.h>
 #include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
 #include <freertos/task.h>
+#include <utility>
 
-// The StopWatch has one of two touch chips, by its revision. Registers and times are those of the original firmware and
-// of M5GFX.
+// The StopWatch has one of two touch chips, by its revision. A task of its own reads it, as often while a picture is
+// drawn: the finger is followed better, and the pictures do not wait for it. Registers and times are those of the
+// original firmware and of M5GFX.
 
 namespace {
 
@@ -31,7 +35,7 @@ constexpr std::uint32_t StartMs       = 50;
 constexpr std::uint32_t PollMs        = 10;
 // Without a finger, and without the signal of the chip.
 constexpr std::uint32_t SlowPollMs = 30;
-// The same, when the signal is known to work. Each reading takes two milliseconds, and the pictures wait.
+// The same, when the signal is known to work. Each reading keeps the bus for two milliseconds.
 constexpr std::uint32_t RarePollMs = 200;
 // A finger does not go away because of a lost message.
 constexpr std::uint32_t LostMs = 80;
@@ -52,10 +56,40 @@ int last_y                     = 0;
 std::atomic<bool> signalled{false};
 bool signal_works = false;
 
+// The chip and everything above belong to who has the first one. It is free only when nothing is on the bus: after
+// touchSetAsleep() the processor may sleep. The second one is for the readings alone.
+SemaphoreHandle_t chip_lock = nullptr;
+portMUX_TYPE samples_lock   = portMUX_INITIALIZER_UNLOCKED;
+TouchSamples samples;
+// Without it the chip is read between two pictures.
+TaskHandle_t reader = nullptr;
+std::atomic<bool> locked{false};
+// After a pause somebody waits to know that there is no finger.
+bool unknown = true;
+
 void onSignal(void*)
 {
     signalled = true;
+    if (reader != nullptr) {
+        BaseType_t woken = pdFALSE;
+        vTaskNotifyGiveFromISR(reader, &woken);
+        portYIELD_FROM_ISR(woken);
+    }
 }
+
+class ChipLock {
+public:
+    ChipLock()
+    {
+        xSemaphoreTake(chip_lock, portMAX_DELAY);
+    }
+    ~ChipLock()
+    {
+        xSemaphoreGive(chip_lock);
+    }
+    ChipLock(const ChipLock&)            = delete;
+    ChipLock& operator=(const ChipLock&) = delete;
+};
 
 bool attach(std::uint8_t address)
 {
@@ -182,12 +216,102 @@ void advance(std::uint32_t now)
     }
 }
 
+void addSample(bool finger, std::uint32_t now)
+{
+    const bool inside = last_x < round_screen::PanelSize && last_y < round_screen::PanelSize;
+    portENTER_CRITICAL(&samples_lock);
+    samples.add({finger && inside, last_x, last_y, now});
+    portEXIT_CRITICAL(&samples_lock);
+}
+
+// Asks the chip, when it is time. Gives how long to wait before the next time, or nothing when there is nothing to do
+// until somebody calls. With the lock.
+TickType_t look(std::uint32_t now)
+{
+    if (step == Step::Off) {
+        return portMAX_DELAY;
+    }
+    if (step != Step::Ready) {
+        advance(now);
+        return pdMS_TO_TICKS(PollMs);
+    }
+    if (locked) {
+        // Only the buttons count.
+        if (std::exchange(touched, false)) {
+            addSample(false, now);
+        }
+        return portMAX_DELAY;
+    }
+    const std::uint32_t since = now - read_at;
+    const std::uint32_t pause = signal_works && !unknown ? RarePollMs : SlowPollMs;
+    if (since < PollMs) {
+        return pdMS_TO_TICKS(PollMs - since);
+    }
+    if (!touched && !signalled && gpio_get_level(InterruptPin) != 0 && since < pause) {
+        return pdMS_TO_TICKS(pause - since);
+    }
+    read_at              = now;
+    const bool by_signal = signalled.exchange(false);
+    const bool before    = touched;
+    if (chip == Chip::Cst820 ? readCst820() : readCst9217()) {
+        good_at = now;
+        if (touched && !before) {
+            // A finger that came without it: ask often again.
+            signal_works = by_signal;
+        }
+        if (touched || before || unknown) {
+            addSample(touched, now);
+        }
+        unknown = false;
+    } else if (now - good_at >= LostMs && (touched || unknown)) {
+        // A chip that rests does not answer: there is no finger.
+        touched = false;
+        unknown = false;
+        addSample(false, now);
+    }
+    return pdMS_TO_TICKS(touched ? PollMs : (signal_works && !unknown ? RarePollMs : SlowPollMs));
+}
+
+void readerTask(void*)
+{
+    while (true) {
+        TickType_t pause = 0;
+        {
+            const ChipLock lock;
+            pause = look(GetHAL().millis());
+        }
+        ulTaskNotifyTake(pdTRUE, pause);
+    }
+}
+
+void wakeReader()
+{
+    if (reader != nullptr) {
+        xTaskNotifyGive(reader);
+    }
+}
+
+// On the other core, that is free while this one draws.
+void startReader()
+{
+    constexpr std::uint32_t StackBytes = 3072;
+    if (xTaskCreatePinnedToCore(&readerTask, "touch", StackBytes, nullptr, uxTaskPriorityGet(nullptr) + 2, &reader,
+                                1 - xPortGetCoreID()) != pdPASS) {
+        reader = nullptr;
+        ESP_LOGW(Tag, "the touch chip is read between two pictures");
+    }
+}
+
 }  // namespace
 
 namespace hal::internal {
 
 esp_err_t touchInit()
 {
+    chip_lock = xSemaphoreCreateMutex();
+    if (chip_lock == nullptr) {
+        return ESP_ERR_NO_MEM;
+    }
     gpio_config_t config = {};
     config.pin_bit_mask  = 1ULL << InterruptPin;
     config.mode          = GPIO_MODE_INPUT;
@@ -218,6 +342,7 @@ esp_err_t touchInit()
         if (chip != Chip::None) {
             step = Step::Ready;
             ESP_LOGI(Tag, "%s", chip == Chip::Cst820 ? "CST820" : "CST9217");
+            startReader();
             return ESP_OK;
         }
     }
@@ -229,52 +354,57 @@ void touchSetAsleep(bool asleep)
     if (chip == Chip::None) {
         return;
     }
-    touched = false;
-    if (asleep) {
-        if (step == Step::Ready) {
-            sleepNow();
-        } else {
-            // It had just begun to wake.
-            ioeSetOutput(ResetPin, true);
+    {
+        // A reading that is going on ends first: then the bus is silent.
+        const ChipLock lock;
+        touched = false;
+        portENTER_CRITICAL(&samples_lock);
+        samples.clear();
+        portEXIT_CRITICAL(&samples_lock);
+        if (asleep) {
+            if (step == Step::Ready) {
+                sleepNow();
+            } else {
+                // It had just begun to wake.
+                ioeSetOutput(ResetPin, true);
+            }
+            step = Step::Off;
+            return;
         }
-        step = Step::Off;
-        return;
+        // Only a reset wakes it.
+        ioeSetOutput(ResetPin, false);
+        step    = Step::Reset;
+        step_at = GetHAL().millis();
+        unknown = true;
     }
-    // Only a reset wakes it.
-    ioeSetOutput(ResetPin, false);
-    step    = Step::Reset;
-    step_at = GetHAL().millis();
+    wakeReader();
 }
 
-bool touchRead(int& x, int& y, std::uint32_t now)
+void touchSetLocked(bool lock)
 {
-    if (chip == Chip::None || step == Step::Off) {
-        return false;
+    if (chip == Chip::None || locked == lock) {
+        return;
     }
-    if (step != Step::Ready) {
-        advance(now);
-        return false;
+    {
+        const ChipLock held;
+        locked  = lock;
+        unknown = true;
+        good_at = GetHAL().millis();
     }
-    const std::uint32_t since = now - read_at;
-    if (since >= PollMs && (touched || signalled || gpio_get_level(InterruptPin) == 0 ||
-                            since >= (signal_works ? RarePollMs : SlowPollMs))) {
-        read_at              = now;
-        const bool by_signal = signalled.exchange(false);
-        const bool before    = touched;
-        if (chip == Chip::Cst820 ? readCst820() : readCst9217()) {
-            good_at = now;
-            if (touched && !before) {
-                // A finger that came without it: ask often again.
-                signal_works = by_signal;
-            }
-        } else if (now - good_at >= LostMs) {
-            // A chip that rests does not answer: there is no finger.
-            touched = false;
-        }
+    wakeReader();
+}
+
+TouchSamples touchTake(std::uint32_t now)
+{
+    if (chip != Chip::None && reader == nullptr) {
+        const ChipLock lock;
+        look(now);
     }
-    x = last_x;
-    y = last_y;
-    return touched && x < round_screen::PanelSize && y < round_screen::PanelSize;
+    portENTER_CRITICAL(&samples_lock);
+    const TouchSamples taken = samples;
+    samples.clear();
+    portEXIT_CRITICAL(&samples_lock);
+    return taken;
 }
 
 }  // namespace hal::internal

@@ -5,6 +5,8 @@
  */
 #pragma once
 
+#include "touch_samples.h"
+
 #include <driver/i2c_master.h>
 #include <esp_err.h>
 
@@ -33,8 +35,10 @@ esp_err_t irInit();
 esp_err_t touchInit();
 // Asleep it does not look for fingers.
 void touchSetAsleep(bool asleep);
-// The finger on the panel, or nothing.
-bool touchRead(int& x, int& y, std::uint32_t now);
+// Locked, it does not either, but it can go on at once.
+void touchSetLocked(bool lock);
+// All the readings since the last time.
+TouchSamples touchTake(std::uint32_t now);
 esp_err_t vibrationInit();
 // The processor must not sleep: the motor would go on.
 bool vibrationIsOn();

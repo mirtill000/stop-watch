@@ -29,13 +29,13 @@ const lgfx::LVGLFont HintFont{&font_noto_sans_semibold_16};
 void drawHint(gfx::Canvas& canvas)
 {
     constexpr std::uint32_t Background = 0x3E4A63;
-    canvas.fillSmoothRoundRect(48, 196, 144, 30, 15, Background);
+    canvas.fillSmoothRoundRect(30, 196, 180, 30, 15, Background);
     canvas.setTextSize(1);
     canvas.setTextDatum(lgfx::textdatum_t::middle_center);
     canvas.setFont(&HintFont);
     canvas.setTextColor(0xFFFFFFU);
     canvas.setBaseColor(Background);
-    canvas.drawString("Press twice", 120, 211);
+    canvas.drawString("Press a button twice", 120, 211);
 }
 }  // namespace
 

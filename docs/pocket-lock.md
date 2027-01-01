@@ -8,7 +8,8 @@ the simulator; not tried on the device yet.
 - **Shortcuts from standby:** press, then press again and hold. Before, a button held by a pocket opened Voice Memos, Assistant or
   Light.
 - **The red button does not wake** while the lock is on. Twice in a row it turns the device off, as always: the power chip does it.
-- Under the screensaver a single press shows "Press OK twice" for a moment. With the display off nothing lights up.
+- Under the screensaver a single press shows "Press a button twice" for a moment. With the display off nothing lights up.
+- On the StopWatch, since 0.45.0, **the touch screen never wakes the device**, with the lock or without it: PREV and NEXT do.
 - Alarms, timers and reminders still answer to one press. BLE Remote keeps its buttons in the dark, as before.
 - A display that is only dim, inside an app, still wakes with one press.
 - **Settings, Standby, Pocket Lock** turns it off. On at first.
@@ -28,7 +29,7 @@ after 7. With "Off" in Settings, Standby, Screensaver it never starts.
 | Test | Passed if |
 |---|---|
 | Dashboard, 30 seconds without touching it | the screensaver starts, on USB and on battery |
-| One press under the screensaver | "Press OK twice", and it goes on |
+| One press under the screensaver | "Press a button twice", and it goes on |
 | Display off for 1 and for 10 minutes, on battery: one press, then two | nothing, then it wakes |
 | Two presses, ten times, with a normal hand | it wakes ten times: otherwise the times are to be changed |
 | Press, then hold NEXT, from standby | Light |

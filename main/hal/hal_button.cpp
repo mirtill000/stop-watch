@@ -101,10 +101,12 @@ void Hal::updateButtonStates()
         }
     }
 
-    round_screen::Point finger;
-    const bool touched = hal::internal::touchRead(finger.x, finger.y, now);
-    finger             = round_screen::toPicture(finger, _display_rotation);
-    unsigned down      = _touch_keys.update(touched, finger.x, finger.y, now);
+    _touch_keys.begin(now);
+    for (const auto& sample : hal::internal::touchTake(now)) {
+        const auto finger = round_screen::toPicture({sample.x, sample.y}, _display_rotation);
+        _touch_keys.feed(sample.touched, finger.x, finger.y, sample.at);
+    }
+    unsigned down = _touch_keys.keys(now);
     down |= gpio_get_level(PreviousPin) == 0 ? TouchKeys::Prev : 0U;
     down |= gpio_get_level(NextPin) == 0 ? TouchKeys::Next : 0U;
     const unsigned valid = _wake_guard.filter(static_cast<std::uint8_t>(down), now);
@@ -132,7 +134,7 @@ void Hal::updateButtonStates()
     btnC.update(now, c, _buttons_held_back);
 }
 
-void Hal::useTapArea(const TapArea& area)
+void Hal::useTapArea(const TapArea& area, bool follow)
 {
     if (area.width <= 0 || area.height <= 0) {
         _touch_keys.setTapArea({0, 0}, {-1, -1});
@@ -140,7 +142,22 @@ void Hal::useTapArea(const TapArea& area)
     }
     const auto first = round_screen::fromCanvas({area.x, area.y});
     const auto last  = round_screen::fromCanvas({area.x + area.width, area.y + area.height});
-    _touch_keys.setTapArea({first.x, first.y}, {last.x - 1, last.y - 1});
+    _touch_keys.setTapArea({first.x, first.y}, {last.x - 1, last.y - 1}, follow);
+}
+
+std::optional<round_screen::Point> Hal::finger() const
+{
+    const auto finger = _touch_keys.finger();
+    if (!finger.touching || _wake_guard.guarding()) {
+        return std::nullopt;
+    }
+    return round_screen::toCanvas({finger.place.x, finger.place.y});
+}
+
+void Hal::lockTouch(bool locked)
+{
+    _touch_keys.setLocked(locked);
+    hal::internal::touchSetLocked(locked);
 }
 
 std::optional<round_screen::Point> Hal::takeTap()

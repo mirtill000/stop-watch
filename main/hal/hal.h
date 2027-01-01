@@ -520,8 +520,12 @@ public:
     }
     // A finger that presses here is not a button: takeTap() tells the place. Swipes, and the rest of the display, stay
     // as they are. Without an area everything is a button again.
-    void useTapArea(const TapArea& area);
-    // Where a finger pressed since the last time, in the coordinates of the canvas.
+    // With follow, for a finger that looks for its place: nothing is a swipe there, and finger() tells where it is.
+    void useTapArea(const TapArea& area, bool follow = false);
+    std::optional<round_screen::Point> finger() const;
+    // In standby, and under the screensaver, the touch screen does nothing: only the buttons wake the device.
+    void lockTouch(bool locked);
+    // Where a finger pressed, when it leaves, since the last time, in the coordinates of the canvas.
     std::optional<round_screen::Point> takeTap();
     // For a screen that scrolls: how far a finger went along this axis since the last time, in the coordinates of the
     // canvas. Movements along it are not buttons as long as this is called at each picture.

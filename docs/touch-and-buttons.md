@@ -32,6 +32,34 @@ that axis, which is then not a button any more; the other direction still turns 
 `common/touch_scroll/touch_scroll.h` has no dependency on the hardware: `tests/touch_scroll_test.cpp`. A new list that scrolls by itself
 should use it.
 
+## A more precise finger, 0.45.0
+
+Reported by the user: "the touch screen is not very precise, above all in games such as Sea Battle". Status: compiled and seen in the
+simulator, that has neither the touch chip nor its bus.
+
+- **The place is where the finger settled**, not the first contact: the middle of the readings of the last 0.1 s, without the first 25 ms and the
+  last 20 (`TouchKeys::settled()`). It holds for every button and for `Hal::takeTap()`, which now answers when the finger leaves.
+- **Where the place counts** (Sea Battle, Defuse, Liar's Dice, "Leave the game?") a finger can slide for 60 pixels, 5.7 mm, and still be a press:
+  they were 24. Everywhere else nothing changes, lists scroll as quickly as before.
+- **A finger that looks for its place:** `Hal::useTapArea(area, true)`, then `Hal::finger()` at each step tells where it is now.
+- **Read by its own task** (`hal_touch.cpp`, on the other core): every 10 ms with a finger on the glass, also while a picture is drawn. Before, once for
+  each picture: 2 or 3 readings in a short tap. Without a finger it waits for the signal of the chip, and looks every 30 or 200 ms.
+  `TouchSamples` keeps the readings until the next picture. `touchSetAsleep()` waits for the end of a reading: after it the bus is silent and the
+  processor can sleep. Without memory for the task the chip is read as before.
+- **In standby only the buttons wake the device**: with the display dim, under the screensaver, with Always On and with the display off the touch screen does
+  nothing (`Hal::lockTouch()`), also with Pocket Lock off. A finger that is already there when the display wakes does not count until it leaves. Alarms
+  and timers that ring light the display, and a finger stops them as before.
+
+| # | Test | If it fails |
+|---|---|---|
+| 1 | Sea Battle: aim at ten squares, also in the corners | `LandMs`, `LiftMs`, `SettleMs` in `touch_keys.h`; `Stay` in `sea_game.cpp` |
+| 2 | Defuse and Liar's Dice: each touch is the right one | `AreaSwipeStart` |
+| 3 | Lists and menus are as quick as before | `SwipeStart`, `DragStart` |
+| 4 | Screensaver, dim display, Always On: touch and swipe for a while, then the buttons | nothing, then it wakes |
+| 5 | Display off for 1 and for 10 minutes, then the buttons: the touch screen answers at once | `touchSetAsleep()` |
+| 6 | A night in standby: battery as before | the task must be still: `look()` with `Step::Off` |
+| 7 | An alarm under the screensaver and with the display off: a finger stops it | `screen_off::stayOn()` |
+
 ## Station
 
 White dial, black bars, a red hand with a disc. As in the stations the red hand goes around in 58.5 seconds and waits at the top; then

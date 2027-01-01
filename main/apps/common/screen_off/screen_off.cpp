@@ -189,6 +189,8 @@ void update(std::uint32_t now)
     hal.holdBackButtons(waiting_for_release || (shown != Level::Full && !used));
     // Not for the apps that are used without looking.
     const bool asleep = std::exchange(under_screensaver, false) || shown == Level::Off;
+    // Nor do fingers, with the lock or without it: also when the display is only dim. Only the buttons wake it.
+    hal.lockTouch(asleep || (shown != Level::Full && !used));
     hal.guardButtons(asleep && !press && !used && isPocketLocked());
     night::update(now);
     if (!std::exchange(keeps_light, false)) {
