@@ -35,6 +35,8 @@ extern const gfx_image_dsc_t image_app_bricks;
 extern const gfx_image_dsc_t image_app_bricks_sharp;
 extern const gfx_image_dsc_t image_app_daily_challenge;
 extern const gfx_image_dsc_t image_app_daily_challenge_sharp;
+extern const gfx_image_dsc_t image_app_deep_dive;
+extern const gfx_image_dsc_t image_app_deep_dive_sharp;
 extern const gfx_image_dsc_t image_app_defuse;
 extern const gfx_image_dsc_t image_app_defuse_sharp;
 extern const gfx_image_dsc_t image_app_dice;
