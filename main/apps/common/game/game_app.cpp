@@ -121,6 +121,15 @@ void GameApp::onRunning()
             saveGame();
             showCard();
         }
+    } else if ((event == input::KeyEvent::Previous || event == input::KeyEvent::Next) && choosing() &&
+               (_state == State::Ready || now - _over_since >= RestartAfterMs)) {
+        audio::play_ui_sfx(audio::UiSfx::Navigate);
+        _game->choose(event == input::KeyEvent::Next ? 1 : -1);
+        if (_state == State::Ready) {
+            // What is behind the card is already the next game.
+            _game->start();
+        }
+        _dirty = true;
     } else if (_state == State::Over ? event == input::KeyEvent::OkPressed && now - _over_since >= RestartAfterMs
                                      : event == input::KeyEvent::OkPressed || event == input::KeyEvent::Previous ||
                                            event == input::KeyEvent::Next) {
@@ -194,7 +203,7 @@ void GameApp::saveGame() const
 
 void GameApp::play(std::uint32_t now)
 {
-    _state       = State::Playing;
+    _state = State::Playing;
     _sharpness.begin();
     _new_record  = false;
     _last_tick   = now;
@@ -221,6 +230,11 @@ void GameApp::finish(std::uint32_t now)
     _state      = State::Over;
     _over_since = now;
     showCard();
+}
+
+bool GameApp::choosing() const
+{
+    return (_state == State::Ready && !_resumed) || _state == State::Over ? !_game->choice().empty() : false;
 }
 
 void GameApp::showCard()
@@ -311,6 +325,18 @@ void GameApp::drawCard(gfx::Canvas& canvas)
     canvas.setTextColor(_info.theme.text);
     canvas.setFont(large ? &ScoreFont : &TitleFont);
     canvas.drawString(title.c_str(), ScreenSize / 2, y + 62);
+    if (choosing()) {
+        // On the card, under it.
+        const int line = y + CardHeight + 26;
+        canvas.fillSmoothRoundRect(x - 5, line - 15, CardWidth + 10, 30, 15, _info.theme.text);
+        canvas.fillTriangle(x + 14, line - 6, x + 14, line + 6, x + 6, line, _info.theme.surface);
+        canvas.fillTriangle(x + CardWidth - 14, line - 6, x + CardWidth - 14, line + 6, x + CardWidth - 6, line,
+                            _info.theme.surface);
+        canvas.setBaseColor(_info.theme.text);
+        canvas.setTextColor(_info.theme.surface);
+        canvas.setFont(&SmallFont);
+        canvas.drawString(_game->choice().c_str(), ScreenSize / 2, line);
+    }
 }
 
 }  // namespace game

@@ -60,6 +60,7 @@ private:
     void finish(std::uint32_t now);
     void saveGame() const;
     void showCard();
+    bool choosing() const;
     void draw();
     void drawHeader(gfx::Canvas& canvas) const;
     void drawCard(gfx::Canvas& canvas);
