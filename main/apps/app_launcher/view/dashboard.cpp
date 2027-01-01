@@ -14,6 +14,7 @@
 #include <apps/app_alarms/alarm_theme.h>
 #include <apps/app_pet/pet_clock.h>
 #include <apps/app_pet/pet_draw.h>
+#include <apps/app_pet/pet_steps.h>
 #include <apps/app_remotes/view/theme.h>
 #include <apps/app_weather/weather_view.h>
 #include <apps/common/gfx/image.h>
@@ -605,7 +606,7 @@ void DashboardView::drawTile(gfx::Canvas& canvas, Item item, int x, int y) const
             drawAlarm(canvas, x, y);
             return;
         case Kind::Pet:
-            pet::draw(canvas, _pet, center, y + 49, 38, {});
+            pet::draw(canvas, _pet, center, y + 49, 38, {}, pet::home().used());
             text = _pet.stage() == pet::Stage::Egg ? "An egg" : pet::moodName(_pet.mood());
             break;
         case Kind::Macro:

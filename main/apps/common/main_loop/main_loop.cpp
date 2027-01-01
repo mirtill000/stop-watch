@@ -6,6 +6,7 @@
 #include "main_loop.h"
 
 #include <apps/app_alarms/alarm_service.h>
+#include <apps/app_pet/pet_steps.h>
 #include <apps/common/ambient/ambient.h>
 #include <apps/common/edge_light/edge_light.h>
 #include <apps/common/look/look.h>
@@ -26,6 +27,7 @@ void update()
     look::update(GetHAL().millis());
     edge_light::update(GetHAL().millis());
     ambient::update(GetHAL().millis());
+    pet::updateSteps(GetHAL().millis());
     power_save::update(GetHAL().millis());
 }
 
